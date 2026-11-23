@@ -229,6 +229,113 @@
         "title": "Seller",
         "body": "The seller is mood-ui."
       }
+    },
+    "ai": {
+      "seo": {
+        "title": "Mood Kit AI: a business assistant for your Mood Kit SaaS",
+        "description": "An add-on for Mood Kit. Each workspace asks in plain words and gets answers from its own data, with charts, tables and actions it confirms first. 49 USD, one payment."
+      },
+      "overline": "Mood Kit add-on",
+      "breadcrumb": "Add-ons",
+      "backToKit": "Back to Mood Kit",
+      "h1": "Your customers ask. Their own data answers.",
+      "lead": "Mood Kit AI puts an assistant on the dashboard of every workspace. It reads what that person is allowed to see, answers with stats, charts and tables, and proposes changes that the person confirms before anything runs.",
+      "ctaBuy": "Buy for 49 USD",
+      "ctaSoon": "On sale soon",
+      "ctaDocs": "How the install works",
+      "priceNote": "One payment of 49 USD. You need Mood Kit 0.13.0 or later.",
+      "needsKit": "It installs into a Mood Kit project and does not work without the kit.",
+      "whatTitle": "What it does",
+      "what": {
+        "answers": {
+          "title": "Answers from your data",
+          "text": "The kit's Clients, Branches, Team and Projects, and any module you make, declare what can be read. The assistant asks structured questions of those declarations. It never writes SQL."
+        },
+        "visual": {
+          "title": "Answers you read at a glance",
+          "text": "Stats, charts and tables built from the rows it read. Each one has a button to see the exact data behind it, and where a module has a list screen, a link to open that list."
+        },
+        "actions": {
+          "title": "Actions with a confirm",
+          "text": "It can propose an action, such as creating a record. A card shows what will change. Nothing runs until the person presses confirm, and a confirm runs once."
+        },
+        "memory": {
+          "title": "Memory you can see",
+          "text": "It keeps lasting facts about the person and about the business. Both lists are visible in the settings and can be deleted."
+        },
+        "providers": {
+          "title": "Your model, your key",
+          "text": "Anthropic, OpenAI, Gemini or any OpenAI compatible host, with fallback between models. You pay the provider directly."
+        },
+        "credits": {
+          "title": "Credits per plan",
+          "text": "Each plan gets a monthly allowance of credits. At the limit the assistant turns read only: people can still open their conversations."
+        },
+        "admin": {
+          "title": "A control room for you",
+          "text": "A page for the super admin with providers (each has a Probar button that makes three tiny real calls), routing, a model per plan, usage and cost, and alerts. A platform assistant on the same page answers questions about your own platform."
+        }
+      },
+      "stepsTitle": "How you get it",
+      "steps": {
+        "buy": {
+          "title": "Buy it on Polar",
+          "text": "You get a license key and access to a private GitHub repository."
+        },
+        "access": {
+          "title": "Accept the invitation",
+          "text": "Connect the GitHub account you used for the kit and accept the invitation to the add-on's repository."
+        },
+        "install": {
+          "title": "Run one command",
+          "text": "It checks your key, downloads the newest release, verifies its signature, installs it and runs the migrations."
+        },
+        "key": {
+          "title": "Turn it on",
+          "text": "Add a provider key, switch the assistant on for the workspaces you want, and set the credits of each plan."
+        }
+      },
+      "installCommand": "php artisan kit:add-on ai",
+      "privacyTitle": "What to know before you buy",
+      "privacy": "Workspaces stay apart: no tool of the assistant takes a workspace or a person, row level security applies to every read, and each conversation belongs to one person. The question and the rows needed to answer it go to the model provider you choose, so read their terms. Your license key is used once to install and is never stored. Removing the add-on leaves your kit as it was, and your data stays in your database until you decide otherwise.",
+      "faqTitle": "Questions",
+      "faq": {
+        "kit": {
+          "q": "Do I need the kit?",
+          "a": "Yes. The add-on installs into a Mood Kit project, version 0.13.0 or later. If yours is older, the command stops before writing anything and says what is missing."
+        },
+        "data": {
+          "q": "Where does my data go?",
+          "a": "Reads happen in your own database. To answer, the question and the rows it needs are sent to the provider you configured. They do not pass through us."
+        },
+        "cost": {
+          "q": "What does it cost to run?",
+          "a": "The 49 USD is for the add-on. The model usage is billed by your provider. With the default small models we estimate about 0.003 USD for a typical question, so a thousand questions come to around 3 USD."
+        },
+        "keys": {
+          "q": "Whose key does it use?",
+          "a": "Yours, set by the super admin of your platform. Each plan has a monthly credit allowance, so one workspace cannot use all of it."
+        },
+        "isolation": {
+          "q": "Can one workspace see another's data?",
+          "a": "No. The workspace and the person come from the signed in request, and the assistant has no way to name another one. The database enforces row level security, and the tests try to tamper with queries on purpose."
+        },
+        "update": {
+          "q": "How do updates work?",
+          "a": "Run the same command. It refuses a downgrade, and it stops if you changed files of the add-on. It keeps the folders it replaced in a backup."
+        },
+        "remove": {
+          "q": "Can I remove it?",
+          "a": "Yes, with the same command and the option --remove. Your kit goes back to how it was. The data stays unless you also ask for the migration that drops it, which you read and run yourself."
+        },
+        "refunds": {
+          "q": "Refunds and support?",
+          "a": "The add-on is delivered as source code through repository access, like the kit, so the terms of sale of the kit apply. Support is by email at support{'@'}mood-ui.com."
+        }
+      },
+      "closing": "The add-on needs the {kit}. Read the {terms} before you pay.",
+      "closingKit": "Mood Kit overview",
+      "closingTerms": "terms of sale"
     }
   }
 }

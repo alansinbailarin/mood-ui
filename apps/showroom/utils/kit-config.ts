@@ -63,3 +63,14 @@ export const KIT_TERMS_POINT_IDS = [
   "redistribution",
   "updates",
 ] as const;
+
+/**
+ * Mood Kit AI, the paid add-on. KIT_AI_BUY_URL stays null until the Polar product
+ * is published: the page then shows "On sale soon" and no Offer in its structured data.
+ */
+export const KIT_AI_PATH = "/kit/add-ons/ai";
+export const KIT_AI_PRICE_USD = "49";
+export const KIT_AI_BUY_URL: string | null = null;
+export const KIT_AI_WHAT_IDS = ["answers", "visual", "actions", "memory", "providers", "credits", "admin"] as const;
+export const KIT_AI_STEP_IDS = ["buy", "access", "install", "key"] as const;
+export const KIT_AI_FAQ_IDS = ["kit", "data", "cost", "keys", "isolation", "update", "remove", "refunds"] as const;
