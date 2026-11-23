@@ -172,7 +172,12 @@
       "ctaTitle": "Pruébalo antes de decidir",
       "ctaBody": "La forma más rápida es la documentación: Getting started te lleva a un workspace en marcha, con el usuario de demo, en tu propia máquina.",
       "backToTemplates": "Parte de Plantillas",
-      "proof": "Más de 11,000 pruebas automáticas · Corre en tu máquina en 15 minutos · Un solo pago, proyectos ilimitados y actualizaciones de por vida"
+      "proof": "Más de 11,000 pruebas automáticas · Corre en tu máquina en 15 minutos · Un solo pago, proyectos ilimitados y actualizaciones de por vida",
+      "addOns": {
+        "title": "Add-ons",
+        "text": "Mood Kit AI agrega un asistente de negocio al dashboard de cada workspace. Es una compra aparte, 49 USD, y se instala con un solo comando.",
+        "cta": "Ver Mood Kit AI"
+      }
     },
     "templatesCard": {
       "title": "Mood Kit",

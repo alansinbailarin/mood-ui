@@ -172,7 +172,12 @@
       "ctaTitle": "Run it before you decide",
       "ctaBody": "The quickest check is the docs: Getting started takes you to a running workspace, with the demo sign-in, on your own machine.",
       "backToTemplates": "Part of Templates",
-      "proof": "11,000+ automated tests · Runs on your machine in 15 minutes · One payment, unlimited projects, lifetime updates"
+      "proof": "11,000+ automated tests · Runs on your machine in 15 minutes · One payment, unlimited projects, lifetime updates",
+      "addOns": {
+        "title": "Add-ons",
+        "text": "Mood Kit AI adds a business assistant to every workspace's dashboard. It is a separate purchase, 49 USD, and it installs with one command.",
+        "cta": "See Mood Kit AI"
+      }
     },
     "templatesCard": {
       "title": "Mood Kit",

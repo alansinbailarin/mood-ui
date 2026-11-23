@@ -9,6 +9,7 @@ import { Button, Card, Typography } from "mood-ui";
 import { ArrowRightIcon, CheckIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
 import {
+  KIT_AI_PATH,
   KIT_BUY_URL,
   KIT_DEMO_URL,
   KIT_FACT_IDS,
@@ -247,6 +248,22 @@ const docsLinks = [
           </template>
         </i18n-t>
       </p>
+    </section>
+
+    <!-- Add-ons -->
+    <section class="flex flex-col gap-3" aria-labelledby="kit-addons">
+      <Card variant="outlined" padding="large">
+        <h2 id="kit-addons" class="text-xl font-semibold tracking-tight mb-1.5">{{ t("kit.landing.addOns.title") }}</h2>
+        <p class="text-sm text-muted-foreground leading-relaxed mb-4">{{ t("kit.landing.addOns.text") }}</p>
+        <Button
+          as="a"
+          variant="ghost"
+          :href="localePath(KIT_AI_PATH)"
+          @click="go($event, KIT_AI_PATH)"
+        >
+          {{ t("kit.landing.addOns.cta") }}
+        </Button>
+      </Card>
     </section>
 
     <!-- Closing CTA -->
