@@ -18,118 +18,18 @@
         "description": "Kit de inicio SaaS con Laravel y Nuxt: workspaces en subdominios aislados con row-level security de Postgres, roles, Stripe, notificaciones y panel de admin.",
         "ogTitle": "Mood Kit: kit SaaS con Laravel y Vue/Nuxt"
       },
-      "overline": "Mood Kit",
-      "h1": "Lanza tu SaaS en días, no en meses",
-      "lead": "El kit en Laravel y Nuxt donde cada cliente tiene su subdominio, su equipo y sus datos aislados. Inicio de sesión, roles, cobros con Stripe y panel de administración ya hechos, con más de 11,000 pruebas que te avisan si algo se rompe. Nuxt es Vue 3 con rutas y render en servidor, así que si escribes Vue ya conoces el frontend.",
       "ctaDocs": "Leer la documentación",
       "ctaBuy": "Conseguir Mood Kit",
       "ctaStart": "Córrelo en local en 15 minutos",
       "ctaDemo": "Ver la demo en vivo",
-      "pricingNote": "Un solo pago, actualizaciones de por vida y proyectos sin límite.",
       "demoNote": "La demo es una instalación completa que se reinicia todos los días a las 04:00, hora de Tijuana. Sus pantallas de inicio de sesión muestran cuentas compartidas (propietario y super admin), así que nada de lo que hagas ahí se conserva.",
       "termsNote": "Lee los {terms} antes de pagar.",
       "termsLink": "términos de venta",
       "supportNote": "¿Dudas antes de comprar? Escribe a {email}.",
-      "factsTitle": "Qué es, en cuatro líneas",
-      "facts": {
-        "api": "Una API JSON en Laravel 13, versionada en /api/v1, con un solo formato de respuesta y un código para cada error.",
-        "app": "Un frontend en Nuxt 4 armado con layers de Nuxt, con renderizado en servidor y los componentes de mood-ui.",
-        "tenancy": "Workspaces en subdominios, una sola base de datos, row-level security en cada tabla de tenant.",
-        "checks": "Reglas de arquitectura vigiladas por Deptrac, Pest y ESLint, para que el código conserve la forma que describe la documentación."
-      },
       "forTitle": "Para quién es",
       "forBody": "Equipos que construyen un producto B2B donde cada cliente es una organización con su gente, sus roles, su plan y sus datos: una herramienta de reservas, un CRM, un back office, un SaaS vertical. También sirve a agencias que construyen el mismo tipo de producto para varios clientes, y a desarrolladores Laravel que quieren un front Vue separado en lugar de Inertia.",
       "notForTitle": "Para quién no es",
       "notForBody": "Si quieres una landing y un login para un MVP de fin de semana, una plantilla de Nuxt más ligera te llevará antes. Si quieres una app de un solo usuario sin workspaces, la capa de tenancy es más de lo que necesitas.",
-      "includedTitle": "Qué incluye",
-      "includedLead": "Todo lo de abajo existe hoy en el kit y tiene su página de documentación.",
-      "features": {
-        "tenancy": {
-          "title": "Multi-tenancy con row-level security",
-          "text": "Workspaces en acme.tudominio.com. El tenant se fija por sesión de base de datos y lo aplican políticas de Postgres, con un rol de ejecución que no puede saltárselas. Un comando hace fallar el despliegue si puede."
-        },
-        "auth": {
-          "title": "Inicio de sesión y cambio de workspace",
-          "text": "Login con token entre subdominios, recuperación de contraseña, captcha con Cloudflare Turnstile y cambio entre los workspaces a los que pertenece una persona."
-        },
-        "rbac": {
-          "title": "Roles, permisos y menú",
-          "text": "Roles y permisos por workspace, plantillas de rol, un middleware de permisos y un menú que sigue lo que la persona puede hacer."
-        },
-        "billing": {
-          "title": "Planes, cuotas y Stripe Billing",
-          "text": "Un catálogo de planes con límites de cuota y feature flags, checkout, cambios de plan, el Customer Portal y un webhook, más un editor del catálogo en el admin."
-        },
-        "notifications": {
-          "title": "Notificaciones",
-          "text": "Tipos de evento, plantillas por idioma, una bandeja en la app con actualización en vivo, envíos por correo con manejo de rebotes y resúmenes diarios."
-        },
-        "onboarding": {
-          "title": "Onboarding y plantillas de workspace",
-          "text": "Un asistente y una lista de pasos para un workspace nuevo, pasos que tus módulos pueden añadir y plantillas desde las que arranca un workspace."
-        },
-        "team": {
-          "title": "Equipo, sucursales y clientes",
-          "text": "Invitaciones, horarios y habilidades; sucursales en un mapa con horarios de apertura; clientes con etiquetas, fusión de duplicados, importación y exportación CSV, derechos de privacidad y un portal del cliente."
-        },
-        "platform": {
-          "title": "Un admin de plataforma en su propio host",
-          "text": "Super admins en admin.tudominio.com: workspaces, planes, modo de registro, suplantar a un miembro y una auditoría que nadie puede editar."
-        },
-        "brand": {
-          "title": "Marca por workspace",
-          "text": "Cada workspace define su nombre, logo y colores, y cada miembro elige un tema. La plataforma tiene su propia marca para correos y pantallas públicas."
-        },
-        "ops": {
-          "title": "Lo necesario para producción",
-          "text": "Colas y un scheduler, Reverb para tiempo real, Sentry con secretos filtrados, almacenamiento S3 o R2 y una lista de verificación con los comandos de cada despliegue."
-        }
-      },
-      "stackTitle": "El stack",
-      "stackLead": "Nada exótico. Puedes leer cada capa.",
-      "stack": {
-        "backend": {
-          "name": "Backend",
-          "value": "Laravel 13, PHP 8.4, tokens de Sanctum, Pest"
-        },
-        "frontend": {
-          "name": "Frontend",
-          "value": "Vue 3 sobre Nuxt 4, TypeScript, mood-ui"
-        },
-        "database": {
-          "name": "Base de datos",
-          "value": "PostgreSQL con row-level security, Redis para caché y cola"
-        },
-        "payments": {
-          "name": "Pagos",
-          "value": "Stripe Billing"
-        },
-        "realtime": {
-          "name": "Tiempo real",
-          "value": "Laravel Reverb"
-        },
-        "storage": {
-          "name": "Archivos y correo",
-          "value": "Compatible con S3 (MinIO, Cloudflare R2); SMTP, SES, Postmark o Resend"
-        },
-        "quality": {
-          "name": "Controles de calidad",
-          "value": "Pint, Deptrac, Larastan, Rector, ESLint, Vitest, Playwright, gitleaks"
-        },
-        "agents": {
-          "name": "Para agentes",
-          "value": "AGENTS.md con las reglas, vigiladas por esos controles"
-        }
-      },
-      "docsTitle": "Empieza por la documentación",
-      "docsLead": "La documentación es pública. Es el mismo texto que trae el repositorio del kit.",
-      "docsLinks": {
-        "start": "Inicio rápido (Getting started)",
-        "concepts": "Arquitectura y multi-tenancy",
-        "setup": "Configurar cada servicio: local y producción",
-        "agents": "Trabajar con agentes",
-        "guides": "Guías: añadir un permiso, un límite de plan, un idioma"
-      },
       "faqTitle": "Preguntas",
       "faq": {
         "template": {
@@ -171,8 +71,151 @@
       },
       "ctaTitle": "Pruébalo antes de decidir",
       "ctaBody": "La forma más rápida es la documentación: Getting started te lleva a un workspace en marcha, con el usuario de demo, en tu propia máquina.",
-      "backToTemplates": "Parte de Plantillas",
-      "proof": "Más de 11,000 pruebas automáticas · Corre en tu máquina en 15 minutos · Un solo pago, proyectos ilimitados y actualizaciones de por vida"
+      "announcement": {
+        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD",
+        "cta": "Comprar en Polar"
+      },
+      "docsButton": "Documentación",
+      "docsTooltip": "Abrir la documentación del kit",
+      "hero": {
+        "proof": "Ya lo usan más de 20 creadores",
+        "title": "Tu SaaS listo",
+        "titleAccent": "en menos de una semana",
+        "subtitle": "Un boilerplate de SaaS en Laravel y Nuxt con multi-tenancy, cobros con Stripe, roles y un admin ya hechos, y tu agente de IA crea los módulos que te falten con comandos que ya probamos para que todo encaje",
+        "note": "Un solo pago, proyectos ilimitados y actualizaciones de por vida",
+        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan"
+      },
+      "tech": {
+        "title": "Hecho con herramientas que ya conoces"
+      },
+      "capabilitiesTitle": "Todo lo que tu SaaS necesita ya viene armado",
+      "capabilitiesSubtitle": "Cobros, equipos, permisos, sucursales y una página pública por negocio, con comandos para que tu agente agregue el resto sin romper nada",
+      "cardTooltip": "Abrir la documentación",
+      "extrasTitle": "Y además",
+      "extrasSubtitle": "Lo demás que trae el kit, sin instalar nada aparte",
+      "cards": {
+        "commands": {
+          "title": "Comandos hechos para tu agente de IA",
+          "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, archivos, relaciones, exportar, importar y límite por plan, y con sus pruebas. Luego agregas campos con kit:make-field o lo quitas con kit:remove-module",
+          "link": "Ver cómo se arma un módulo",
+          "alt": "Una terminal que genera el módulo de facturas y la tabla del módulo ya funcionando"
+        },
+        "payments": {
+          "title": "Cobros y planes con Stripe",
+          "text": "Checkout, cambio de plan, portal del cliente y días de prueba ya conectados, y los límites de cada plan se editan desde el admin",
+          "link": "Ver los cobros",
+          "alt": "Dos planes con su precio mensual y una suscripción activa"
+        },
+        "roles": {
+          "title": "Equipo, roles y permisos",
+          "text": "Invitas por correo con un rol, ajustas cada permiso por rol y todo queda en la auditoría",
+          "link": "Ver los roles",
+          "alt": "El equipo con su rol y una tabla de permisos por rol"
+        },
+        "branches": {
+          "title": "Sucursales y clientes",
+          "text": "Cada sucursal con su mapa y horario, y tus clientes con un portal donde corrigen sus propios datos",
+          "link": "Ver las sucursales",
+          "alt": "Un mapa con tres sucursales y la lista con sus horarios"
+        },
+        "public": {
+          "title": "Una página pública por negocio",
+          "text": "Cada workspace arma la suya con bloques, con su logo, su color y su dirección propia, y Google la lee completa",
+          "link": "Ver la página pública",
+          "alt": "La página pública de un negocio con los selectores de color y esquinas"
+        },
+        "ai": {
+          "title": "Asistente de IA como add-on",
+          "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49 USD",
+          "link": "Ver el add-on",
+          "alt": "Una pregunta al asistente, su respuesta con barras y una acción por confirmar"
+        },
+        "admin": {
+          "title": "Un admin para toda tu plataforma",
+          "text": "Ves cada workspace con su plan, prendes funciones por cliente y puedes entrar como uno de sus miembros para darle soporte",
+          "link": "Ver el admin",
+          "alt": "La lista de workspaces con su plan y estado, y el aviso de que entraste como miembro"
+        },
+        "tenancy": {
+          "title": "Multi-tenancy desde la base",
+          "text": "Cada negocio tiene su workspace con su subdominio, su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic",
+          "link": "Ver cómo funciona",
+          "alt": "Tres negocios, cada uno en su propio subdominio, y el selector para cambiar de workspace"
+        },
+        "quality": {
+          "title": "Datos aislados de verdad",
+          "text": "Cada workspace solo ve sus filas porque Postgres lo exige, y más de 12,000 pruebas cuidan que siga así",
+          "link": "Ver cómo se aíslan",
+          "alt": "El comando que verifica el aislamiento y las cifras de pruebas y cobertura"
+        }
+      },
+      "extras": {
+        "signup": {
+          "title": "Registro protegido",
+          "text": "Verificación de correo, captcha y acceso abierto, por lista de espera o cerrado"
+        },
+        "onboarding": {
+          "title": "Onboarding guiado",
+          "text": "Pasos para dejar listo cada workspace, con plantillas para arrancar con datos"
+        },
+        "notifications": {
+          "title": "Notificaciones",
+          "text": "Por correo y dentro de la app al momento, con resúmenes y preferencias de cada persona"
+        },
+        "search": {
+          "title": "Búsqueda con Cmd+K",
+          "text": "Encuentra clientes, módulos y páginas desde cualquier pantalla"
+        },
+        "dashboard": {
+          "title": "Inicio con widgets",
+          "text": "Cada módulo suma sus cifras al inicio y su acceso al menú de crear"
+        },
+        "history": {
+          "title": "Configuración con historial",
+          "text": "Cada cambio queda guardado y avisa si dos personas editan a la vez"
+        },
+        "files": {
+          "title": "Archivos privados",
+          "text": "En S3 o R2, con enlaces firmados que vencen"
+        },
+        "maps": {
+          "title": "Mapas",
+          "text": "Direcciones con su ubicación para cada sucursal"
+        },
+        "audit": {
+          "title": "Auditoría",
+          "text": "Quién hizo qué y cuándo, en cada workspace y en el admin"
+        },
+        "profile": {
+          "title": "Perfil de cada persona",
+          "text": "Su foto, su idioma y sus sesiones abiertas"
+        },
+        "datasets": {
+          "title": "Datos que la IA entiende",
+          "text": "Cada módulo declara qué se puede leer y qué acciones existen"
+        },
+        "deploy": {
+          "title": "Listo para producción",
+          "text": "Imágenes Docker y una guía para subirlo a un VPS"
+        },
+        "security": {
+          "title": "Seguridad web",
+          "text": "Encabezados de seguridad y límites de intentos desde el primer día"
+        },
+        "design": {
+          "title": "mood-ui incluido",
+          "text": "Un sistema de diseño completo, con modo oscuro y la marca de cada workspace"
+        },
+        "docs": {
+          "title": "Documentación completa",
+          "text": "Una guía para cada paquete y cada tarea, también en mood-ui.com"
+        }
+      },
+      "tooltips": {
+        "demo": "Abrir la demo en vivo",
+        "buy": "Comprar en Polar",
+        "start": "Abrir la guía de inicio"
+      }
     },
     "templatesCard": {
       "title": "Mood Kit",

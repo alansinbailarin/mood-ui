@@ -6,8 +6,10 @@ import {
   ComputerDesktopIcon,
   ChevronDownIcon,
   SwatchIcon,
+  BookOpenIcon,
 } from "@heroicons/vue/24/outline";
-import { ColorModeSwitch, Select, useColorMode } from "mood-ui";
+import { Button, ColorModeSwitch, Select, Tooltip, useColorMode } from "mood-ui";
+import { KIT_LANDING, routeForSlug } from "~/utils/kit-docs";
 import type { ModoTheme } from "mood-ui";
 
 // Burger trigger lives in the layout (floating bottom-right). Duplicating
@@ -26,7 +28,13 @@ function onColorMode(v: ModoTheme) {
 
 // Locale: @nuxtjs/i18n owns the canonical state; the lib's locale prop on
 // ModoProvider is wired up in the default layout.
-const { locale, locales, setLocale } = useI18n();
+const { t, locale, locales, setLocale } = useI18n();
+
+// The kit landing has no docs sidebar, so its header carries the way into the kit's docs.
+const route = useRoute();
+const localePath = useLocalePath();
+const kitDocsPath = computed(() => localePath(routeForSlug("overview")));
+const onKitLanding = computed(() => route.path === localePath(KIT_LANDING));
 const localeOptions = computed(() =>
   locales.value.map((l) => ({ value: l.code, label: l.code.toUpperCase() })),
 );
@@ -71,6 +79,11 @@ function onLocale(v: unknown) {
          elements) but the real interactive widgets hydrate without the
          SSR/CSR mismatch we hit when removing ClientOnly entirely. -->
     <div class="flex items-center gap-1">
+      <Tooltip v-if="onKitLanding" :content="t('kit.landing.docsTooltip')">
+        <Button as="a" :href="kitDocsPath" variant="outline" size="small" radius="full" :icon="BookOpenIcon" class="mr-1">
+          {{ t("kit.landing.docsButton") }}
+        </Button>
+      </Tooltip>
       <div class="w-[76px] sm:w-[88px] shrink-0">
         <ClientOnly>
           <Select
