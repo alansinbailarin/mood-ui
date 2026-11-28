@@ -25,6 +25,11 @@ describe("placeStep", () => {
     expect(placeStep({ ...base, box: at(296, 244, 755, 570) })).toEqual({ mode: "right", scroll: 0, at: { top: 244, left: 767 }, cover: null });
   });
 
+  it("scrolls to a target below the fold instead of putting a card beside what nobody can see", () => {
+    expect(placeStep({ ...base, box: at(296, 900, 700, 940) })).toEqual({ mode: "below", scroll: 828, cover: null });
+    expect(placeStep({ ...base, scrolled: true, box: at(296, 900, 700, 940) }).mode).toBe("pinned");
+  });
+
   it("goes to its left when the right has no room but the content does", () => {
     expect(placeStep({ ...base, box: at(900, 244, 1240, 570) })).toEqual({ mode: "left", scroll: 0, at: { top: 244, left: 536 }, cover: null });
   });

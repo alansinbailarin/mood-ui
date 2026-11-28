@@ -54,7 +54,8 @@ export function placeStep({ box, viewport, card, inset, chrome, phone, scrolled 
   }
   if (box.top >= inset.top && box.bottom + GAP + card.height <= viewport.height - MARGIN) return { mode: "below", scroll: 0, cover: null };
   const top = Math.min(box.top, viewport.height - MARGIN - card.height);
-  if (box.top >= inset.top && top >= inset.top) {
+  // A target below the fold gets no card beside it: the page scrolls to it first (below).
+  if (box.top >= inset.top && box.top <= viewport.height - MARGIN && top >= inset.top) {
     const rightAt = box.right + GAP;
     if (rightAt + card.width <= viewport.width - MARGIN) return { mode: "right", scroll: 0, at: { top, left: rightAt }, cover: null };
     const leftAt = box.left - GAP - card.width;
@@ -62,7 +63,7 @@ export function placeStep({ box, viewport, card, inset, chrome, phone, scrolled 
   }
   if (height + GAP + card.height > viewport.height - inset.top - MARGIN) return pin(box.top - inset.top);
   if (box.top >= viewport.height / 2 && box.top - GAP - card.height >= inset.top && box.bottom <= viewport.height) return { mode: "above", scroll: 0, cover: null };
-  return scrolled ? pin(0) : { mode: "below", scroll: Math.round(box.top - inset.top), cover: null };
+  return scrolled ? pin(0) : { mode: "below", scroll: Math.floor(box.top - inset.top), cover: null };
 }
 
 /** The scrollable ancestor of an element (the page's own panel, or the document). */

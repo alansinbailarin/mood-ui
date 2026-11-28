@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-3 p-4">
-    <div class="flex items-start justify-between gap-3">
+    <div class="flex items-center justify-between gap-3">
       <Typography :id="titleId" as="h2" variant="title" size="small" weight="semibold">{{ title }}</Typography>
       <Tooltip :content="labels.skip" placement="top-end">
         <Button
