@@ -193,4 +193,12 @@ export const es: ModoLocale = {
   liquidToast: { region: "Notificaciones" },
   toast: { region: "Notificaciones", dismiss: "Descartar notificación" },
   modeOrb: { toggle: "Cambiar modo de color" },
+  tour: {
+    next: "Siguiente",
+    back: "Atrás",
+    done: "Listo",
+    skip: "Saltar el recorrido",
+    progress: "{current} de {total}",
+    announce: "Paso {current} de {total}: {title}",
+  },
 };
