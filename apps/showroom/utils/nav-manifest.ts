@@ -118,6 +118,7 @@ export const navManifest: NavCategory[] = [
       { id: "skeleton", label: "Skeleton", route: "/feedback/skeleton" },
       { id: "tooltip", label: "Tooltip", route: "/feedback/tooltip" },
       { id: "morph-tooltip", label: "MorphTooltip", route: "/feedback/morph-tooltip", badge: "New" },
+      { id: "tour", label: "Tour", route: "/feedback/tour", badge: "New" },
       { id: "toast", label: "Toast", route: "/feedback/toast" },
       { id: "liquid-toast", label: "LiquidToast", route: "/feedback/liquid-toast", badge: "New" },
       { id: "toast-item", label: "Toast (item)", route: "/feedback/toast-item" },

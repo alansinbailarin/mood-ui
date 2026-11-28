@@ -1413,6 +1413,106 @@
           "focusNonInteractive": "Content is not focusable. Wrap disabled controls in a span so the tooltip still gets pointer events",
           "reducedMotion": "With prefers-reduced-motion the morph and streak are removed"
         }
+      },
+      "tour": {
+        "title": "Tour",
+        "category": "Feedback",
+        "description": "A guided tour: the page dims around each target, a card sits beside it, and the keyboard and screen readers follow along.",
+        "seo": {
+          "metaTitle": "Vue Tour Component: Guided Product Tour",
+          "metaDescription": "Free, open-source Vue 3 guided tour: a dimmed, blurred shade with a cutout and ring round each target, a card that flips to fit, keyboard support and screen reader announcements.",
+          "h1": "Vue Tour Component",
+          "intro": "mood-ui's Tour is a guided product tour for Vue 3 and Nuxt. Give it an array of steps and it dims the page around each target, places a card beside, below or above it, and handles Esc, arrows, focus and announcements. It keeps no seen state: you decide when a tour starts."
+        },
+        "demo": {
+          "start": "Start the tour",
+          "welcome": {
+            "title": "Welcome",
+            "body": "A step with no target is a card in the middle of the screen."
+          },
+          "one": {
+            "label": "First target",
+            "title": "A target",
+            "body": "The page dims around it and a ring marks its edge."
+          },
+          "two": {
+            "label": "Second target",
+            "title": "Another target",
+            "body": "The card flips to the side that has room."
+          }
+        },
+        "examples": {
+          "page": {
+            "title": "Over the page itself",
+            "desc": "A string target is a CSS selector, so any element of the page can be a step. Elements and getters work too.",
+            "start": "Tour this page",
+            "title1": "The page title",
+            "body1": "This heading is a step, picked with the selector h1.",
+            "title2": "The button you pressed",
+            "body2": "Targets that are hidden or have no size are skipped.",
+            "title3": "That is all",
+            "body3": "Press Esc at any time to leave."
+          },
+          "card": {
+            "title": "Your own card",
+            "desc": "The card slot replaces the default card. It gets the step, its position, the total, and next, back and skip.",
+            "start": "Start with a custom card",
+            "title1": "A custom card",
+            "body1": "The slot draws everything inside the dialog.",
+            "title2": "The last step",
+            "body2": "Finish ends the tour with the reason skip.",
+            "skip": "Skip",
+            "next": "Next",
+            "finish": "Finish"
+          },
+          "seen": {
+            "title": "Remember what was seen",
+            "desc": "The component keeps no state. Listen to end and store what you need, here in localStorage. shown is 0 when the tour never began.",
+            "start": "Start the tour",
+            "forget": "Forget it",
+            "yes": "Seen on this device",
+            "no": "Not seen yet",
+            "title1": "Seen once",
+            "body1": "When this tour ends, the page stores that it was seen.",
+            "title2": "Your call",
+            "body2": "Whether it starts by itself, and when, is your policy."
+          }
+        },
+        "props": {
+          "open": "Starts the tour when true and ends it (reason closed) when it turns false.",
+          "index": "The step on screen, from 0, counting only the steps that can show. Another value moves to that step.",
+          "steps": "The cards: id, target, title, body, placement, when and before.",
+          "labels": "Words for the default card and the announcement. They override the provider's locale, word by word.",
+          "resolveTarget": "Finds the element of a string target. Without it a string is a CSS selector.",
+          "chrome": "The room a fixed header (top) and a sidebar (left) take, plus the header element, asked each time a card is placed.",
+          "blockTarget": "The shade takes every click, so the target cannot be used during the tour.",
+          "anchorTimeout": "How long a step waits for its target before it is left out, in ms."
+        },
+        "emits": {
+          "updateOpen": "Emitted when the tour ends or never begins (v-model:open).",
+          "updateIndex": "Emitted when a step is shown (v-model:index).",
+          "step": "A step is on screen: its index, its id and how many steps will show.",
+          "end": "The tour ended: reason (done, skip or closed), how many different steps showed, and the last one."
+        },
+        "slots": {
+          "card": "Replaces the default card. Bindings: step, index, position, total, last, titleId, labels, next, back and skip. Give the title element the id titleId."
+        },
+        "types": {
+          "title": "Types",
+          "desc": "TypeScript types for the steps, the words and the end of a tour."
+        },
+        "a11y": {
+          "kbEsc": "Skips the tour",
+          "kbNext": "Goes to the next step, and ends the tour after the last",
+          "kbBack": "Goes back one step",
+          "kbTab": "Moves between the card's buttons and never leaves the card",
+          "ariaDialog": "The card is a modal dialog",
+          "ariaLabelledby": "The step's title names the dialog",
+          "ariaLive": "Each step is announced, for example Step 2 of 5: Title",
+          "focusMove": "The focus moves into the card at every step",
+          "focusRestore": "At the end the focus goes back to what had it before",
+          "reducedMotion": "With prefers-reduced-motion the cut and the card jump instead of gliding, and the page scrolls instantly"
+        }
       }
     }
   }
