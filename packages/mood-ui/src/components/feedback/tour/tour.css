@@ -1,0 +1,70 @@
+/* Tour: the shade with the target cut out, the ring and the announcer. The card is a PopoverPanel, so it brings its own surface. */
+:root {
+  --modo-tour-z: 1250;
+  --modo-tour-duration: 280ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --modo-tour-duration: 0ms;
+  }
+}
+
+.modo-tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--modo-tour-z);
+}
+.modo-tour[data-block="false"] {
+  pointer-events: none;
+}
+
+/* The dialog's own scrim, tint and blur, clipped to the screen less the target; the cut glides. */
+.modo-tour__shade {
+  position: absolute;
+  inset: 0;
+  background: var(--modo-dialog-scrim);
+  -webkit-backdrop-filter: var(--modo-dialog-scrim-backdrop);
+  backdrop-filter: var(--modo-dialog-scrim-backdrop);
+  transition: clip-path var(--modo-tour-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A stroke, not a shadow, along the cut's own outline; it glides with the cut. */
+.modo-tour__ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.modo-tour__ring {
+  stroke: var(--modo-tour-ring, var(--primary));
+  stroke-width: 2px;
+  transition: d var(--modo-tour-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The scrim and the ring come in with the card, so the card is never seen over a screen that is not yet dimmed. */
+.modo-tour-fade-enter-active,
+.modo-tour-fade-leave-active {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.modo-tour-fade-enter-from,
+.modo-tour-fade-leave-to {
+  opacity: 0;
+}
+
+.modo-tour__card {
+  outline: none;
+}
+
+.modo-tour__announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
