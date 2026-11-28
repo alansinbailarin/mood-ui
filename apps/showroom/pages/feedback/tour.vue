@@ -28,6 +28,12 @@ const pageSteps = computed<TourItem[]>(() => [
   { id: "end", title: p("examples.page.title3"), body: p("examples.page.body3") },
 ]);
 
+/** The docs header is fixed: the tour keeps cards and scrolled targets below it. */
+function docsChrome() {
+  const bar = document.querySelector("header");
+  return { top: bar?.getBoundingClientRect().bottom ?? 0, left: 0, bar };
+}
+
 // ── Example: your own card ───────────────────────────────────────────────────
 const cardOpen = ref(false);
 const cardSteps = computed<TourItem[]>(() => [
@@ -92,6 +98,11 @@ import { Tour } from 'mood-ui';
 
 const open = ref(false);
 // A string target is a CSS selector; an element or a getter works too.
+// chrome tells the tour how much room a fixed header takes.
+const chrome = () => {
+  const bar = document.querySelector('header');
+  return { top: bar?.getBoundingClientRect().bottom ?? 0, left: 0, bar };
+};
 const steps = [
   { id: 'title', target: 'h1', title: 'The page title', body: 'Any element of the page can be a target.' },
   { id: 'end', title: 'That is it', body: 'A step with no target is a card in the middle.' },
@@ -99,7 +110,7 @@ const steps = [
 <\/script>
 
 <template>
-  <Tour v-model:open="open" :steps="steps" />
+  <Tour v-model:open="open" :steps="steps" :chrome="chrome" />
 </template>`;
 
 const cardCode = `<template>
@@ -242,7 +253,7 @@ const a11yFocus = computed<string[]>(() => [
         min-height="140px"
       >
         <Button data-tour-demo="page-start" variant="outline" @click="pageOpen = true">{{ p("examples.page.start") }}</Button>
-        <Tour v-model:open="pageOpen" :steps="pageSteps" />
+        <Tour v-model:open="pageOpen" :steps="pageSteps" :chrome="docsChrome" />
       </ComponentPreview>
 
       <ComponentPreview
