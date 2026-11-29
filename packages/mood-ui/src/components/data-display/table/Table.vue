@@ -2540,7 +2540,11 @@ watch(
     background-color: var(--card); 
 } 
 
-.modo-table-hover .modo-table-body > tr.modo-table-data-row > td { 
+/* Fade the row hover only while the pointer is over the table. An always-on
+   transition on the cell surface also animated every theme switch: the body
+   faded from the previous mode's surface, so on a dark switch it stayed
+   white for as long as the main thread was busy re-rendering the page. */ 
+.modo-table-hover:hover .modo-table-body > tr.modo-table-data-row > td { 
     transition: background-color var(--duration-fast, 140ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)); 
 } 
 
