@@ -15,17 +15,54 @@
  *   everything else is neutral (foreground, muted, border), statuses included.
  * - Type: one scale for all, `.t-h` titles, `.t-b` rows, `.t-m` meta and mono, `.t-fig` figures; rows pad .625rem .875rem.
  * Light and dark come from the provider's tokens; corners from its radius through `--k-r`, `--k-f` and `--k-s`.
+ *
+ * One motion system for every card (each picture plays ONE short product story, 3 to 6 s):
+ * - Trigger: an IntersectionObserver sets `data-play="run"` on the stage when at least 45% of it is on screen and removes it when it
+ *   leaves, so each entry plays the story once and the picture rests on its final frame. The final frame IS the static picture:
+ *   every animation only declares its `from` keyframe and uses `backwards` fill, so no JS, no observer or reduced motion shows today's still.
+ * - Tokens: one ease (`--k-ease`, mood-ui's `--ease-standard`), steps of 150 to 500 ms, staggers of 60 to 120 ms. Only `opacity`, `translate`,
+ *   `scale` and `clip-path` move (no layout, GPU friendly); `translate` and `scale` are the individual properties so they stack on the
+ *   `transform` some pieces already carry. Typing is a `clip-path` wipe in `steps(n)` over the translated string (`--n` characters, `--d` ms, `--at` ms).
+ * - Rules: one accent per picture, as above; every animated word comes from i18n; `prefers-reduced-motion: reduce` turns it all off.
+ *   Animations never change the box of anything (CLS 0, no overflow). The only scripted piece is the roles switch, flipped through mood-ui's own transition.
  */
 import { Avatar, Badge, Button, Switch } from "mood-ui";
 import { CheckIcon } from "@heroicons/vue/20/solid";
 import { CheckCircleIcon, LockClosedIcon, MapPinIcon, SparklesIcon } from "@heroicons/vue/24/solid";
 import { useI18n } from "vue-i18n";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 
 const props = defineProps<{ id: string; label: string }>();
 const { t } = useI18n();
 const { mockVars } = useKitShape();
 const m = (key: string, named?: Record<string, unknown>) => t(`kit.landing.mock.${props.id}.${key}`, named ?? {});
 const mp = (key: string, n: number) => t(`kit.landing.mock.${props.id}.${key}`, { n }, n);
+
+const root = ref<HTMLElement | null>(null);
+const play = ref(false);
+const accOn = ref(true); // roles: the accent switch, turned on in the story
+let io: IntersectionObserver | null = null;
+let flip: ReturnType<typeof setTimeout> | undefined;
+onMounted(() => {
+  if (!root.value || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  io = new IntersectionObserver(
+    ([e]) => {
+      clearTimeout(flip);
+      play.value = !!e?.isIntersecting;
+      accOn.value = true;
+      if (play.value && props.id === "roles") {
+        accOn.value = false;
+        flip = setTimeout(() => (accOn.value = true), 1500);
+      }
+    },
+    { threshold: 0.45 },
+  );
+  io.observe(root.value);
+});
+onBeforeUnmount(() => {
+  io?.disconnect();
+  clearTimeout(flip);
+});
 
 const WIDE = ["tenancy", "tours"];
 const INVOICES = [
@@ -47,7 +84,7 @@ const CLIENTS = [
 </script>
 
 <template>
-  <div class="kit-stage" :style="mockVars" role="img" :aria-label="label">
+  <div ref="root" class="kit-stage" :data-play="play ? 'run' : undefined" :style="mockVars" role="img" :aria-label="label">
     <div :class="['kit-in', `kit-in--${id}`, WIDE.includes(id) && 'kit-in--wide']" aria-hidden="true" inert>
       <!-- Multi-tenancy: the workspace on its subdomain, the isolation check, the switcher between workspaces -->
       <template v-if="id === 'tenancy'">
@@ -104,7 +141,10 @@ const CLIENTS = [
         <div class="m-float m-float--br m-pad m-subs">
           <span class="t-m">{{ m("subscription") }}</span>
           <div class="m-row-in">
-            <Badge color="primary" variant="solid" size="small" :icon="CheckCircleIcon" class="m-acc">{{ m("active") }}</Badge>
+            <span class="m-flip">
+              <Badge size="small" variant="outline" class="m-was">{{ m("pending") }}</Badge>
+              <Badge color="primary" variant="solid" size="small" :icon="CheckCircleIcon" class="m-acc m-now">{{ m("active") }}</Badge>
+            </span>
             <span class="t-b">{{ m("renews") }}</span>
           </div>
         </div>
@@ -115,7 +155,7 @@ const CLIENTS = [
         <div class="m-main m-term">
           <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">~/my-saas</span></div>
           <div class="m-pad m-lines m-mono">
-            <p class="m-cmd"><b>$</b> php artisan kit:make-module Invoices \<span>--es="factura,facturas,f" \</span><span>--fields="number:string:es=Folio, amount:money:es=Monto, due_on:date:es=Vence, client:belongsTo(Clients):es=Cliente" \</span><span>--with=export,import</span></p>
+            <p class="m-cmd"><b>$</b> <em class="m-ty" style="--n: 38; --d: 560ms; --at: 0ms">php artisan kit:make-module Invoices \</em><span class="m-ty" style="--n: 27; --d: 420ms; --at: 600ms">--es="factura,facturas,f" \</span><span class="m-ty" style="--n: 104; --d: 900ms; --at: 1060ms">--fields="number:string:es=Folio, amount:money:es=Monto, due_on:date:es=Vence, client:belongsTo(Clients):es=Cliente" \</span><span class="m-ty" style="--n: 20; --d: 320ms; --at: 2000ms">--with=export,import</span></p>
             <p class="m-out"><CheckIcon class="m-ico" />backend/packages/Invoices <span>{{ m("files", { n: 97 }) }}</span></p>
             <p class="m-out"><CheckIcon class="m-ico" />frontend/layers/invoices <span>{{ m("files", { n: 48 }) }}</span></p>
             <p class="m-out"><CheckIcon class="m-ico" />{{ m("tests") }} <span>{{ m("testsCount") }}</span></p>
@@ -178,6 +218,7 @@ const CLIENTS = [
           <div class="m-chrome">
             <LockClosedIcon class="m-ico m-lock" />
             <span class="t-m m-mono m-url">reservas.tusalon.com</span>
+            <Badge size="xsmall" variant="outline" class="m-wait">{{ m("waiting") }}</Badge>
             <Badge color="primary" variant="solid" size="xsmall" :icon="LockClosedIcon" class="m-acc m-end">{{ m("verified") }}</Badge>
           </div>
           <div class="m-pad m-who">
@@ -223,7 +264,7 @@ const CLIENTS = [
           <div v-for="(r, i) in [['seeClients', 1, 1, 1], ['changeClients', 1, 1, 0], ['invite', 1, 2, 0], ['billing', 1, 0, 0]]" :key="i" class="m-row m-prow">
             <span class="t-b">{{ m(r[0] as string) }}</span>
             <span v-for="k in [1, 2, 3]" :key="k" :class="['m-sw', r[k] === 2 && 'm-acc-pill']">
-              <Switch :model-value="r[k] !== 0" size="small" :color="r[k] === 2 ? 'primary' : 'default'" :aria-label="m(r[0] as string)" />
+              <Switch :model-value="r[k] === 2 ? accOn : r[k] !== 0" size="small" :color="r[k] === 2 ? 'primary' : 'default'" :aria-label="m(r[0] as string)" />
             </span>
           </div>
           <div class="m-row m-prow m-ghost"><i style="--w: 60%" /><i style="--w: 2.25rem" /><i style="--w: 2.25rem" /><i style="--w: 2.25rem" /></div>
@@ -276,7 +317,7 @@ const CLIENTS = [
       <template v-else-if="id === 'ai'">
         <div class="m-main m-pad m-chat">
           <p class="m-bubble t-b">{{ m("question") }}</p>
-          <p class="m-says t-b"><SparklesIcon class="m-ico" />{{ m("answer") }}</p>
+          <p class="m-says t-b"><SparklesIcon class="m-ico" /><span class="m-ty" :style="`--n: ${m('answer').length}; --d: ${Math.min(m('answer').length * 26, 1400)}ms; --at: 900ms`">{{ m("answer") }}</span></p>
           <div class="m-bars t-m">
             <span>{{ m("downtown") }}</span><i style="--p: 100%" /><b>92</b>
             <span>{{ m("airport") }}</span><i style="--p: 77%" /><b>71</b>
@@ -311,6 +352,8 @@ const CLIENTS = [
   --k-halo: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
   --ov: 2.25rem;
   --out: 2rem;
+  --k-ease: var(--ease-standard, cubic-bezier(.2, 0, 0, 1));
+  --row: 2.8rem;
 }
 .kit-stage::before,
 .kit-stage::after {
@@ -354,6 +397,117 @@ const CLIENTS = [
 }
 .kit-in p { margin: 0; }
 .kit-in :deep(*) { box-sizing: border-box; }
+
+/* ── Motion: one short story per picture; only `from` keyframes, so the resting state is the still ── */
+@keyframes k-rise { from { opacity: 0; translate: 0 .5rem; } }
+@keyframes k-slide { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes k-pop { from { opacity: 0; scale: .6; } }
+@keyframes k-open { from { opacity: 0; translate: 0 -.5rem; scale: .96; } }
+@keyframes k-fade { from { opacity: 0; } }
+@keyframes k-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes k-wait { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-grow { from { scale: 0 1; } }
+@keyframes k-type { from { clip-path: inset(0 100% 0 0); } }
+@keyframes k-drop { 0% { opacity: 0; translate: 0 -1.25rem; } 55% { opacity: 1; translate: 0 .2rem; } }
+@keyframes k-up { from { translate: 0 var(--row); } }
+@keyframes k-spot { 0% { opacity: 0; translate: -4rem 7rem; } 22% { opacity: 1; translate: -4rem 7rem; } }
+@keyframes k-dot { from { scale: .375 1; opacity: 0; } }
+
+.kit-stage[data-play] .m-ty { animation: k-type var(--d) steps(var(--n), end) var(--at) backwards; }
+
+/* Commands: it types itself, the output lands line by line, "module ready", then the table */
+.kit-stage[data-play] .kit-in--commands .m-lines > p:nth-child(2) { animation: k-rise 300ms var(--k-ease) 2500ms backwards; }
+.kit-stage[data-play] .kit-in--commands .m-lines > p:nth-child(3) { animation: k-rise 300ms var(--k-ease) 2620ms backwards; }
+.kit-stage[data-play] .kit-in--commands .m-lines > p:nth-child(4) { animation: k-rise 300ms var(--k-ease) 2740ms backwards; }
+.kit-stage[data-play] .kit-in--commands .m-acc-line { animation: k-rise 400ms var(--k-ease) 3200ms backwards; }
+.kit-stage[data-play] .kit-in--commands .m-lines > p:last-child { animation: k-fade 200ms var(--k-ease) 3500ms backwards; }
+.kit-stage[data-play] .kit-in--commands .m-inv { animation: k-slide 500ms var(--k-ease) 3900ms backwards; }
+
+/* Tenancy: the switcher opens and the check moves to Northwind */
+.kit-stage[data-play] .m-switcher { animation: k-open 400ms var(--k-ease) 500ms backwards; }
+.kit-stage[data-play] .m-switcher .m-opt { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-switcher .m-opt:nth-child(2) { animation-delay: 900ms; }
+.kit-stage[data-play] .m-switcher .m-opt:nth-child(3) { animation-delay: 1020ms; }
+.kit-stage[data-play] .m-switcher .m-opt:nth-child(4) { animation-delay: 1140ms; }
+.kit-stage[data-play] .m-switcher .m-opt:nth-child(3)::before { opacity: 0; animation: k-hide 300ms var(--k-ease) 2300ms backwards; }
+.kit-stage[data-play] .m-switcher .m-opt.is-on::before { animation: k-fade 300ms var(--k-ease) 2300ms backwards; }
+.kit-stage[data-play] .m-switcher .m-opt.is-on .m-ico { animation: k-up 450ms var(--k-ease) 2300ms backwards; }
+.kit-stage[data-play] .kit-in--tenancy .m-ws { animation: k-rise 400ms var(--k-ease) 100ms backwards; }
+
+/* Payments: the plan is chosen, the subscription appears and goes from pending to active */
+.kit-stage[data-play] .m-subs { animation: k-slide 500ms var(--k-ease) 600ms backwards; }
+.kit-stage[data-play] .m-plan:last-child { animation: k-rise 350ms var(--k-ease) 100ms backwards; }
+.kit-stage[data-play] .m-subs .m-was { animation: k-wait 2300ms var(--k-ease) 600ms backwards; }
+.kit-stage[data-play] .m-subs .m-now { animation: k-pop 350ms var(--k-ease) 2300ms backwards; }
+.kit-stage[data-play] .m-subs .m-row-in > .t-b { animation: k-fade 400ms var(--k-ease) 2500ms backwards; }
+
+/* Tours: scrim, the cut-out travels to "New client", the card, step 1 to 2 */
+.kit-stage[data-play] .m-scrim { animation: k-fade 400ms var(--k-ease) 300ms backwards; }
+.kit-stage[data-play] .m-cutout { animation: k-spot 1300ms var(--k-ease) 500ms backwards; }
+.kit-stage[data-play] .m-tour { animation: k-rise 400ms var(--k-ease) 1900ms backwards; }
+.kit-stage[data-play] .m-steps i.is-on { animation: k-dot 300ms var(--k-ease) 3000ms backwards; }
+.kit-stage[data-play] .m-steps i.is-on::after { animation: k-fade 300ms var(--k-ease) 3000ms backwards; }
+.kit-stage[data-play] .m-steps i:first-child::after { opacity: 0; animation: k-hide 300ms var(--k-ease) 3000ms backwards; }
+.kit-stage[data-play] .m-tour .t-h, .kit-stage[data-play] .m-tour .m-soft-text { animation: k-fade 300ms var(--k-ease) 3000ms backwards; }
+
+/* Domains: waiting for DNS, the records tick, then verified with its lock */
+.kit-stage[data-play] .m-recs { animation: k-rise 400ms var(--k-ease) 200ms backwards; }
+.kit-stage[data-play] .m-rec:nth-of-type(1) .m-ico { animation: k-pop 250ms var(--k-ease) 1000ms backwards; }
+.kit-stage[data-play] .m-rec:nth-of-type(2) .m-ico { animation: k-pop 250ms var(--k-ease) 1400ms backwards; }
+.kit-stage[data-play] .m-foot { animation: k-fade 400ms var(--k-ease) 1800ms backwards; }
+.kit-stage[data-play] .m-chrome .m-wait { animation: k-wait 2400ms var(--k-ease) 300ms backwards; }
+.kit-stage[data-play] .m-chrome .m-acc { animation: k-pop 350ms var(--k-ease) 2400ms backwards; }
+.kit-stage[data-play] .m-lock { animation: k-pop 300ms var(--k-ease) 2600ms backwards; }
+
+/* Admin: the workspaces list in, then the "signed in as" banner slides in */
+.kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(n + 3) { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(3) { animation-delay: 300ms; }
+.kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(4) { animation-delay: 420ms; }
+.kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(5) { animation-delay: 540ms; }
+.kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(6) { animation-delay: 660ms; }
+.kit-stage[data-play] .m-signed { animation: k-slide 500ms var(--k-ease) 2000ms backwards; }
+.kit-stage[data-play] .m-signed > * { animation: k-fade 300ms var(--k-ease) 2300ms backwards; }
+
+/* Roles: the grid, the team, and the one switch that turns on (scripted through mood-ui's own transition) */
+.kit-stage[data-play] .m-perms .m-prow { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-perms .m-prow:nth-child(2) { animation-delay: 200ms; }
+.kit-stage[data-play] .m-perms .m-prow:nth-child(3) { animation-delay: 320ms; }
+.kit-stage[data-play] .m-perms .m-prow:nth-child(4) { animation-delay: 440ms; }
+.kit-stage[data-play] .m-perms .m-prow:nth-child(5) { animation-delay: 560ms; }
+.kit-stage[data-play] .m-team { animation: k-slide 500ms var(--k-ease) 900ms backwards; }
+.kit-stage[data-play] .m-acc-pill::after { animation: k-fade 350ms var(--k-ease) 1650ms backwards; }
+
+/* Public page: the page builds up and a block is added */
+.kit-stage[data-play] .m-hero > * { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-hero > :nth-child(2) { animation-delay: 100ms; }
+.kit-stage[data-play] .m-hero > :nth-child(3) { animation-delay: 200ms; }
+.kit-stage[data-play] .m-hero > :nth-child(4) { animation-delay: 300ms; }
+.kit-stage[data-play] .m-tiles i { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-tiles i:nth-child(1) { animation-delay: 700ms; }
+.kit-stage[data-play] .m-tiles i:nth-child(2) { animation-delay: 820ms; }
+.kit-stage[data-play] .m-tiles i:nth-child(3) { animation: k-drop 500ms var(--k-ease) 1800ms backwards; }
+.kit-stage[data-play] .m-picker { animation: k-slide 500ms var(--k-ease) 2500ms backwards; }
+
+/* Branches: pins drop one by one, the open one last, then the list */
+.kit-stage[data-play] .m-pin { animation: k-drop 500ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-pin:nth-of-type(2) { animation-delay: 1500ms; }
+.kit-stage[data-play] .m-pin:nth-of-type(3) { animation-delay: 700ms; }
+.kit-stage[data-play] .m-pin:nth-of-type(4) { animation-delay: 1100ms; }
+.kit-stage[data-play] .m-places { animation: k-slide 500ms var(--k-ease) 2300ms backwards; }
+
+/* AI: the question, the answer types out, the bars fill, the action waits */
+.kit-stage[data-play] .m-bubble { animation: k-rise 350ms var(--k-ease) 200ms backwards; }
+.kit-stage[data-play] .m-says .m-ico { animation: k-pop 250ms var(--k-ease) 700ms backwards; }
+.kit-stage[data-play] .m-bars i { transform-origin: left; animation: k-grow 450ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-bars i:nth-of-type(1) { animation-delay: 2500ms; }
+.kit-stage[data-play] .m-bars i:nth-of-type(2) { animation-delay: 2620ms; }
+.kit-stage[data-play] .m-bars i:nth-of-type(3) { animation-delay: 2740ms; }
+.kit-stage[data-play] .m-bars span, .kit-stage[data-play] .m-bars b { animation: k-fade 300ms var(--k-ease) 2500ms backwards; }
+.kit-stage[data-play] .m-ask { animation: k-slide 500ms var(--k-ease) 3300ms backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-stage *, .kit-stage *::before, .kit-stage *::after { animation: none !important; }
+}
 
 /* ── Type scale ── */
 .t-h { font-size: .9375rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
@@ -410,7 +564,8 @@ const CLIENTS = [
   box-shadow: var(--k-halo);
 }
 .m-acc-line .m-ico { margin-top: .05rem; }
-.m-acc-pill { border-radius: 999px; box-shadow: var(--k-halo); }
+.m-acc-pill { position: relative; border-radius: 999px; }
+.m-acc-pill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--k-halo); pointer-events: none; }
 
 /* ── Shared pieces ── */
 .m-pad { padding: .875rem; }
@@ -418,7 +573,7 @@ const CLIENTS = [
 .m-row { display: flex; align-items: center; gap: .625rem; padding: .625rem .875rem; border-bottom: 1px solid var(--border); }
 .m-row:last-child { border-bottom: 0; }
 .m-th { padding-block: .5rem; }
-.m-chrome { display: flex; align-items: center; gap: .375rem; padding: .5rem .75rem; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.m-chrome { position: relative; display: flex; align-items: center; gap: .375rem; padding: .5rem .75rem; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
 .m-chrome > i { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--border); }
 .m-chrome > .m-mono { margin-left: .375rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-who { display: flex; align-items: center; gap: .75rem; }
@@ -432,6 +587,7 @@ const CLIENTS = [
 .m-lines p { overflow-wrap: anywhere; }
 .m-cmd b { margin-right: .4rem; color: var(--muted-foreground); font-weight: 400; }
 .m-cmd > span { display: block; padding-left: 1.5rem; }
+.m-cmd > em { font-style: normal; }
 .m-caret { display: inline-block; width: .45rem; height: .9rem; vertical-align: -.15rem; background: var(--muted-foreground); opacity: .6; }
 .m-out { display: flex; align-items: flex-start; gap: .5rem; color: var(--muted-foreground); }
 .m-out .m-ico { margin-top: .05rem; }
@@ -441,8 +597,9 @@ const CLIENTS = [
 .m-ws { width: 17.5rem; }
 .m-switcher { padding: .5rem; width: 15rem; }
 .m-cap { padding: .125rem .375rem .375rem; }
-.m-opt { display: flex; align-items: center; gap: .625rem; padding: .375rem; border-radius: var(--k-s); }
-.m-opt.is-on { background: var(--muted); }
+.m-opt { position: relative; isolation: isolate; display: flex; align-items: center; gap: .625rem; padding: .375rem; border-radius: var(--k-s); }
+.m-opt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--muted); opacity: 0; }
+.m-opt.is-on::before { opacity: 1; }
 .m-opt .m-two { flex: 1; }
 @container (min-width: 721px) {
   .kit-in--tenancy { align-items: center; }
@@ -460,6 +617,8 @@ const CLIENTS = [
 .m-feat { display: flex; align-items: center; gap: .375rem; color: var(--muted-foreground); }
 .m-subs { display: flex; flex-direction: column; gap: .5rem; width: 19.5rem; }
 .m-row-in { display: flex; align-items: center; gap: .625rem; }
+.m-flip { position: relative; display: inline-flex; }
+.m-was { position: absolute; inset: 0 auto 0 0; height: fit-content; margin-block: auto; opacity: 0; pointer-events: none; }
 
 /* Commands */
 .m-inv { width: 19.5rem; }
@@ -485,8 +644,10 @@ const CLIENTS = [
 .m-tour { position: absolute; z-index: 4; top: 6.25rem; right: calc(-1 * var(--out)); width: 15.5rem; padding: .875rem; display: flex; flex-direction: column; gap: .375rem; }
 .m-tour-top { display: flex; align-items: center; justify-content: space-between; }
 .m-steps { display: inline-flex; gap: .25rem; }
-.m-steps i { width: .375rem; height: .375rem; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
-.m-steps i.is-on { width: 1rem; background: var(--foreground); }
+.m-steps i { position: relative; width: .375rem; height: .375rem; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
+.m-steps i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--foreground); opacity: 0; transform-origin: left; }
+.m-steps i.is-on { width: 1rem; }
+.m-steps i.is-on::after { opacity: 1; }
 .m-tour-foot { display: flex; justify-content: flex-end; gap: .375rem; margin-top: .375rem; }
 
 @container (min-width: 721px) {
@@ -503,6 +664,7 @@ const CLIENTS = [
 .m-recs { width: 16rem; }
 .m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 .m-rec .m-ico, .m-foot .m-ico { width: .875rem; height: .875rem; color: var(--muted-foreground); }
+.m-wait { position: absolute; inset-block: 0; right: .75rem; height: fit-content; margin-block: auto; opacity: 0; pointer-events: none; }
 .m-foot { display: flex; align-items: center; gap: .375rem; padding: .5rem .875rem .625rem; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
 
 /* Admin */

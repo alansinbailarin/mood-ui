@@ -243,6 +243,7 @@
           "next": "Siguiente"
         },
         "payments": {
+          "pending": "Pendiente",
           "starterTag": "Para un equipo chico",
           "growthTag": "Para un equipo que crece",
           "month": "/ mes",
@@ -314,6 +315,7 @@
           "leave": "Salir"
         },
         "domains": {
+          "waiting": "Esperando DNS",
           "verified": "Verificado",
           "site": "Salón Aurora",
           "siteSub": "Reserva tu cita en línea",

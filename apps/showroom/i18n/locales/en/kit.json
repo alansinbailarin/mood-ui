@@ -243,6 +243,7 @@
           "next": "Next"
         },
         "payments": {
+          "pending": "Pending",
           "starterTag": "For a small team",
           "growthTag": "For a team that grows",
           "month": "/ month",
@@ -314,6 +315,7 @@
           "leave": "Leave"
         },
         "domains": {
+          "waiting": "Waiting for DNS",
           "verified": "Verified",
           "site": "Aurora Salon",
           "siteSub": "Book your visit online",
