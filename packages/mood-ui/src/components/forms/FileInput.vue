@@ -13,7 +13,7 @@
             :class="[ 
                 'modo-field-wrapper transition-colors', 
                 dashed ? dashedWrapperClasses : wrapperVariantClasses, 
-                isAreaVariant ? '' : wrapperSizeClasses, 
+                isAreaVariant ? '' : `flex items-center ${wrapperSizeClasses}`, 
                 radiusClasses, 
                 colorBorderClass, 
                 fullWidth ? 'w-full' : '', 
@@ -69,25 +69,26 @@
             </div> 
  
             <!-- Inline variant (default) --> 
-            <div v-else class="flex items-center gap-3"> 
+            <div v-else class="flex items-center gap-3 w-full min-w-0"> 
                 <component 
                     :is="iconLeft ?? ArrowUpTrayIcon" 
                     aria-hidden="true" 
                     :class="['shrink-0', accentTextIdleClass, iconSizeClasses]" 
                 /> 
                 <div class="flex-1 min-w-0"> 
-                    <Typography variant="body" :size="size" weight="medium" :truncate="true"> 
+                    <p :class="['truncate', inputTextClasses, files.length === 0 ? 'text-muted-foreground' : 'text-foreground']"> 
                         {{ files.length === 0 ? (placeholder ?? loc.fileInput.placeholder) : headlineText }} 
-                    </Typography> 
+                    </p> 
                     <Typography v-if="helperInlineText" variant="caption" size="medium" color="muted" :truncate="true" as="p"> 
                         {{ helperInlineText }} 
                     </Typography> 
                 </div> 
-                <div @click.stop> 
+                <div class="flex shrink-0 items-center" @click.stop> 
                     <Button 
                         :disabled="isDisabled || readonly" 
                         :color="color" 
-                        :size="size" 
+                        :size="inlineButtonSize" 
+                        :class="['shrink-0', inlineButtonHeight]" 
                         :radius="radius" 
                         :icon="ArrowUpTrayIcon" 
                         variant="outline" 
@@ -523,7 +524,15 @@ const browseLabel = computed(() =>
  
 /* ---------- Size maps ---------- */
 const wrapperSizeClasses = computed(() => `${sz.value.control} ${sz.value.padX}`);
-const iconSizeClasses = computed(() => sz.value.icon); 
+const iconSizeClasses = computed(() => sz.value.icon);
+const inputTextClasses = computed(() => sz.value.text);
+// The inline Browse button is a trailing control: it sits inside the field with
+// 4px of air above and below (control height - 8px), so it never touches the
+// border at any radius. Same idea as the clear / eye buttons of other fields.
+const INLINE_BUTTON_SIZE: Record<string, 'xsmall' | 'small' | 'medium'> = { xsmall: 'xsmall', small: 'xsmall', medium: 'small', large: 'medium' };
+const inlineButtonSize = computed(() => INLINE_BUTTON_SIZE[resolvedSize.value] ?? 'small');
+const INLINE_BUTTON_HEIGHT: Record<string, string> = { xsmall: '!h-6', small: '!h-7', medium: '!h-8', large: '!h-10' };
+const inlineButtonHeight = computed(() => INLINE_BUTTON_HEIGHT[resolvedSize.value] ?? '!h-8'); 
  
 /* ---------- Area variant ---------- */ 
 const isAreaVariant = computed(() => props.dropzoneVariant === 'area'); 

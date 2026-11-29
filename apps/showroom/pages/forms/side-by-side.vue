@@ -54,6 +54,7 @@ onMounted(() => {
 });
 
 const boxWidth = computed(() => (route.query.w ? `${Number(route.query.w)}px` : undefined));
+const sizeQ = computed(() => (route.query.size as any) || undefined);
 const err = computed(() => (invalid.value ? "Required" : undefined));
 </script>
 
@@ -86,7 +87,8 @@ const err = computed(() => (invalid.value ? "Required" : undefined));
       <ColorPicker v-model="color" label="ColorPicker" full-width :error-text="err" :disabled="disabled" />
       <OTPInput v-model="otp" label="OTPInput" :length="4" :error-text="err" :disabled="disabled" />
       <Textarea v-model="text" label="Textarea" full-width :rows="3" :error-text="err" :disabled="disabled" />
-      <FileInput v-model="files" label="FileInput (inline)" full-width :error-text="err" :disabled="disabled" />
+      <Input v-model="text" label="Input (height ref)" full-width :size="sizeQ" />
+      <FileInput v-model="files" label="FileInput (inline)" :size="sizeQ" full-width :error-text="err" :disabled="disabled" />
       <FileInput v-model="files" label="FileInput (area)" dropzone-variant="area" full-width :error-text="err" :disabled="disabled" />
       <FileInput v-model="files" label="FileInput (area, dashed)" dropzone-variant="area" dashed full-width :error-text="err" :disabled="disabled" />
       <div class="flex flex-col gap-1.5">

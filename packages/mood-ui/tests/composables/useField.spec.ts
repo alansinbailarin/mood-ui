@@ -129,3 +129,28 @@ describe("one border for every field", () => {
     expect(rest(w)).not.toContain("border-border");
   });
 });
+
+describe("inline FileInput matches the other fields", () => {
+  it("has the same height token as Input at every size", () => {
+    for (const size of ["xsmall", "small", "medium", "large"] as const) {
+      const i = mount(Input, { props: { modelValue: "", ariaLabel: "x", size } });
+      const f = mount(FileInput, { props: { ariaLabel: "x", size } });
+      const h = (w: ReturnType<typeof mount>) => w.find(".modo-field-wrapper").classes().filter((c) => /^h-\d/.test(c));
+      expect(h(f)).toEqual(h(i));
+    }
+  });
+
+  it("insets the Browse button (smaller than the field) and centres the row", () => {
+    const w = mount(FileInput, { props: { ariaLabel: "x", size: "medium" } });
+    expect(w.find(".modo-field-wrapper").classes()).toContain("items-center");
+    expect(w.find(".modo-field-wrapper button:not([type=file])").classes()).toContain("!h-8");
+  });
+
+  it("its text is the placeholder style of the other fields: muted, regular, field size", () => {
+    const w = mount(FileInput, { props: { ariaLabel: "x", size: "medium" } });
+    const p = w.find(".modo-field-wrapper p");
+    expect(p.classes()).toContain("text-muted-foreground");
+    expect(p.classes()).toContain("text-sm");
+    expect(p.classes().some((c) => /^font-/.test(c))).toBe(false);
+  });
+});
