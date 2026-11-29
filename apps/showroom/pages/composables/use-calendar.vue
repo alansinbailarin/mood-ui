@@ -50,6 +50,34 @@ const {
 // Each has: date, day, isToday, isSelected, isOutside, disabled`;
 });
 
+const typesCode = `export interface CalendarDay {
+  date: Date;
+  day: number;
+  isToday: boolean;
+  isSelected: boolean;
+  isOutside: boolean;
+  disabled: boolean;
+  inRange?: boolean;
+  isRangeStart?: boolean;
+  isRangeEnd?: boolean;
+}
+
+export interface UseCalendarOptions {
+  modelValue?: Ref<Date | null | undefined>;
+  rangeValue?: Ref<[Date | null, Date | null] | undefined>;
+  month?: Ref<number | undefined>;
+  year?: Ref<number | undefined>;
+  locale?: Ref<string>;
+  firstDayOfWeek?: Ref<number>;
+  minDate?: Ref<Date | undefined>;
+  maxDate?: Ref<Date | undefined>;
+  disabledDates?: Ref<Date[] | undefined>;
+  disabledDaysOfWeek?: Ref<number[] | undefined>;
+  showOutsideDays?: Ref<boolean>;
+  fixedWeeks?: Ref<boolean>;
+  weekdayFormat?: Ref<'narrow' | 'short' | 'long'>;
+}`;
+
 const basicCode = `import { ref } from 'vue';
 import { useCalendar } from 'mood-ui';
 
