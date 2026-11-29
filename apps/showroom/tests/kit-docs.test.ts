@@ -21,7 +21,7 @@ import {
 import { renderKitMarkdown } from "../utils/kit-markdown";
 import { agentBlockFor, agentPrompt, AGENT_PAGE_SLUGS } from "../utils/kit-agents";
 import { kitDocRoutes, kitPageList, kitSteps, kitGroups, kitSectionSlugs } from "../utils/kit-nav";
-import { KIT_BUY_URL, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
+import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
 
 const ROOT = resolve(__dirname, "../content");
 
@@ -222,6 +222,20 @@ describe("Let an agent do it", () => {
 });
 
 describe("landing", () => {
+  it("links every card with a slug to a synced page", () => {
+    for (const card of KIT_CARDS.filter((c) => c.slug)) expect(known.has(card.slug!), card.id).toBe(true);
+  });
+  it("has the coding agent card after the commands card, with its words in both languages", () => {
+    const ids = KIT_CARDS.map((c) => c.id);
+    expect(ids.indexOf("agent")).toBe(ids.indexOf("commands") + 1);
+    for (const l of ["en", "es"]) {
+      const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
+      const card = kit.landing.cards.agent;
+      expect(card.title && card.text && card.link && card.alt, l).toBeTruthy();
+      expect(Object.keys(kit.landing.mock.agent), l).toEqual(["you", "prompt", "made", "migrated", "checked", "passed"]);
+      expect(JSON.stringify(kit.landing.cards.agent) + JSON.stringify(kit.landing.mock.agent), l).not.toMatch(/[\u2013\u2014]/);
+    }
+  });
   it("sends buyers to the Polar checkout, and has Spanish copy for every FAQ", () => {
     expect(KIT_BUY_URL).toMatch(/^https:\/\/buy\.polar\.sh\//);
     for (const l of ["en", "es"]) {

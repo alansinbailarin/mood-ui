@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
   typing.forEach(clearTimeout);
 });
 
-const WIDE = ["tenancy", "signin", "tours"];
+const WIDE = ["tenancy", "signin", "agent", "tours"];
 // The provider marks the kit draws on its own sign-in page (Simple Icons, CC0; Microsoft's four squares drawn there).
 const PROVIDERS = [
   { n: "Google", d: "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" },
@@ -254,6 +254,30 @@ const CLIENTS = [
             <Badge size="xsmall" variant="outline" class="m-mono">TXT</Badge><span class="t-m m-mono m-cut">_moodkit.reservas</span><CheckIcon class="m-ico" />
           </div>
           <p class="m-foot t-m"><LockClosedIcon class="m-ico" />{{ m("cert") }}</p>
+        </div>
+      </template>
+
+      <!-- Coding agent: a request in plain words, then the kit's tools called one after the other, the checks passing -->
+      <template v-else-if="id === 'agent'">
+        <div class="m-main m-win">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">claude</span></div>
+          <div class="m-pad m-who m-prompt">
+            <Avatar initials="MR" size="medium" />
+            <div class="m-two"><span class="t-m">{{ m("you") }}</span><p class="t-b">{{ m("prompt") }}</p></div>
+          </div>
+          <div class="m-skel"><i style="--w: 84%" /><i style="--w: 52%" /></div>
+        </div>
+        <div class="m-float m-float--br m-tools">
+          <div class="m-row m-tool" style="--d: 900ms">
+            <span class="t-m m-mono">make_module</span><span class="t-b m-cut">{{ m("made") }}</span><CheckIcon class="m-ico" />
+          </div>
+          <div class="m-row m-tool" style="--d: 1500ms">
+            <span class="t-m m-mono">migrate</span><span class="t-b m-cut">{{ m("migrated") }}</span><CheckIcon class="m-ico" />
+          </div>
+          <div class="m-row m-tool" style="--d: 2100ms">
+            <span class="t-m m-mono">run_checks</span><span class="t-b m-cut">{{ m("checked") }}</span>
+            <Badge color="primary" variant="solid" size="xsmall" class="m-acc">{{ m("passed") }}</Badge>
+          </div>
         </div>
       </template>
 
@@ -510,6 +534,11 @@ const CLIENTS = [
 .kit-stage[data-play] .m-chrome .m-acc { animation: k-pop 350ms var(--k-ease) 2400ms backwards; }
 .kit-stage[data-play] .m-lock { animation: k-pop 300ms var(--k-ease) 2600ms backwards; }
 
+/* Agent: the request lands, then each tool of the kit is called and the checks pass */
+.kit-stage[data-play] .m-prompt { animation: k-rise 400ms var(--k-ease) 200ms backwards; }
+.kit-stage[data-play] .m-tool { animation: k-rise 350ms var(--k-ease) var(--d) backwards; }
+.kit-stage[data-play] .m-tool .m-acc { animation: k-pop 350ms var(--k-ease) calc(var(--d) + 300ms) backwards; }
+
 /* Admin: the workspaces list in, then the "signed in as" banner slides in */
 .kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(n + 3) { animation: k-rise 300ms var(--k-ease) backwards; }
 .kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(3) { animation-delay: 300ms; }
@@ -726,6 +755,9 @@ const CLIENTS = [
 .m-lock { width: .875rem; height: .875rem; color: var(--muted-foreground); }
 .m-url { margin-left: .125rem !important; }
 .m-recs { width: 16rem; }
+.m-tools { width: 16.5rem; }
+.m-tool { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.m-tool .m-ico { width: .875rem; height: .875rem; color: var(--muted-foreground); }
 .m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 .m-rec .m-ico, .m-foot .m-ico { width: .875rem; height: .875rem; color: var(--muted-foreground); }
 .m-wait { position: absolute; inset-block: 0; right: .75rem; height: fit-content; margin-block: auto; opacity: 0; pointer-events: none; }
@@ -785,6 +817,13 @@ const CLIENTS = [
   .kit-in--signin .m-float { max-width: none; margin: 0; }
   .kit-in--signin .m-float--tl { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; margin: 4.5rem -.75rem 0 0; width: 15rem; }
   .kit-in--signin .m-float--br { grid-column: 3; grid-row: 2; justify-self: start; align-self: end; margin: 0 0 3.5rem -.75rem; width: 15.5rem; }
+}
+
+/* Agent: on a wide card the window sits left and the tools called step out of it on the right */
+@container (min-width: 721px) {
+  .kit-in--agent { display: grid; grid-template-columns: 26rem 20rem; justify-content: center; align-items: center; column-gap: .75rem; }
+  .kit-in--agent .m-main { width: auto; }
+  .kit-in--agent .m-float { align-self: center; width: auto; margin: 5rem 0 0 0; }
 }
 
 /* Branches */

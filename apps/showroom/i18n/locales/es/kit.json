@@ -54,7 +54,7 @@
         },
         "agents": {
           "q": "¿Puedo construir sobre él con Claude Code o Cursor?",
-          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
+          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. Con php artisan kit:mcp:install conectas Claude Code, Cursor, VS Code, Codex o Windsurf a un servidor local con la documentación, los generadores y las revisiones del kit. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
         },
         "demo": {
           "q": "¿Hay una demo?",
@@ -166,6 +166,12 @@
           "alt": "El inicio de sesión de un workspace con sus proveedores, una passkey y un código de seis dígitos de verificación en dos pasos que se completa, resaltado",
           "link": "Ver cómo se configura"
         },
+        "agent": {
+          "title": "Funciona con tu agente de código",
+          "text": "Claude Code, Cursor y Copilot leen las reglas del kit, arman con sus generadores y corren sus revisiones desde un servidor MCP local en tu máquina. Lo que escriben tiene que pasar las mismas pruebas que lo tuyo",
+          "link": "Conecta tu agente",
+          "alt": "Un agente de código crea un módulo de citas, lo migra y corre las revisiones, que pasan"
+        },
         "domains": {
           "title": "Dominios propios",
           "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
@@ -229,6 +235,14 @@
         "start": "Abrir la guía de inicio"
       },
       "mock": {
+        "agent": {
+          "you": "Tú",
+          "prompt": "Crea un módulo de citas con fecha, cliente y notas",
+          "made": "Citas, 3 campos",
+          "migrated": "1 tabla",
+          "checked": "8 revisiones",
+          "passed": "Pasaron"
+        },
         "commands": {
           "files": "{n} archivos",
           "tests": "Pruebas escritas",

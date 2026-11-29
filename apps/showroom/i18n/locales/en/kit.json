@@ -54,7 +54,7 @@
         },
         "agents": {
           "q": "Can I build on it with Claude Code or Cursor?",
-          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
+          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. php artisan kit:mcp:install connects Claude Code, Cursor, VS Code, Codex or Windsurf to a local server with the kit's docs, generators and checks. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
         },
         "demo": {
           "q": "Is there a demo?",
@@ -166,6 +166,12 @@
           "alt": "A workspace's sign-in with its providers, a passkey prompt, and a six digit two-factor code filling in, highlighted",
           "link": "See how to set it up"
         },
+        "agent": {
+          "title": "Works with your coding agent",
+          "text": "Claude Code, Cursor and Copilot read the kit's rules, build with its generators and run its checks through one local MCP server on your machine. What they write has to pass the same gates yours does",
+          "link": "Connect your agent",
+          "alt": "A coding agent makes an appointments module, migrates it and runs the checks, which pass"
+        },
         "domains": {
           "title": "Custom domains",
           "text": "Each business connects its own domain, like reservas.tusalon.com, with the DNS records for its registrar ready to copy and a certificate that is issued by itself",
@@ -229,6 +235,14 @@
         "start": "Open Getting started"
       },
       "mock": {
+        "agent": {
+          "you": "You",
+          "prompt": "Make an appointments module with a date, a client and notes",
+          "made": "Appointments, 3 fields",
+          "migrated": "1 table",
+          "checked": "8 checks",
+          "passed": "Passed"
+        },
         "commands": {
           "files": "{n} files",
           "tests": "Tests written",

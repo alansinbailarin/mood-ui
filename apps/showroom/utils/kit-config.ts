@@ -32,6 +32,7 @@ export const KIT_CARDS: KitCard[] = [
   { id: "signin", size: "wide", slug: "guides/set-up-sign-in" },
   { id: "payments", size: "large", slug: "packages/billing" },
   { id: "commands", size: "small", slug: "guides/build-a-module" },
+  { id: "agent", size: "wide", slug: "guides/connect-your-coding-agent" },
   { id: "tours", size: "wide", slug: "guides/add-a-tour" },
   { id: "domains", size: "small", slug: "configuration/custom-domains" },
   { id: "admin", size: "large", slug: "packages/platform" },
