@@ -25,7 +25,7 @@ import {
 import TbPills from "~/components/toolbar/TbPills.vue";
 import TbToggle from "~/components/toolbar/TbToggle.vue";
 import TbSep from "~/components/toolbar/TbSep.vue";
-import type { DropdownMenuEntry } from "../../../interfaces/navigation/DropdownMenu.interface";
+import type { DropdownMenuEntry } from "mood-ui";
 import type { PropDoc, EmitDoc, SlotDoc } from "~/types/component-doc";
 
 const { t } = useI18n();

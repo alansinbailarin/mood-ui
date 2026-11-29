@@ -85,11 +85,18 @@ function resetPlayground() {
   pgCurve.value = "smooth";
 }
 
-const pgBind = computed(() => {
+// `Chart` declares only `type` and `data` as props; the rest (index, series,
+// stacked, ...) fall through as attrs to the concrete chart, so they are not
+// part of the component's props type. Keep the required props typed and let
+// the attrs be free-form.
+type ChartProps = InstanceType<typeof Chart>["$props"] &
+  Record<string, unknown>;
+
+const pgBind = computed((): ChartProps => {
   const type = pgType.value;
-  const base: Record<string, unknown> = { type, height: 280, showLegend: pgLegend.value };
+  const base = { type, height: 280, showLegend: pgLegend.value };
   if (isCartesian.value) {
-    const b: Record<string, unknown> = { ...base, data: rows, index: "month", series, showGrid: pgGrid.value };
+    const b: ChartProps = { ...base, data: rows, index: "month", series, showGrid: pgGrid.value };
     if (canStack.value) b.stacked = pgStacked.value;
     if (isLineArea.value) b.curve = pgCurve.value;
     return b;

@@ -10,7 +10,7 @@ import CodePreview from "~/components/CodePreview.vue";
 import type {
   SchedulerEvent,
   SchedulerResource,
-} from "../../../interfaces/data-display/calendar/Scheduler.interface";
+} from "mood-ui";
 import type { PropDoc, EmitDoc } from "~/types/component-doc";
 import A11yDoc from "~/components/A11yDoc.vue";
 import type {

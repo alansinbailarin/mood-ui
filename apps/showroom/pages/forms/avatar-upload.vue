@@ -22,7 +22,7 @@ import type { PropDoc, EmitDoc } from "~/types/component-doc";
 import TbPills from "~/components/toolbar/TbPills.vue";
 import TbToggle from "~/components/toolbar/TbToggle.vue";
 import TbSep from "~/components/toolbar/TbSep.vue";
-import type { AvatarProvider, AvatarSavePayload } from "../../../interfaces/forms/AvatarUpload.interface";
+import type { AvatarProvider, AvatarSavePayload } from "mood-ui";
 
 // Suppress unused import warnings, available for code examples
 void Badge; void createAvatarProvider; void Button; void Stack;

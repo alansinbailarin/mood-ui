@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { MenuButton, Button, ButtonGroup } from "mood-ui";
+import type { DropdownMenuEntry } from "mood-ui";
 import { useI18n } from "vue-i18n";
 import {
   PencilSquareIcon,
@@ -32,7 +33,7 @@ const exportItems = [
   { id: "xlsx", label: "Export as Excel" },
   { id: "pdf", label: "Export as PDF" },
 ];
-const richItems = [
+const richItems: DropdownMenuEntry[] = [
   { type: "header", label: "Account" },
   { id: "profile", label: "Profile", icon: UserIcon, shortcut: "⌘P" },
   { id: "settings", label: "Settings", icon: Cog6ToothIcon, shortcut: "⌘," },

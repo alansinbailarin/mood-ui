@@ -31,9 +31,10 @@ export function createDocToc(): DocTocApi {
     if (item.parentId) {
       let insertAt = -1;
       for (let i = items.value.length - 1; i >= 0; i--) {
+        const sibling = items.value[i];
         if (
-          items.value[i].parentId === item.parentId ||
-          items.value[i].id === item.parentId
+          sibling &&
+          (sibling.parentId === item.parentId || sibling.id === item.parentId)
         ) {
           insertAt = i + 1;
           break;

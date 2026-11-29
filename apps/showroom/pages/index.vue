@@ -35,7 +35,7 @@ const go = useEntryNav();
 const { t } = useI18n();
 
 
-const cardStyles = [
+const CARD_STYLES = [
   {
     iconClasses:
       "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground",
@@ -78,7 +78,13 @@ const cardStyles = [
       "text-success [background-image:repeating-linear-gradient(0deg,currentColor_0,currentColor_1px,transparent_0,transparent_18px)]",
     hoverBorder: "hover:border-success/40",
   },
-];
+] as const;
+
+// Cycle through the palette so any index resolves to a style (the array is
+// non-empty, so the fallback is never hit at runtime).
+function cardStyle(i: number) {
+  return CARD_STYLES[i % CARD_STYLES.length] ?? CARD_STYLES[0];
+}
 
 const totalComponents = navManifest
   .filter(
@@ -522,16 +528,16 @@ function navigateToGithub() {
           variant="outlined"
           padding="large"
           class="relative overflow-hidden group hover:-translate-y-0.5 transition-all duration-300"
-          :class="cardStyles[i].hoverBorder"
+          :class="cardStyle(i).hoverBorder"
         >
           <div
             class="pointer-events-none absolute inset-0 opacity-[0.065]"
-            :class="cardStyles[i].patternClasses"
+            :class="cardStyle(i).patternClasses"
           />
           <Stack direction="column" spacing="small" class="relative">
             <div
               class="size-10 rounded-xl grid place-items-center transition-colors"
-              :class="cardStyles[i].iconClasses"
+              :class="cardStyle(i).iconClasses"
             >
               <component :is="f.icon" class="size-5" />
             </div>

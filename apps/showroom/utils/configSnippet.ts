@@ -1,9 +1,10 @@
+import type { ModoSurfaces } from "mood-ui";
 import type { DocsThemeState } from "../composables/useDocsTheme";
 import { tintedLightSurfaces, tintedDarkSurfaces } from "./tintedSurfaces";
 
 /** Serialize a surface-token object into an indented multi-line JS literal. */
 function serializeSurfaces(
-  surfaces: Record<string, string | undefined>,
+  surfaces: ModoSurfaces,
 ): string {
   const entries = Object.entries(surfaces)
     .filter(([, v]) => v !== undefined)

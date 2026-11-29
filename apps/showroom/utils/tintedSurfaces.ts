@@ -6,7 +6,7 @@
  * neutral; as it grows, the page background, cards, borders, etc. all gain
  * a low-chroma tint along the accent's hue.
  */
-import type { ModoSurfaces } from '../../config/ModoConfig';
+import type { ModoSurfaces } from 'mood-ui';
 
 interface OklchTuple { l: number; c: number; h: number; }
 
