@@ -71,6 +71,19 @@ const BLOCKS: Record<string, AgentBlock> = {
       "Issue the wildcard certificate.",
     ],
   },
+  "custom-domains": {
+    docs: ["docs/configuration/custom-domains.md", "docs/packages/domains.md"],
+    task: "Set up custom domains for this install: fill DOMAINS_SERVER_IP (and DOMAINS_SERVER_IPV6 when there is one) in deploy/.env, check that domains.<root domain> reaches the server, restart Caddy, and tell me what is left to do in the admin.",
+    agentCan: [
+      "Edit the DOMAINS_* variables in deploy/.env.",
+      "Check that domains.<root domain> and the wildcard record resolve to the server.",
+      "Restart Caddy with docker compose restart caddy and read why a certificate was refused.",
+    ],
+    humanMust: [
+      "Create the DNS record for domains.<root domain> (DNS only if the zone is on Cloudflare).",
+      "Turn the Custom domains flag on in the admin and give the feature to a plan.",
+    ],
+  },
   "admin-host": {
     docs: ["docs/configuration/admin-host.md"],
     task: "Check that PLATFORM_HOST and NUXT_PUBLIC_PLATFORM_HOST are alike and that the admin host is reachable. Run php artisan platform:verify and php artisan platform:setup.",
@@ -255,6 +268,7 @@ const PAGE_TO_BLOCK: Record<string, string> = {
   "getting-started": "getting-started",
   "configuration/environment": "environment",
   "configuration/domains": "domains",
+  "configuration/custom-domains": "custom-domains",
   "configuration/admin-host": "admin-host",
   "configuration/mail": "mail",
   "configuration/captcha": "captcha",
