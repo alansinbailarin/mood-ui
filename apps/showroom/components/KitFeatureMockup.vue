@@ -376,7 +376,7 @@ const INVOICES = [
 .m-col--ws { gap: .6em; }
 .m-lock { width: 1em; height: 1em; flex: none; color: var(--success); }
 .m-end { margin-left: auto; }
-.m-recs .m-rec { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .85em; }
+.m-recs .m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: .5em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .74em; }
 .m-recs .m-rec:last-child { border-bottom: 0; }
 .m-cert { display: flex; align-items: center; gap: .5em; margin: 0; color: var(--muted-foreground); font-size: .85em; }
 .m-ws { width: 100%; }
