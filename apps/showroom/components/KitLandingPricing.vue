@@ -38,16 +38,18 @@ function go(e: MouseEvent) {
           :key="plan.id"
           padding="large"
           :divided="false"
-          :class="['flex! h-full flex-col [&>div:nth-child(2)]:flex-1', plan.featured ? 'border-primary! ring-1 ring-primary' : '']"
+          :class="['md:[&>div]:h-full', plan.featured ? 'border-primary! ring-1 ring-primary' : '']"
           :data-plan="plan.id"
         >
-          <template #header>
-            <div class="flex items-center justify-between gap-3">
-              <Typography as="h3" variant="title" size="large" weight="semibold">{{ t(`kit.landing.pricing.${plan.id}.name`) }}</Typography>
-              <Badge v-if="plan.featured" color="primary" size="small">{{ t("kit.landing.pricing.individual.badge") }}</Badge>
+          <div class="flex h-full flex-col gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <Typography as="h3" variant="title" size="large" weight="semibold">{{ t(`kit.landing.pricing.${plan.id}.name`) }}</Typography>
+                <Badge v-if="plan.featured" color="primary" size="small">{{ t("kit.landing.pricing.individual.badge") }}</Badge>
+              </div>
+              <Typography as="p" variant="body" color="muted" class="mt-1">{{ t(`kit.landing.pricing.${plan.id}.who`) }}</Typography>
             </div>
-            <Typography as="p" variant="body" color="muted" class="mt-1">{{ t(`kit.landing.pricing.${plan.id}.who`) }}</Typography>
-            <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
+            <p class="flex flex-wrap items-baseline gap-x-2">
               <span class="text-4xl font-semibold tracking-tight">{{ plan.price }}</span>
               <span class="text-sm text-muted-foreground">USD</span>
               <span v-if="plan.was" class="text-sm text-muted-foreground">
@@ -55,12 +57,8 @@ function go(e: MouseEvent) {
                 <span class="sr-only">{{ t("kit.landing.pricing.individual.wasLabel") }}</span>
               </span>
             </p>
-          </template>
-
-          <Typography as="p" variant="body" size="small" color="muted" class="text-pretty">{{ t(`kit.landing.pricing.${plan.id}.note`) }}</Typography>
-
-          <template #footer>
-            <Tooltip class="block w-full" :content="plan.url ? t('kit.landing.tooltips.buy') : t('kit.landing.pricing.soonTooltip')">
+            <Typography as="p" variant="body" size="small" color="muted" class="text-pretty">{{ t(`kit.landing.pricing.${plan.id}.note`) }}</Typography>
+            <Tooltip wrapper-class="w-full md:mt-auto" :content="plan.url ? t('kit.landing.tooltips.buy') : t('kit.landing.pricing.soonTooltip')">
               <Button
                 v-if="plan.url"
                 as="a"
@@ -79,7 +77,7 @@ function go(e: MouseEvent) {
                 {{ t("kit.landing.pricing.soon") }}
               </Button>
             </Tooltip>
-          </template>
+          </div>
         </Card>
       </div>
 

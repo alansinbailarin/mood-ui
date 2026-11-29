@@ -68,7 +68,7 @@ useSchemaOrg([
     // Prices and checkout links come from utils/kit-config.ts. A plan without a Polar link yet has no url.
     offers: KIT_PLANS.map((plan) => ({
       "@type": "Offer",
-      name: plan.id.charAt(0).toUpperCase() + plan.id.slice(1),
+      name: t(`kit.landing.pricing.${plan.id}.name`),
       ...(plan.url ? { url: plan.url } : {}),
       priceCurrency: "USD",
       price: String(plan.price),
