@@ -63,3 +63,9 @@ export const KIT_TERMS_POINT_IDS = [
   "redistribution",
   "updates",
 ] as const;
+
+/**
+ * Launch switch. While true, the home hero announces Mood Kit with a pill above
+ * the headline and two quiet links (docs, landing). Set it to false to hide both.
+ */
+export const KIT_LAUNCH_ANNOUNCEMENT = true;

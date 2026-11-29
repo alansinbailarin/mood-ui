@@ -2,6 +2,11 @@
   "pages": {
     "welcome": {
       "badge": "v0.9.3 · MIT · Open source",
+      "kitLaunch": {
+        "pill": "New: Mood Kit, the multi-tenant SaaS kit for Nuxt and Laravel",
+        "docs": "Read the docs",
+        "landing": "See Mood Kit"
+      },
       "headline1": "The Vue 3 component library",
       "headline2": "built to ship fast.",
       "lead": "{n}+ accessible components, live reactive theming, dark mode with custom surfaces and native i18n. Tailwind CSS v4. TypeScript first. No lock‑in.",
