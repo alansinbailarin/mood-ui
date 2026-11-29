@@ -248,7 +248,7 @@
       "ctaBuy": "Comprar por 49 USD",
       "ctaSoon": "A la venta pronto",
       "ctaDocs": "Cómo funciona la instalación",
-      "priceNote": "Un solo pago de 49 USD. Necesitas Mood Kit 0.13.0 o posterior.",
+      "priceNote": "Un solo pago de 49 USD, que se vende aparte del kit. Funciona con cualquier plan del kit y necesita Mood Kit 0.13.0 o posterior.",
       "needsKit": "Se instala en un proyecto de Mood Kit y no funciona sin el kit.",
       "whatTitle": "Qué hace",
       "what": {
