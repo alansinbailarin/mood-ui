@@ -380,8 +380,34 @@ What the package does: [docs/packages/auth.md](docs/packages/auth.md). The rules
   the portal uses Clients' `portal` group, and a signed-in super admin Platform's `platform` group. A public route uses
   `tenant` alone, says why it is public, and has a named limiter of its own, never `throttle:n,m`: login, the password
   reset, the handoff, `GET /tenant`, `GET /public-page`, Team's invitation lookup and acceptance, and the portal's
-  `GET /portal`, `POST /portal/code` and `POST /portal/session`. *(tested by `TokenTenantBindingTest`, `ThrottleIsolationTest`,
-  `CurrentTenantThrottleTest`, `PortalRoutesTest`)*
+  `GET /portal`, `POST /portal/code`, `POST /portal/session`, `POST /portal/handoff`, `POST /portal/signup/ticket` and
+  `POST /portal/signup`, and the sign-in code's `POST /auth/code`, `/auth/code/verify`
+  and `/auth/code/link`, and the providers' `POST /auth/providers/{provider}`, `/auth/providers/{provider}/signup` and
+  `/auth/providers/link`, and `GET|POST /auth/callback/{provider}`. *(tested by `TokenTenantBindingTest`, `ThrottleIsolationTest`, `CurrentTenantThrottleTest`,
+  `PortalRoutesTest`)*
+- A way of signing in is added through the registry (a `SignInMethodProvider` tagged `auth.sign_in_methods`) and a component on
+  `kit:sign-in:methods`, never by editing the sign-in screen. Its routes sit behind `sign-in-method:<key>`. *(tested by
+  `SignInMethodsTest`, `signInChooser.test.ts`)*
+- A provider's keys live only in `.env`, read in `backend/config/auth-kit.php`: never in the database, the admin or a migration
+  *(convention; `EnvExampleTest` lists the variables)*. A package finishes a provider's round trip with a `ProviderIntentHandler`
+  tagged `auth.provider_intents`; Auth's callback (`/auth/callback/<slug>`) is the only route a provider returns to, and it always
+  answers a redirect *(tested by `ProviderCallbackTest`)*. Only `Identities\IdentityLinks` writes `user_identities` *(convention)*; the
+  provider routes are public with limiters of their own (`auth-provider-start`, `-callback`, `-link`).
+- Every sign-in ends in `SignIn\FinishSignIn`, the only caller of `IssueToken` for a sign-in (an impersonation's handoff
+  aside): it asks the steps, stamps, audits `auth.user.signed_in` with the method and issues the token. *(tested by
+  `FinishSignInTest`)*
+- With every sign-in switch off, the sign-in and signup answers and screens are those of `SignInOffBaselineTest` and the
+  `*Baseline.test.ts` files: never record those baselines again for a change of a method. *(tested)*
+- A second factor is added as a `SecondFactorProvider` tagged `auth.second_factors` and a component on `kit:two-factor:factors`; a route that
+  proves one ends in `TwoFactorChallenges::pass()`, never in `IssueToken` *(tested by `TwoFactorChallengesTest`, `TwoFactorSignInTest`)*.
+  Two-factor is managed with a current factor (a code, or a passkey ceremony), never a password, and a passkey is added asking the strongest factor the person has, and its four `/me/two-factor` writes refuse an impersonation *(tested by
+  `MyTwoFactorTest`, `ImpersonationRoutesTest`)*.
+- Only `Auth\Passkeys\WebAuthn` names `web-auth/webauthn-lib`, and only `usePasskeyCeremonies()` imports `@simplewebauthn/browser`, by a dynamic
+  import, so a screen that offers no passkey never imports it *(tested by `passkeysOff.test.ts` and `passkeys.spec.ts`)*. The passkey routes are
+  public with a limiter of their own (`auth-passkey`) behind `sign-in-method:passkey`: `POST /auth/passkeys[/options]` and
+  `POST /auth/two-factor/passkey[/options]`, and on the admin host `POST /platform/auth/two-factor/passkey[/options]`, which is only ever a second
+  step; a passkey's challenge is single use, bound to its purpose, and adding one asks for the current password or a fresh session, and refuses an
+  impersonation *(tested by `PasskeySignInTest`, `PasskeyFactorTest`, `PasskeyRegistrationTest`, `ImpersonationRoutesTest`)*.
 - Platform's `platform` and Clients' `client-portal` are guards of their own tables (`Auth::viaRequest()`), neither is
   Sanctum's, and `client-portal` never becomes the default: no route takes `auth:client-portal`. A token of one kind (a
   member's or an impersonation's, the admin's, a client's) is in no table of another, and signs nobody in on its routes.
@@ -404,7 +430,7 @@ What the package does: [docs/packages/auth.md](docs/packages/auth.md). The rules
 - A route that would hand the account over (password, email, sessions, a switch of workspace), touches money, deletes or
   leaves a change that outlasts the session refuses an impersonation: `not-impersonating` after `workspace` (it runs
   ahead of the route's limiters), and every `DELETE` of the `workspace` group is refused by `GuardImpersonation`
-  whatever route it is. Refused: the account's routes, `PATCH /me/profile`, `POST /me/avatar`,
+  whatever route it is. Refused: the account's routes (the passkeys' `POST /me/passkeys[/options]` and `PATCH /me/passkeys/{passkey}` too), `PATCH /me/profile`, `POST /me/avatar`,
   `PUT /me/notification-preferences`, Billing's checkout, confirmation, change and portal, Rbac's role writes
   (`PUT /users/{user}/role`, `POST /rbac/roles`, `PATCH /rbac/roles/{role}`, `POST .../undo`), Notifications' audiences,
   templates, resend and inbox writes, Team's invitations (invite, resend) and a member's status (deactivate,
@@ -875,6 +901,14 @@ What the package does: [docs/packages/clients.md](docs/packages/clients.md). The
   merge, and a restore ends what is left. A change of the client's email by the team ends them in its transaction.
   `clients:prune-portal` forgets expired codes and sessions daily. *(tested by
   `PortalStaffTest`, `PortalGuardTest`, `PrunePortalTest`)*
+- A portal session reaches the browser only in a body (`POST /portal/session`, `/portal/handoff`, `/portal/signup`): a
+  provider's return hands a one-time code in the fragment (`Portal\PortalHandoffs`, bound to the browser that started the
+  round trip), never a token in a URL. *(tested by `PortalHandoffTest`, `PortalProviderReturnTest`)*
+- Only `Portal\PortalIdentities` writes `client_identities`, and a provider's email links to a client on its own only when
+  the provider vouches for it and it is not a relay; nothing else is linked without the client proving it. *(tested by
+  `PortalProviderReturnTest`, `PortalIdentityIsolationTest`)*
+- With no portal provider chosen and self-signup off (the defaults), the portal's answers and its sign-in screen are what
+  they were. *(tested by `PortalOffBaselineTest`, `portalScreenBaseline.test.ts`)*
 - The branch: the portal and what a client sees of themselves follow no branch (a client works at none; no top bar); a
   module's section shows its records' own branch; the team's side (`portal` on a client's page, ending their sessions)
   follows the rule of one client (`ClientFinder`); opening the portal is the workspace's. *(tested by `PortalStaffTest`)*
@@ -933,6 +967,8 @@ What the package does: [docs/packages/platform.md](docs/packages/platform.md) an
   a role, a permission, an env list read at runtime or a column of `users`. Auth learns it through
   `IdentifiesPlatformAdmins`, which Platform binds, and no workspace's flow replaces a super admin's password.
   *(tested by `AdminsTest`, `ReplacePasswordTest`)*
+- `SignInAdmin` opens no session before the second step (`two_factor` or `two_factor_setup`); `PLATFORM_ADMIN_TWO_FACTOR=false` is for a public
+  demo only, and `platform:verify` fails otherwise *(tested by `PlatformTwoFactorTest`)*.
 - The admin's routes take the `platform` group (no workspace, only on the API's own host or the admin host, the `platform`
   guard), never `workspace` or `auth:sanctum`; a public one takes `RefuseTenantContext` and a named limiter of its own, and
   the sign-in `AdminHostOnly` too. *(tested by `HostSeparationTest`)*
@@ -1787,16 +1823,52 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
   `MenuTrigger` (`as-child` around the control that opens it), `MenuContent` (`side`, `align`), `MenuLabel` for a heading,
   `MenuItem` (`icon`, `color="danger"` for a destructive one, `disabled`, `@select`) and `MenuSeparator`. Choosing an
   item closes it. mood-ui's `DropdownMenu` is not used. *(convention)*
-- Every dialog is core's `KitDialog`: mood-ui's `Dialog` as it comes, settled in the centre over its dimmed backdrop
-  (`placement="center"`), built from its parts (`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`,
+- Every dialog is core's `KitDialog`: mood-ui's `Dialog` as it comes, growing out of the button that opened it and settled by it
+  (mood-ui's `trigger` placement; opened from no button, it settles in the centre), over its dimmed backdrop,
+  built from its parts (`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`,
   `DialogFooter`), with a `title`, an optional `description`, a `body` slot and a `footer` slot of at most two
-  `KitButton`s (the way back, then the action), which mood-ui's footer lays out (side by side, stacked full width on a
+  `KitButton`s (the way back, an outline button, then the action), which mood-ui's footer lays out (side by side, stacked full width on a
   phone). `alert` leaves out the close button in the corner and keeps Escape and a click outside from closing it;
   `:dismissable="false"` keeps them from closing a dialog that holds a `KitSelect` or a `DateField` (see the gaps); `close`
   is sent when the dialog asks to close itself. Attributes (a test id) go to its panel. A question asked from a script is
   mood-ui's `useConfirm().confirm({ … })`, drawn by core's `ConfirmQueueDialog` (mounted once in `app.vue`), the same
-  Dialog with the icon of its color and two KitButtons; mood-ui's `ConfirmDialog` host (a `Modal` whose buttons have no
-  tooltip) and its `Modal` are not used. *(convention; tested in core: `confirmQueueDialog.test.ts`)*
+  Dialog with no icon and two KitButtons; mood-ui's `ConfirmDialog` host (a `Modal` whose buttons have no
+  tooltip) and its `Modal` are not used. *(convention; tested in core: `confirmQueueDialog.test.ts`; `consistency.test.ts` fails on a ghost Cancel in a dialog)*
+- The look of a screen follows the role of what is on it, not the screen, so the same thing looks the same everywhere
+  (`consistency.test.ts` in core reads every template of the layers, the app and the module stubs; `consistency.spec.ts`, the
+  Playwright one, checks every screen the stubs serve at 375 px for sideways scroll, a top bar past the window and two solid
+  buttons of different colors).
+  - Buttons: the role decides the color. The primary action of a screen is a solid (`normal`) `primary` button; a destructive or disruptive one
+    (delete, close, suspend, revoke, turn off, remove) is `danger` (outline or solid as its place already does); everything else is
+    `default`. `KitButton` gives a `normal` button `primary` and every other variant `default` when a page says no color, so forgetting
+    one never paints it gray; no outline, ghost or text button takes `primary` but a text link that navigates (`to`, as `TextLink` is).
+    `mood-kit/kit-button` fails on it.
+  - Two danger actions together (a header, a card, a row) never look the same: the reversible one (suspend, turn off, pause, revoke) is an
+    outline `danger` button; the permanent one (close, delete) is a text (borderless) `danger` button, placed last; both keep their icon,
+    tooltip and confirmation. What gives the thing back (resume, reopen) is the primary button. A workspace's actions are `STANDING_LOOKS`
+    (platform). `mood-kit/kit-button` fails on two statically equal danger buttons in one parent (a `v-for` or a bound `:variant` is out of its sight).
+  - Size comes from the slot: `PageHeader` and `KitDialog` give their buttons one size (`BUTTON_SIZE_CONTEXT`, mood-ui's small), a
+    `PageToolbar` its medium; a page sets no `size` on them, nor on a field, the order or a chip of a filter panel, which the phone's sheet holds as fields (they keep a form's size).
+  - Status: a status word has one color in `STATUS_TONES` (core): success for what is done well (active, accepted, done, sent), warning for
+    what waits or is late (pending, paused, expired), danger for a failure or an end (failed, revoked, closed), default for what is off
+    (inactive), primary for what is under way (trial, invited). Every layer's status map reads it (`statusTone()`) and a test fails on any other color.
+  - A `Badge` is always `variant="subtle"` and `size="small"` (`mood-kit/kit-badge`); a marker ("You", "Default", "Primary", "Admin") is
+    `primary`, a status takes its `STATUS_TONES` color.
+  - A card's head is core's `KitCardHeader` (title, the unsaved dot, a badge after the title, the line under it, actions at the right); a hand-made one
+    inside a `SurfaceCard` fails `mood-kit/kit-card-header`. An empty state is core's `KitEmptyState` (always subtle, medium, with an icon;
+    `mood-kit/kit-empty-state` fails on mood-ui's `EmptyState`).
+  - Icons: opening a record of the app is a pencil (`PencilSquareIcon`) for whoever can edit it and an eye (`EyeIcon`) for whoever can only look;
+    the arrow out of a square (`ArrowTopRightOnSquareIcon`) is only for what opens in a new tab or on another host.
+  - Names: the home is "Home"/"Inicio" in the menu, the breadcrumb's root and the page's title; every page's title is its menu entry's
+    label ("Settings", "Roles"). `consistency.test.ts` compares them with the backend's `menu.php` in every locale.
+  - The user menu is core's `KitUserMenu` for the workspace and the admin, in one order: who they are, their account, help, their preferences
+    (language; the admin's color mode), Sign out. It never scrolls on a laptop or a phone with three workspaces and two languages
+    (`consistency.spec.ts` checks it): the language and the admin's color mode are ONE row each ("Language · English") that opens a `KitChoiceDialog`
+    (mood-ui has no submenu), "Your workspaces" shows three rows at most (the current one first, checked) and "See all" opens the full list with a search,
+    and no section header stands without items (the Language row is hidden with one language). The two bells draw the same panel.
+  - A page served on a workspace's host always wears that workspace's palette, the monochrome default when the workspace is unknown or down
+    (`useBrandColor()`), never the platform's; its brand mark is the workspace's name when it has no logo. A phone starts in the workspace's
+    country (`usePhoneCountry`).
 - Every page of a module in the dashboard has one anatomy, top to bottom, on a `flex flex-col gap-6` root: core's
   `PageHeader` (breadcrumb, title, subtitle, and the `primary` and `secondary` actions at the right of the title, as one floating button at the bottom right of the window on a phone),
   then mood-ui's `Tabs` if the page has tabs (the toolbar and the content go in its panels), then core's `PageToolbar` if
@@ -2027,7 +2099,7 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
   by the branches layer and emptied by `clearSessionState()`. A list whose API follows the branch loads again with
   `useBranchReload()`; the frontend never sends the branch. *(tested in core and branches)*
 - Core also owns three states with more than one writer. `useState('kit:brand')` (`useWorkspaceBrand()`: the
-  workspace's `primaryColor` and `logoUrl`; null on a screen with no workspace) is filled by tenancy from the public
+  workspace's `primaryColor`, `logoUrl` and `logoDarkUrl`; null on a screen with no workspace) is filled by tenancy from the public
   `GET /tenant`, by settings from `/me` (`kit:session:me`) and the moment a color or logo is chosen; it survives the end of a
   session, since it is the workspace's and public. `useState('kit:theme')` (`useUserTheme()`: `colorMode`, `radius`)
   and `useState('kit:localization')` (`useWorkspaceLocalization()`) are filled by settings from `/me` and emptied when the

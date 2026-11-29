@@ -10,6 +10,106 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Added
 
+- Review fixes of the portal's providers and signup. Strings that are no signup ticket no longer use up the workspace's hourly signups; a
+  provider the platform stopped offering no longer blocks saving **Settings, Client portal** (it stays inert and the page drops it on the next
+  save); a signup that lands on a client who now exists mails them about the provider account it links; the codes of people signing up have a
+  budget of their own (`clients.portal.signup_mails_per_workspace_per_day`, 200) so clients can still sign in; the sign-in says "we email you a
+  code to sign in, or to create your account" while signup is on; the providers and the signup show in Settings only while the portal is open; the
+  signup's phone starts in the workspace's country (`POST /portal/signup/ticket` answers its `timezone`), then the browser language's; and a
+  signed-in client who opens an old handoff link keeps their session.
+
+- Providers on the client portal, and client self-signup. A workspace chooses, in **Settings, Client portal**, which of the platform's providers its
+  clients see (**Continue with Google** above the email; the code to their email stays), and may let people who are not clients yet create their own
+  account there (off by default), by the portal's code or by a provider, with the phone, birthday or address it asks for and their choice about news
+  and offers. A provider account is kept per workspace (`client_identities`) and linked to a client on its own only when the provider vouches for the
+  email (never a relay); the client is mailed, sees and disconnects their connected accounts in the portal, and the team sees which providers a client
+  uses. A provider's return hands a one-time code to the browser, never a token in an address. The owners and managers are told of every account made
+  in the portal, and the owners (once a day) when the plan's clients are full. New routes: `POST /portal/handoff`, `POST /portal/signup/ticket`,
+  `POST /portal/signup`, `GET /portal/me/identities` and `DELETE /portal/me/identities/{identity}`; `GET /portal` gains `providers` and `selfSignup` when
+  chosen, `POST /portal/session` may answer `{signup}`, and a client's `portal` gains `providers`; errors `clients.portal_handoff_invalid`,
+  `clients.portal_signup_ticket_invalid`, `clients.portal_signup_unavailable` and `clients.portal_identity_not_found`; the settings keys `providers`,
+  `selfSignup` and `signupFields` of `client_portal`, and `SettingKey::$list` for a key that holds a list; audit entries `clients.client.portal_signed_up`,
+  `portal_identity_linked` and `portal_identity_unlinked`; the notifications `clients.portal_signed_up` and `clients.portal_signup_refused`; config
+  `clients.portal.handoff_seconds`, `handoffs_per_ip_per_minute`, `signup_ticket_minutes` and `signups_per_*`. With no provider chosen and signup off the
+  portal is what it was. See [Clients](docs/packages/clients.md#signing-in-with-a-provider) and [Set up sign-in](docs/guides/set-up-sign-in.md#your-clients-portal).
+
+- Passkeys. A person signs in with a passkey (fingerprint, face or screen lock), with no email and no password, from a button on the sign-in
+  screen or from the browser's own suggestions in the email field; a passkey proves both factors by itself, and also passes the second step after a
+  password, a code or a provider, in a workspace and on the admin host (never as an admin's first step). The platform switches the method
+  `passkey` on in `/platform/sign-in` (off by default, no keys). **My profile, Security** gains a Passkeys section to add (a person with two-factor proves a code or a
+  passkey; anyone else gives the current password, or a fresh session when they have none), rename and remove them (never the last way in, nor the
+  last second factor a workspace requires); the person is emailed when one is added. The first passkey of someone with no authenticator also makes
+  their ten recovery codes, shown once; the Two-factor card shows the authenticator, the passkeys and the recovery codes apart, and new codes or
+  turning the app off take a passkey too. A super admin's or the console's removal of two-factor takes the passkeys as well, and the shared accounts
+  of a public demo can add none. New route `POST /me/passkeys/proof`; `GET /me/security`'s `twoFactor` is `{enrolled, app, passkeys, required,
+  recoveryCodesLeft}`; error `auth.authenticator_not_on`. A passkey belongs to the platform's root domain (`AUTH_PASSKEYS_RP_ID` overrides it), so on a workspace's custom domain
+  the button hands the person to the workspace's subdomain page `/auth/passkey` and back signed in. New routes: `POST /auth/passkeys[/options]`,
+  `POST /auth/two-factor/passkey[/options]`, `POST /me/passkeys[/options]`, `PATCH|DELETE /me/passkeys/{passkey}` and
+  `POST /platform/auth/two-factor/passkey[/options]`; `GET /me/security` gains `passkeys` while they are offered; errors `auth.passkey_invalid`,
+  `auth.not_member`, `auth.reauth_required`, `auth.passkey_not_found` and `auth.passkey_name_taken`; audit entries `auth.passkey.added|renamed|removed|used`;
+  config `auth-kit.passkeys.*` and `AUTH_PASSKEYS_RP_ID`; the table `user_passkeys`; the contract `VerifiesPasskeys`; the dependencies
+  `web-auth/webauthn-lib` ^5.3.17 and `@simplewebauthn/browser` ^14.0.0. With the method off, nothing of it is on any screen and the sign-in and
+  signup answers and screens are what they were. See [Auth](docs/packages/auth.md#passkeys) and [Set up sign-in](docs/guides/set-up-sign-in.md#passkeys).
+- Two-factor with an authenticator app and recovery codes. A person turns it on in **My profile, Security** (scan a QR, type the first code, keep ten
+  single-use recovery codes shown once) and every sign-in, whatever the first factor (a password, a code by email, a provider), then asks for a code
+  of the app before any session exists: a challenge of five minutes and five tries, each code working once, and a lockout per person after ten wrong
+  ones. A workspace chooses who must use it in the new **Settings, Security** (nobody, administrators or everyone); people it covers who have none
+  are walked through the setup at their next sign-in, and a session they already had can do nothing but set it up. Every super admin uses it on the
+  admin host, and a super admin removes a member's two-factor from the Members tab with a reason (audited, the person is emailed and their sessions
+  end); a super admin's own is reset on the server with `php artisan auth:reset-two-factor <email>`. A switch of workspace carries the second factor.
+  New routes: `POST /auth/two-factor`, `/auth/two-factor/recovery`, `/auth/two-factor/setup` and `/auth/two-factor/setup/confirm`,
+  `POST /me/two-factor`, `/me/two-factor/confirm`, `/me/two-factor/recovery-codes` and `/me/two-factor/disable`, `GET|PATCH /settings/security`,
+  `POST /platform/auth/two-factor[...]`, `POST /platform/me/two-factor/recovery-codes` and
+  `POST /platform/workspaces/{workspace}/members/{user}/two-factor/remove`; `GET /me` gains `twoFactor`, `GET /me/security` gains `twoFactor` and
+  the admin's members gain `twoFactor`; errors `auth.two_factor_*` and `platform.two_factor_*`; audit entries `auth.two_factor.enabled|disabled|removed|
+  recovery_used|recovery_regenerated` and `platform.two_factor.removed`, and `auth.user.signed_in` says the second factor in its `after`; config
+  `auth-kit.two_factor.*`, `settings.security.administrator_permissions` and `PLATFORM_ADMIN_TWO_FACTOR`; the tables `user_two_factor` and
+  `user_recovery_codes` and the token's `second_factor_at`; the contracts `SecondFactorProvider` (tag `auth.second_factors`), `TwoFactorRequirement`,
+  `TwoFactorOrigin` (tag `auth.two_factor_origins`), `TwoFactorChallenger` and `ManagesTwoFactor`; the frontend hook `kit:two-factor:factors` and core's
+  `TwoFactorCodeForm`, `TwoFactorSetupForm` and `RecoveryCodesList`; `/auth/two-factor-setup`. With nobody required and nobody enrolled, the sign-in
+  and signup answers and screens are what they were. The shared accounts of a public demo never get a second factor, and a super admin is asked
+  for one only while `platform.admins_need_two_factor` is on (new contract `AdminTwoFactorRequirement`). See [Auth](docs/packages/auth.md#two-factor) and [Set up sign-in](docs/guides/set-up-sign-in.md#two-factor).
+- Sign-in methods and the code by email. Signing in is now a registry of methods that the platform switches on and off in a new
+  **Sign-in** page of the admin (`/platform/sign-in`); an add-on registers its own with a `SignInMethodProvider`, a route behind
+  `sign-in-method:<key>` and a component on the new hook `kit:sign-in:methods`, and a second step can stand between a first factor and
+  the session (`SignInStep`, `kit:sign-in:steps`). The first new method is a 6-digit **code by email**, off by default, with a button in
+  the same email that signs in on the browser that asked; only an active member of the workspace gets one, never a super admin, and the
+  answer is the same whoever asks. The password stays always on, and with every new method off the sign-in and signup answers and
+  screens are what they were. **My profile, Security** (`/dashboard/me/security`) is a page of its own, open to other sections
+  (`kit:security:sections`). New routes: `POST /auth/code`, `/auth/code/verify` and `/auth/code/link`, `GET /me/security`,
+  `GET|PUT /platform/sign-in`; errors `auth.method_off`, `auth.code_invalid`, `auth.code_link_invalid`, `auth.last_sign_in_way` and
+  `platform.sign_in_unknown|unavailable|not_switchable`; audit entries `auth.user.signed_in` and `platform.sign_in.updated`; config
+  `auth-kit.sign_in.switches` and `auth-kit.sign_in_code.*`; the table `auth_sign_in_codes`. `GET /tenant` gains `signIn` only while a
+  method besides the password is offered. The portal's code machinery moved to Support (`Codes\EmailCodes`, `Codes\CodeRound`,
+  `Limits\LimitBuckets`) and works as before. See [Auth](docs/packages/auth.md#sign-in-methods) and
+  [Set up sign-in](docs/guides/set-up-sign-in.md).
+- Sign in, sign up and accept an invitation with a provider. Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X, any OpenID
+  Connect provider and any Socialite community provider (a config entry) are sign-in methods `provider:<slug>`, offered once their keys are in
+  `.env` and the admin switches them on in **Sign-in**; with none switched on every screen and answer is what it was. Every provider returns to
+  one platform address, `<APP_URL>/auth/callback/<slug>`, which finds the person and sends the browser to the workspace through the existing
+  handoff; state and PKCE are kept on the server, an id token's signature, issuer, audience and nonce are checked, and the return host must be
+  the workspace's own, and the round trip is bound to the browser that started it (a device key kept in the tab's sessionStorage, asked for again
+  by the handoff and the link page), so an address sent to someone else's browser opens nothing. An email the provider vouches for links to the account on its own (the person is emailed at once); otherwise the
+  password is typed once (`/auth/link`); a relay address never links on its own; an active membership is still required and a super admin signs in
+  with the password. In **My profile, Security** a person connects and disconnects accounts (never the last way in) and, if they only had a
+  provider, creates a password. "Create my business with a provider" on the signup follows the access mode (new platform option `provider_signup`),
+  and "Accept with a provider" on an invitation needs the invitation's own email. New routes: `POST /auth/providers/{provider}`,
+  `/auth/providers/{provider}/signup`, `/auth/providers/link` and `/auth/providers/link/show`, `GET|POST /auth/callback/{provider}`, `POST /me/identities/{provider}`,
+  `DELETE /me/identities/{identity}`, `POST /auth/signup/provider/ticket` and `/auth/signup/provider`; `GET /me/security` gains
+  `connectedAccounts` and `GET /platform/public` gains `signIn`; errors `auth.provider_*`, `auth.identity_not_found`, `signup.provider_*`,
+  `team.provider_email_mismatch`; audit entries `auth.identity.linked|unlinked` and `auth.user.password_created`; the tables
+  `user_identities` and the signups' `provider_identity`; the contracts `ProviderIntentHandler` (tag `auth.provider_intents`),
+  `LinksProviderIdentities`, `ProviderIdentity` and `ProviderReturn`; variables `AUTH_<PROVIDER>_*`; the frontend's `KitProviderButtons`,
+  `KitProviderIcon`, `/auth/link` and `/auth/provider-error`. See [Auth](docs/packages/auth.md#providers) and
+  [Set up sign-in](docs/guides/set-up-sign-in.md).
+- A logo for dark backgrounds. A logo with dark parts disappears on a dark page, so a workspace (Settings, Identity: **Logo for dark
+  backgrounds**) and the platform (the admin's Settings) may each upload a second, optional logo; the top bars, the published page and
+  the admin draw it wherever the page is dark, and the sign-in screens and the landing, which are light by design, keep the logo. It is
+  checked, stored, limited and removed like the logo. New: `POST|DELETE /settings/identity/logo` take `variant=dark` (`logoDarkUrl` in
+  their answers, in `meta` of the identity group, in `/me` and `GET /tenant`'s `brand`), `POST|DELETE /platform/settings/logo-dark`
+  (`logoDarkUrl` in `GET /platform/settings` and `GET /platform/public`), `PlatformBrand::logoDarkUrl()`, the audit entries
+  `settings.logo_dark.*` and `platform.logo_dark.*`, and the frontend's `ThemedLogo`. See [Settings](docs/packages/settings.md#the-workspace-logo)
+  and [Brand the platform](docs/guides/brand-the-platform.md).
 - Custom domains. A workspace connects its own domain (`salon.com`, `reservas.salon.com`) from Settings, Domains: it is told the records
   to set, with the steps of its registrar (GoDaddy, Namecheap, Cloudflare, Google and Hostinger, and a generic guide; add your own in
   `backend/resources/domain-providers/`), checks it, makes one the main domain and the others aliases that redirect to it, and can email
@@ -276,6 +376,32 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Changed
 
+- A super admin's sign-in on the admin host now asks for two-factor once the password matched, and walks one who has none through setting it up: a
+  successful password sign-in answers `{step}` instead of a token (the failed one is unchanged). A public demo sets `PLATFORM_ADMIN_TWO_FACTOR=false`.
+- `CreatesMembers::create()` takes a null password hash for a person who signs in with a provider, and `IssuesHandoffLinks::handle()` a `$method` for the audit
+  (an implementation of either must accept them). `POST /me/password` takes no `currentPassword` from a person who has no password.
+- The password card moved from My profile to My profile, Security. Every sign-in is written to the workspace's trail as
+  `auth.user.signed_in`, with its method (`password`, `email_code`, `switch`, `handoff`), and a workspace switch or a finished signup
+  now stamps the person's last sign-in like any other. The audit trail keeps a browser's words as the sessions do (invalid bytes
+  and control characters are dropped).
+- The Filters sheet of a list on a phone is titled "Filters" (it holds the order and every filter, not only the "more" ones), and every
+  field in it has the same height, a form's: the order, the chips folded into it and the controls a list's `control` draws (they
+  were small). The Delivery log's status filter no longer sets a size of its own.
+- The user menu is short enough never to scroll: the language (and the admin's color mode) is one row, "Language · English", that opens a dialog with the choices; "Your workspaces" shows at most three rows, the current one first and checked, and "See all" opens the full list with a search. With one language the row is not drawn. New core component `KitChoiceDialog` and slot `dialogs` of `KitUserMenu`.
+- Two danger actions side by side no longer look the same. On a workspace's page and its row in the admin, Suspend stays an outline danger button and Close is a text danger button, last; a suspended workspace shows Resume as the primary button. `mood-kit/kit-button` fails on two statically equal danger buttons in one parent.
+- The user menu's workspace section is now "Your workspaces" (es: "Tus workspaces"): it lists all of the person's workspaces, the current one first with a check mark and not clickable, and stays hidden for someone with a single workspace. The translation key `dashboard.user_menu.switch_workspace` is now `your_workspaces`.
+- One look for the same thing on every screen. The role decides a button's color (primary is solid `primary`, destructive is `danger`,
+  the rest `default`; `KitButton` gives a solid button `primary` by itself), a status has one color everywhere (`STATUS_TONES`),
+  badges are always subtle and small, every card head is `KitCardHeader` and every empty state `KitEmptyState`, opening a record is a
+  pencil or an eye, the home is called Home, a page's title is its menu label, PageHeader and dialogs give their buttons one size, the
+  cancel of a dialog is an outline button, and the user menu and the bell are the same in the workspace and in the admin (the admin
+  gets the language, the workspace's menu scrolls so Sign out stays in view). A workspace's pages (sign-in, portal, errors, 404) no
+  longer wear the platform's blue: its palette, or the monochrome default. A phone starts in the workspace's country, the admin top bar
+  fits a phone, projects lose Undo like clients and branches, and the contact block's links share one size. New lint rules
+  `mood-kit/kit-badge`, `mood-kit/kit-card-header`, `mood-kit/kit-empty-state` and a stricter `mood-kit/kit-button`; new tests
+  `consistency.test.ts` and `consistency.spec.ts` (every screen at 375 px). The generated modules (`kit:make-module`) follow it; modules you
+  generated earlier keep working, and you can adopt it with `STATUS_TONES`, `KitCardHeader` and `KitEmptyState` by hand.
+
 - The public page's inbox shows in the menu, the search palette and the breadcrumb only while the page (draft or published) has a contact
   form block or the inbox holds messages. Its address still opens: with no form and no message it explains that messages arrive from a
   contact form block, with a button to the editor. New optional argument `when` of `MenuItem` (`Closure(string $tenantId): bool`, asked on
@@ -416,6 +542,11 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
   slide animation, instead of pushing the page down. A link closes it first, so an in-page anchor scrolls to its section.
 - The landing's hero picture is now a capture of the kit's own dashboard with a made-up business (Northwind) and person, not
   another product's screenshot. `pnpm --filter ./frontend run hero:refresh` takes it again after the dashboard changes.
+- The landing's hero picture comes in Spanish and English (`hero-dashboard-es.webp`, `hero-dashboard-en.webp`, both made by
+  `hero:refresh`), and the landing draws the one of the visitor's language. New app config `marketing.hero.images` (a path per
+  language code); a language with no entry, or a config that only sets `marketing.hero.image`, keeps drawing `image`. After you add a
+  language, add its picture to `images` (or leave it with the English one). `public/marketing/hero-dashboard.webp` is gone: point any
+  use of it at the new files.
 - Custom domains: the DNS checks (ownership TXT, CNAME, A and AAAA) ask the domain's own name servers directly instead of the server's
   resolver, which kept the "no such name" of the first check, run before the customer set the records, for the zone's SOA minimum (30
   minutes on Cloudflare). Verify now turns right as soon as the records are. Any failure falls back to the resolver as before. New
@@ -430,6 +561,10 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Fixed
 
+- A page opened after a deploy could be an old one that stayed loading. The frontend's pages carried no `Cache-Control`, so a
+  browser (Safari) could reuse one whose files the new build no longer has. Every rendered page now sends `Cache-Control: no-cache`
+  (revalidate each time, a `304` when unchanged), in development too; the hashed files under `/_nuxt/` stay `immutable`, and Nuxt
+  reloads a page once when a file of an old build is gone. See [Production](docs/configuration/production.md#caching-of-the-pages).
 - `GET /api/v1/tenant` is no longer counted per IP address, which answered 429 (a 503 page) to every workspace at once when the
   frontend's server, the one address that renders all of them, passed 60 lookups a minute, or when one visitor asked for random
   hosts. A lookup that names a well-formed workspace counts against that workspace and the address that asks
@@ -490,6 +625,19 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Upgrading
 
+- Portal providers and signup: run the migrations (`client_identities`, and `client_portal_codes.client_id` nullable) and `php artisan notifications:sync` (two
+  new event types).
+- Passkeys: run the migrations (`user_passkeys`), `composer install` and `pnpm install`. They are bound to `TENANCY_ROOT_DOMAIN`: choose it before
+  people make passkeys, because changing it voids every one. Switch them on in `/platform/sign-in`.
+- Two-factor: run the migrations (`user_two_factor`, `user_recovery_codes` and a column of `personal_access_tokens`) and `composer install`, which
+  brings `pragmarx/google2fa` and `bacon/bacon-qr-code`. Every super admin sets up two-factor at their next sign-in on the admin host: keep their recovery
+  codes. A public demo sets `PLATFORM_ADMIN_TWO_FACTOR=false` in its `.env`; `platform:verify` fails while it is `false` outside a demo.
+- Providers (this feature): run the migrations (`user_identities`, the signups' `provider_identity`); `composer install` brings Socialite. To
+  offer a provider, set its variables (see [Set up sign-in](docs/guides/set-up-sign-in.md)), register `<APP_URL>/auth/callback/<slug>` at it, and
+  switch it on in /platform/sign-in.
+- Run the migrations (`auth_sign_in_codes`, and the platform's settings checks for `signin.*`). The code by email is off until an admin switches it on in `/platform/sign-in` (or `auth-kit.sign_in.switches`); it needs a real queue and mailer, as the portal's code does.
+- The logo for dark backgrounds adds two migrations (`php artisan migrate`): a `variant` column on `tenant_logos` (the logos that exist
+  are the light ones) and a new key allowed in `platform_settings`. Nothing else to run, and no change until someone uploads one.
 - Custom domains change nothing until you turn them on. After merging: `docker compose up -d --build`, then
   `docker compose restart caddy` (the Caddyfile changed; the Caddy image did not), the usual deploy commands (the migration makes
   `tenant_domains`; `rbac:sync` gives the owner and manager roles the two permissions; `plans:sync` writes the feature and the quota; `notifications:sync` writes the three notices; `domains:check` is a task of

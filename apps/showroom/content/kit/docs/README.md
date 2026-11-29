@@ -115,6 +115,7 @@ Each backend package, with the frontend layer that pairs with it.
 - [Brand the platform](guides/brand-the-platform.md)
 - [Edit the landing](guides/edit-the-landing.md)
 - [Control who signs up](guides/control-who-signs-up.md)
+- [Set up sign-in](guides/set-up-sign-in.md): the platform's ways of signing in, and switching the code by email on
 - [Set up the first super admin](guides/set-up-the-first-super-admin.md)
 - [Impersonate a member](guides/impersonate-a-member.md)
 - [Run a public demo](guides/run-a-public-demo.md)

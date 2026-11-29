@@ -70,8 +70,15 @@ whoever has `clients.view`.
 | `clients.portal.codes_per_workspace_per_hour` | 200 | codes a whole workspace may be asked for in an hour, whatever the email and the address, counted once the captcha passed (`Portal\PortalLimits`); over it every ask in the workspace is 429 until the hour is over, and the first refusal is reported |
 | `clients.portal.wrong_codes_per_workspace_per_hour` | 300 | codes that did not work a whole workspace may take in an hour, whatever the email and the address (`Portal\PortalLimits`); over it every sign-in in the workspace is 429, the right code included, until the hour is over, and the first refusal is reported |
 | `clients.portal.mails_per_workspace_per_day` | 500 | codes a workspace's portal may mail in a day (`Portal\PortalLimits::mail()`, counted by the job as it mails); over it nothing more is mailed that day, the request having answered the same 202, and the first refusal is reported |
+| `clients.portal.signup_mails_per_workspace_per_day` | 200 | of those, the codes that make an account (an email that is no client's); over it no more of them are mailed that day, and clients still sign in (counted in the 500 too, so strangers can use up 200 of it at most) |
 | `clients.portal.requests_per_minute` | 60 | requests a signed-in client may make in a minute, reads and changes alike (the `portal` limiter, per client) |
 | `clients.portal.phone_changes_per_hour` | 5 | new phones a signed-in client may give themselves in an hour, taken by another client or free (`Portal\PortalLimits`, per client): whether a phone is taken cannot be hidden from them |
+| `clients.portal.handoff_seconds` | 60 | how long the one-time code of a provider's return into the portal lives (`Portal\PortalHandoffs`) |
+| `clients.portal.handoffs_per_ip_per_minute` | 20 | times one address may trade a handoff code for a session in a minute (the `portal-handoff` limiter) |
+| `clients.portal.signup_ticket_minutes` | 30 | how long the proof of an email (a signup ticket) lasts to finish creating an account (`Portal\PortalSignupTickets`) |
+| `clients.portal.signups_per_ip_per_hour` | 10 | signups (and readings of a ticket) one address may make in an hour (the `portal-signup` limiter) |
+| `clients.portal.signups_per_workspace_per_hour` | 20 | accounts a whole workspace's portal may let people make in an hour (`Portal\PortalSignupLimits`); over it every signup in the workspace is 429 until the hour is over, and the first refusal is reported |
+| `clients.portal.signups_per_workspace_per_day` | 100 | the same in a day |
 
 ## The tables
 
@@ -410,7 +417,7 @@ possible duplicates is allowed.
 - **Its audit entries** (`Audit\Contracts\AuditTrail`): added (`created`), edited (`updated`), marketing consent given or
   withdrawn (`consent_given`, `consent_withdrawn`, from `consent_changed`), tags changed (`tags_updated`), sent to the trash
   (`deleted`), restored (`restored`), merged with another client (`merged`, on the client that stayed) and its data
-  downloaded (`data_exported`); and from the [client portal](#client-portal): signed in (`portal_signed_in`), their details
+  downloaded (`data_exported`); and from the [client portal](#client-portal): signed in (`portal_signed_in`), created their account (`portal_signed_up`), connected or disconnected a provider (`portal_identity_linked`, `portal_identity_unlinked`), their details
   changed by the client (`portal_updated`, with `fields` as an edit's) and their sessions ended by the team
   (`portal_signed_out`). A consent the client changes in the portal is `consent_given` or `consent_withdrawn`, as the
   team's. What the client does has no `actorName`: the client is no member.
@@ -1202,7 +1209,7 @@ workspace with addresses masked. It prints how many imports it forgot, ended and
 
 ## Notifications
 
-Clients declares one event type (`ClientsNotificationsProvider`, tagged `notifications.event_types`), which a workspace
+Clients declares three event types (`ClientsNotificationsProvider`, tagged `notifications.event_types`), which a workspace
 turns on or off and rewrites in Settings → Notifications like any other. `Listeners\NotifyImportFinished` asks for it on
 `ClientImportFinished`, after the commit, through Notifications' `SendsWorkspaceNotices`: a notice that cannot be built is
 reported (with the addresses masked) and never fails the import.
@@ -1211,7 +1218,10 @@ reported (with the addresses masked) and never fails the import.
 | ---------- | ------------ | ------- | ---- | -------- |
 | `clients.import_finished` | `ClientImportFinished` | whoever ran the import (`system:importer`) alone: it is `personal`, so a workspace cannot send it to a role or another address; nobody when that person left | the workspace, the file's name, how it ended (`import.outcome`: finished, or could not finish, in every language) and the counts (`import.created`, `import.updated`, `import.skipped`, `import.failed`), with a button to `/dashboard/clients/imports/{id}`; never a client | in the app, email |
 
-It is sent once per import (its key is the import's id) and does not count against the plan's monthly emails: the person
+| `clients.portal_signed_up` | `ClientSignedUpInPortal` (`Portal\Listeners\NotifyPortalSignup`) | owners and managers by default | the workspace, the client's name, how they came (`client.via`: a code by email, or the provider's name) and how many clients share the name (`client.duplicates`), with a button to the client's page; key `clients.portal_signed_up:<client id>` | in the app, email |
+| `clients.portal_signup_refused` | `PortalSignupRefused` (`Portal\Listeners\NotifySignupRefused`) | owners by default | that someone could not sign up because the plan's clients are full, with a button to the subscription; key `clients.portal_signup_refused:<workspace id>:<date>`, so once a day at most | in the app, email |
+
+`clients.import_finished` is sent once per import (its key is the import's id) and does not count against the plan's monthly emails: the person
 asked for the work. It is not sent in a workspace that is deleted or suspended: nobody there can sign in to read it.
 Adding, changing or deleting a client tells nobody; a module that needs to listens to the events.
 
@@ -1426,8 +1436,12 @@ The portal is closed until all three say so:
   (`Portal\PortalCaptcha::available()`); Settings → Client portal says so (the group's meta `captchaMissing`, from
   `Portal\PortalSettingsMeta`). See [Captcha](../configuration/captcha.md#clients_portal_require_captcha);
 - **the workspace:** someone who holds `clients.manage` opens it in Settings → Client portal. That is the settings group
-  `client_portal` (`ClientsSettingsProvider`, tagged `settings.groups`, order 60) with one key, `enabled`: `false` until
-  changed, and only `true` or `false` (`boolean:strict`). Whoever holds `clients.view` and `settings.view` sees the group;
+  `client_portal` (`ClientsSettingsProvider`, tagged `settings.groups`, order 60) with `enabled`: `false` until
+  changed, and only `true` or `false` (`boolean:strict`); and three more, all off or empty until changed: `providers` (a list
+  of provider slugs, each once, each one the platform offers the portal now, at most 20: see
+  [Signing in with a provider](#signing-in-with-a-provider)), `selfSignup` (`boolean:strict`: see
+  [Creating an account](#creating-an-account)) and `signupFields` (a list of `phone`, `birthday` and `address`, each once). The
+  two lists are keys with `SettingKey::$list`, so an empty list may be saved (see [Settings](settings.md)). Whoever holds `clients.view` and `settings.view` sees the group;
   changing it takes `clients.manage` instead of `settings.edit` (with `clients.view` and `settings.view`, as seeing it
   does).
 
@@ -1445,6 +1459,10 @@ tells anyone on the workspace's address whether the portal is open and the works
 { "data": { "open": true, "workspace": "Alpha" }, "meta": {}, "errors": [] }
 ```
 
+Two keys more, each only when the workspace chose it, so with nothing chosen the answer is the one above: `providers`
+(`[{ "slug": "google", "name": "Google", "icon": "google" }]`, the providers the workspace chose that the platform still
+offers) and `selfSignup: true`. Neither is said for a closed portal.
+
 **What it needs from the deployment.** What this section and the next promise holds only with:
 
 - **a real queue** (`QUEUE_CONNECTION=redis` and a worker, see [Queues](../configuration/queues-and-scheduler.md)). With
@@ -1455,7 +1473,7 @@ tells anyone on the workspace's address whether the portal is open and the works
 
 ### Signing in
 
-A client signs in with an eight-digit code mailed to their email. There is no sign-up: an email that is no live client's
+A client signs in with an eight-digit code mailed to their email. The code's machinery (the digits, the HMACs, the round of sends and the counts) is Support's `Codes\EmailCodes`, `Codes\CodeRound` and `Limits\LimitBuckets`, shared with [Auth's sign-in code](auth.md#the-code-by-email). There is no sign-up unless the workspace turns it on (see [Creating an account](#creating-an-account)): an email that is no live client's
 (none, in the trash, or erased) never gets a code.
 
 `POST /portal/code` asks for one, with `{ "email": "...", "captchaToken": "..." }` in a JSON body (anything in the query
@@ -1489,7 +1507,8 @@ email (`PortalCodeMail`) is in the client's language, or the workspace's when th
 is the package's own email, not a notification of [Notifications](notifications.md): its text is not editable, and the
 delivery log never keeps it (it would keep the code, and offer to resend it). So it counts for no `email_sends_per_month`
 either: what bounds it is a cap of its own, `clients.portal.mails_per_workspace_per_day` (500), counted by the job only when a
-mail is to go (`Portal\PortalLimits::mail()`). Past it the job mails nothing more that day, and the first refusal of the day
+mail is to go (`Portal\PortalLimits::mail()`); the codes of people signing up have a smaller budget of their own inside it,
+`clients.portal.signup_mails_per_workspace_per_day` (200), so strangers cannot use up the day's mail of the clients. Past a budget the job mails nothing more that day, and the first refusal of the day
 is reported as `Portal\PortalLimitReached`. An address that bounces for good or complains is still suppressed for the whole
 platform: the bounce webhook suppresses the address it reports whatever the delivery (see
 [Suppressions](notifications.md#suppressions)), and SES's configuration set (`AWS_SES_CONFIGURATION_SET`) is the mailer's,
@@ -1561,6 +1580,79 @@ same answer as any limit, and a client who already has a session is not touched.
 nothing of a person; the next refusals of that hour are not. The price is that whoever floods one workspace's portal shuts
 its sign-in for the hour: raise the two settings for a workspace with many clients who sign in at once, and watch the
 reports.
+
+### Signing in with a provider
+
+A workspace chooses, in Settings → Client portal, which of the platform's providers (Google, Apple... see
+[Set up sign-in](../guides/set-up-sign-in.md)) its clients may also use: the key `providers`. The code to the client's email is
+always there. `Portal\PortalProvidersFilter` is a `SignInMethodFilter` (tagged `auth.sign_in_filters`): on the `portal` surface it
+keeps a provider only when its slug is in `providers` (and the platform still offers it), and drops everything else (a slug the platform stopped offering stays stored, inert: saving the group accepts it, and the page drops it from the next save); every other
+surface is left alone. The provider's round trip is Auth's (`POST /auth/providers/{provider}` with `{ "intent": "portal" }` on the
+workspace's address); Clients answers the return with `Portal\PortalProviderReturn`, the handler of the intent `portal`
+(tagged `auth.provider_intents`), as the workspace. By the identity the provider proved:
+
+- a provider account already linked to a live client signs that client in;
+- a **verified** email, not an Apple relay, that is a live client's is linked to that client on its own, the client is mailed at
+  once (`Portal\Mail\PortalIdentityLinkedMail`: "Google was connected to your account at Alpha. If it was not you, disconnect it
+  from your account and tell the business") and `clients.client.portal_identity_linked` is written to the trail;
+- an unknown verified email, while self-signup is on, opens a signup (see [Creating an account](#creating-an-account));
+- else the browser goes back to `/portal#error=<code>`: `clients.portal_provider_unverified` (an unverified, missing or relay
+  email), `clients.portal_not_a_client` (an email no client has, with self-signup off) or `clients.portal_closed`. These words
+  never say which emails are clients' beyond what the person just proved is theirs.
+
+There is no manual linking of an unverified account in the portal: that client signs in with the code to their email, and
+their account page lists, and disconnects, what was linked.
+
+A client is never signed in by a URL that carries a session. A sign-in ends at `<host>/portal/handoff#code=<48 characters>`,
+the host the person came from (the workspace's subdomain or its active primary domain: Auth checked it), with a one-time code
+(`Portal\PortalHandoffs`: only its SHA-256 in the cache, bound to the workspace, the client, the way they came and the browser
+that started the round trip, living `clients.portal.handoff_seconds`). `POST /portal/handoff` with `{ "code", "deviceKey" }`
+trades it, once, for `{ token, expiresAt }`; any code that does not work (used, run out, another workspace's, another
+browser's, a client gone or a portal closed meanwhile) is 401 `clients.portal_handoff_invalid`. The way in is audited as
+`clients.client.portal_signed_in` with `{ method: "provider:<slug>" }`.
+
+The identities are the table `client_identities` (`Models\ClientIdentity`), written only by `Portal\PortalIdentities`. They follow
+their client: erasing a client deletes them, a merge moves them to the client that stays, the team changing a client's email
+(or taking it away) unlinks every one in the same transaction (`clients.client.portal_identity_unlinked`, `by: email_changed`),
+and a client in the trash keeps them (it cannot sign in), a new signup with the same provider account taking it over.
+
+### Creating an account
+
+Off by default. With **Let people create their account** on (`selfSignup`) in an open portal, someone who is no client yet can
+make their own:
+
+1. They prove their email, by the portal's code (an email that is no live client's now gets a code too, in a row with no
+   client, and the mail says "to create your account"; the request answers the same 202 as ever, with the same limits, suppression
+   list and daily mail cap) or by a provider that vouches for it. Proving the mailbox is what lets the answer differ: the right
+   code of such an email answers `{ "signup": { "ticket", "email", "fields", "expiresAt" } }` in place of a session, and the
+   provider's return lands on `/portal/signup#ticket=...`.
+2. The ticket (`Portal\PortalSignupTickets`: 48 random characters, only their SHA-256 kept for `clients.portal.signup_ticket_minutes`,
+   bound to the workspace and the proven email, and to the browser's device key when a provider made it) is read without being
+   used by `POST /portal/signup/ticket` (`{ email, name, fields, expiresAt, workspace, countries, locales, timezone }`) and used once by
+   `POST /portal/signup` with the name, what the workspace asks (`signupFields`: the phone, the birthday, the address, which is
+   `addressLine1`, `city`, `postalCode` and `country`, all required once asked; `addressLine2` and `state` stay optional),
+   the language and `marketingConsent` (never required, off unless said). Anything else, the email included, is 422 on its
+   field: custom fields are the business's, the email is the one proven.
+3. `Portal\Actions\SignUpPortalClient` makes the client as `CreateClient` would: `source: portal`, consent from `portal`, no home
+   branch, the plan's quota asked under its lock, the trail with no actor, `ClientCreated`, and `clients.client.portal_signed_up`
+   (`{ method: "email_code" }` or `"provider:<slug>"`). A provider account it came with is linked. It answers 201 with
+   `{ token, expiresAt }`.
+
+An email that became a live client's meanwhile (found first, or caught by the unique index in a race) signs that client in
+instead of making a second: whoever holds the ticket proved the mailbox. A phone another live client has is 422
+`clients.portal_phone_unavailable` on `phone`, without saying whose, counted by `phone_changes_per_hour`. The ticket is used
+only once the signup is let in, so a taken phone leaves it for another try. A possible duplicate (the same name) is made anyway: the
+team's notice says how many, and the client's page already offers the merge. A full plan is 422
+`clients.portal_signup_unavailable`: nothing is made, and the owners get `clients.portal_signup_refused` once a day at most.
+
+Limits: the `portal-signup` limiter per address on both routes (`clients.portal.signups_per_ip_per_hour`), and per workspace an
+hour and a day (`Portal\PortalSignupLimits`, the first refusal of a window reported). The workspace's count is taken only once the
+ticket is found to be a real one, so a string that is no ticket costs the address's budget and never the workspace's. A ticket that
+lands on a client the email became meanwhile signs that client in, and links its provider account with the same notice to the client
+(`Portal\PortalIdentityNotice`) as a provider's return does. Asking for codes keeps every count of
+today; a signup from a provider takes no captcha of its own (the round trip and the workspace's caps bound it).
+
+The team hears of every account made this way (`clients.portal_signed_up`, see [Notifications](#notifications)).
 
 ### The session
 
@@ -1686,6 +1778,11 @@ portal", "Agreed to receive marketing"). Support acting as a member never reache
 portal session), so the rule that refuses a change of a client's contact data or consent while impersonating has nothing
 to refuse here.
 
+**Connected accounts.** `GET /portal/me/identities` lists the provider accounts the client signs in with (`[{ id, provider,
+name, linkedAt, lastUsedAt }]`) and `DELETE /portal/me/identities/{identity}` disconnects one of their own (404
+`clients.portal_identity_not_found` for any other, audited as `clients.client.portal_identity_unlinked` with `by: client`).
+There is no "last way in" rule: a client always has the code to their email.
+
 ### Sections of modules
 
 A module adds what it keeps for a client to the portal (their appointments, their purchases) as a section, step by step in
@@ -1797,7 +1894,7 @@ client already has.
   refusal. It is an action of its own, not a change the page's bar saves.
 - **The Portal card on a client's page** (`ClientPortalCard`, in the Profile tab, after the duplicates and before the
   privacy): for a client with a session, on how many devices they are signed in and when they last used the portal
-  (`portal` of the client); with none it is not drawn. Whoever has `clients.manage` gets **Sign out everywhere**, also
+  (`portal` of the client, which also lists the `providers` they signed in with, empty with none); a client with neither a session nor a provider has no card; a line says which providers they use. Whoever has `clients.manage` gets **Sign out everywhere**, also
   while a super admin acts as the person, which asks first and then sends `POST /clients/{client}/portal/sign-out`; a
   refusal is the API's toast, and when the client is already gone (404 `clients.not_found`) the page goes back to the list
   (`useClientLeave`), as the privacy card does. The card keeps the usage it shows itself and takes it from the answer, without writing the
@@ -1809,6 +1906,14 @@ The clients layer draws the portal on the workspace's address, under `/portal`. 
 (a client's session lives in the browser), so the layer's `nuxt.config.ts` gives `/portal` and `/portal/**` core's
 `browserOnlyRule()`: drawn by the browser alone and kept out of search engines (`X-Robots-Tag: noindex`, and `noindex,
 nofollow` in the page's head).
+
+**Providers and signup.** With providers chosen, the sign-in's email step has one button each above the email with an "or"
+(`PortalProviderButtons`: core's `KitProviderButtons` with the intent `portal`, and `KitOrDivider`); with signup on, the
+subtitle says so, and the right code of a new email opens `/portal/signup` (`PortalSignupForm`: the proven email read-only, the
+name, what the workspace asked, the consent unticked; a signup that ran out says so with the way back). A provider's return lands on
+`/portal/handoff#code=...`, which trades the code (with this tab's device key) for the session, or on `/portal#error=<code>`,
+said above the form. The account has a **Connected accounts** card (`PortalIdentitiesCard`) when the client has any, and
+Settings → Client portal has the providers' boxes, the signup switch and its fields.
 
 **Signing in** is `/portal` (`pages/portal/index.vue`), a public page with the `auth` layout and core's `AuthShell`, like the
 team's sign-in: split from `lg` up, with core's `portal` showcase beside the form (a sample of what a client finds inside:
@@ -1905,6 +2010,20 @@ deletes those of a client in the trash or merged (see [For the team](#for-the-te
 | `expires_at` | `timestamptz` | when it ends whatever its use (indexed, for the daily clean-up) |
 | `created_at` | `timestamptz` | when it was opened |
 
+`client_portal_codes.client_id` is nullable: a code waiting for an email that is no client's yet (a signup) has none. The
+composite foreign key is not checked for such a row.
+
+`client_identities` (`Models\ClientIdentity`, written only by `Portal\PortalIdentities`) keeps the provider accounts a client
+signs in with, hung from the client the same way, under row-level security:
+
+| Column | Type | |
+| ------ | ---- | - |
+| `id`, `tenant_id`, `client_id` | uuid | the identity, its workspace and its client (`(tenant_id, client_id)` is indexed) |
+| `provider` | varchar 40 | the provider's slug; `(tenant_id, provider, subject)` is unique: one provider account is one client of a workspace, and may be a client of another |
+| `subject` | varchar 255 | the provider's stable id for the person; signing in goes by it, never by the email |
+| `email`, `email_verified` | varchar 190, boolean | what the provider gave when it was linked, kept to show the client |
+| `linked_at`, `last_used_at` | `timestamptz` | when it was connected and last used |
+
 A member's tokens (Sanctum's `personal_access_tokens`) and the admin's sessions (`platform_sessions`) are other tables: a
 token of one kind is never found in the table of another. Only Clients writes these two.
 
@@ -2000,9 +2119,14 @@ every registered route for this: a portal route that breaks it fails the test.
 
 | Route | Middleware | Limiter | Answers |
 | ----- | ---------- | ------- | ------- |
-| `GET /portal` | `tenant` | `portal-public` | `{open, workspace}`: whether the portal is open, and the workspace's name |
+| `GET /portal` | `tenant` | `portal-public` | `{open, workspace}`, plus `providers` and `selfSignup` when the workspace chose them |
 | `POST /portal/code` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-code`; per email after the captcha | 202 `data: null`, whatever the email (see [Signing in](#signing-in)) |
-| `POST /portal/session` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-verify`; per email | `{token, expiresAt}` |
+| `POST /portal/session` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-verify`; per email | `{token, expiresAt}`, or `{signup}` for the right code of a new email while signup is on |
+| `POST /portal/handoff` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-handoff` | `{token, expiresAt}`; 401 `clients.portal_handoff_invalid` |
+| `POST /portal/signup/ticket` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-signup` | `{email, name, fields, expiresAt, workspace, countries, locales, timezone}` of a signup ticket |
+| `POST /portal/signup` | `tenant`, `KeepOutOfCachesAndReferrers` | `portal-signup`; per workspace in the request | 201 `{token, expiresAt}` |
+| `GET /portal/me/identities` | `portal` | `portal` | the client's connected accounts |
+| `DELETE /portal/me/identities/{identity}` | `portal` | `portal` | `data: null`; one of their own |
 | `GET /portal/me` | `portal` | `portal` | the client's account: `{client, workspace, sections, countries, locales}` |
 | `PATCH /portal/me` | `portal` | `portal`; phone changes per client | `{client}`, changed |
 | `PUT /portal/me/consent` | `portal` | `portal` | `{client}`, its consent changed |
@@ -2017,6 +2141,9 @@ every registered route for this: a portal route that breaks it fails the test.
 | (in the request) | per email and workspace | 15 an hour | `clients.portal.verifies_per_email_per_hour` |
 | (in the request, after the captcha) | per workspace | 200 codes an hour | `clients.portal.codes_per_workspace_per_hour` |
 | (in the request) | per workspace | 300 codes that did not work an hour | `clients.portal.wrong_codes_per_workspace_per_hour` |
+| `portal-handoff` | per address | 20 a minute | `clients.portal.handoffs_per_ip_per_minute` |
+| `portal-signup` | per address | 10 an hour | `clients.portal.signups_per_ip_per_hour` |
+| (in the request) | per workspace | 20 signups an hour and 100 a day | `clients.portal.signups_per_workspace_per_hour`, `clients.portal.signups_per_workspace_per_day` |
 | `portal` | per signed-in client | 60 a minute | `clients.portal.requests_per_minute` |
 | (in the request, a new phone) | per client | 5 an hour | `clients.portal.phone_changes_per_hour` |
 
@@ -2052,6 +2179,11 @@ answers which.
 | `clients.portal_code_invalid` | 422 | `code` |
 | `clients.portal_closed` | 403 | |
 | `clients.portal_phone_unavailable` | 422 | `phone`; no `meta` |
+| `clients.portal_handoff_invalid` | 401 | |
+| `clients.portal_signup_ticket_invalid` | 422 | `ticket` |
+| `clients.portal_signup_unavailable` | 422 | |
+| `clients.portal_identity_not_found` | 404 | |
+| `clients.portal_provider_unverified`, `clients.portal_not_a_client` | | only in the fragment of `/portal#error=`, never an answer of the API |
 
 Besides its own, the routes answer the kernel's: 403 `auth.forbidden` (a permission), `plans.feature_not_included` (the
 import's feature) and `auth.impersonation_forbidden`, 422 `plans.quota_exceeded` and validation errors, 429
@@ -2072,6 +2204,8 @@ All in `Events\`, sent after the commit, with ids in lower case.
 | `ClientsMerged` | `tenantId`, `clientId` (stays), `mergedId` (went to the trash), `branchId` | two clients became one |
 | `ClientErased` | `tenantId`, `clientId`, `branchId` | a client was erased, once for it and once for each client merged into it |
 | `ClientImportFinished` | `tenantId`, `importId`, `userId`, `status` (`finished` or `failed`) | an import ended; never for one whose uploader left |
+| `ClientSignedUpInPortal` | `tenantId`, `clientId`, `method` (`email_code` or `provider:<slug>`), `possibleDuplicates` | someone made their own client in the portal |
+| `PortalSignupRefused` | `tenantId` | a signup in the portal could not happen because the plan's clients are full |
 
 ### Commands
 

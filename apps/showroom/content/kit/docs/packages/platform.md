@@ -62,6 +62,15 @@ email and a person who is not a super admin alike, after the same work, so nobod
 which are admins. Its answer holds the token and is never cached (`Cache-Control: no-store, private`). Each sign-in is
 written to the platform's trail.
 
+**The second step.** Every super admin signs in with [two-factor](auth.md#two-factor): once the password matched, `SignInAdmin` asks Auth's
+`TwoFactorChallenger` and answers `{step: {kind: "two_factor", ...}}` for an admin who has it or `{step: {kind: "two_factor_setup", ...}}` for one who
+does not, with the origin `platform` and no workspace. No `platform_sessions` row exists before the challenge is passed (`SignInAdmin::open()`
+opens it, audited with the factor). The routes are the admin host's own (`RefuseTenantContext`, `AdminHostOnly`, no cache) with the limiter
+`platform-two-factor` (`platform.two_factor_attempts_per_minute`, 10 per address); a workspace's challenge is refused here and the admin's in a
+workspace. An admin makes new recovery codes from their menu with a current code. `platform.admins_need_two_factor` (`PLATFORM_ADMIN_TWO_FACTOR`,
+default `true`) is off only for a public demo, whose shared admin cannot hold an authenticator: `platform:verify` fails while it is `false` outside
+a demo (`DEMO_MODE`).
+
 Its limiter, `platform-login`, counts 5 a minute per email and address and 20 a minute per address. Per email alone, only a
 failed check of the password counts, after the captcha: 20 in an hour lock that email out until the hour is over, while
 a captcha that failed counts for nothing, so nobody can lock an admin out without solving one each time. Each limit answers
@@ -70,7 +79,9 @@ hour) are there for the routes that change things.
 
 | Route | Who | What |
 | ----- | --- | ---- |
-| `POST /platform/auth/login` | anyone, limited | `{email, password, captchaToken}` → `{token, expiresAt, user: {id, name, email}}` |
+| `POST /platform/auth/login` | anyone, limited | `{email, password, captchaToken}` → `{token, expiresAt, user: {id, name, email}}`, or `{step: {kind, challenge, ...}}` (see below) |
+| `POST /platform/auth/two-factor`, `/recovery`, `/setup`, `/setup/confirm` | anyone with a challenge, `platform-two-factor` | `{challenge, code}` (setup: `{challenge}`) → `{token, expiresAt, user}` (plus `recoveryRemaining` or `recoveryCodes`) |
+| `POST /platform/me/two-factor/recovery-codes` | an admin | `{code}` → `{recoveryCodes}` |
 | `GET /platform/auth/me` | an admin | `{user: {id, name, email}, expiresAt}` |
 | `POST /platform/auth/logout` | an admin | ends this session; `data: null` |
 | `GET /platform/menu` | an admin | the admin's menu (see [The admin's menu](#the-admins-menu)) |
@@ -152,6 +163,14 @@ the domains with problems, through the hooks `kit:platform:workspace-sections` a
 A module adds a section to a workspace's screen with routes of its own under `/platform/workspaces/{workspace}/<module>`, in the
 `platform` group. PublicPage adds the switch for the workspace's page that way (see [The platform's switch for a
 workspace](public-page.md#the-platforms-switch-for-a-workspace)).
+
+**Removing someone's two-factor.** A member of a workspace who lost their phone and their recovery codes cannot sign in. From the Members tab the
+admin removes their two-factor (`POST /platform/workspaces/{workspace}/members/{user}/two-factor/remove`, `{reason}` of 10 to 200 characters,
+`demo-locked`): it deletes every second factor (the authenticator, the passkeys and the recovery codes; the audit entry lists what it removed), ends the person's sessions in every
+workspace, writes `platform.two_factor.removed` (with the reason) to the platform's trail and `auth.two_factor.removed` (without it) to the
+workspace's, and mails the person without the reason. Each member of `GET /platform/workspaces/{workspace}/members` carries `twoFactor`. Another
+super admin's is refused (422 `platform.two_factor_of_admin`): an operator uses `php artisan auth:reset-two-factor {email}`; a person with none is
+422 `platform.two_factor_none`.
 
 ## Overview, plans and subscriptions
 
@@ -565,11 +584,11 @@ admins.
 ## Settings and the brand
 
 The platform's own settings, by key, in `platform_settings` (the platform's own: no `tenant_id`): its name
-(`brand.name`), primary color (`brand.primaryColor`), logo (`brand.logo`, a key of the assets disk) and who may sign up
+(`brand.name`), primary color (`brand.primaryColor`), logo (`brand.logo`, a key of the assets disk) and its optional logo for dark backgrounds (`brand.logoDark`, the same) and who may sign up
 (`access.mode`), and its look: the color mode a visitor starts in (`appearance.colorMode`) and the corner style
 (`appearance.radius`). A key with no row follows the environment (`PLATFORM_NAME` or `APP_NAME`, `PLATFORM_PRIMARY_COLOR`,
 `PLATFORM_LOGO_URL`, `PLATFORM_ACCESS_MODE`): that is how the `.env` seeds them, with nothing written when migrating; the look has
-no variable and starts as `system` and `medium`. The table takes only those six keys and, for the access mode, the color mode and
+no variable and starts as `system` and `medium`. The table takes only those seven keys and, for the access mode, the color mode and
 the radius, only their own values (`open`, `waitlist` or `closed`; `light`, `dark` or `system`; `none`, `small`, `medium`,
 `large` or `full`). Each key has a version, so two
 admins cannot overwrite each other. Platform binds Support's `PlatformBrand` to these settings: the emails and screens that
@@ -577,11 +596,13 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
 
 | Route | Who | What |
 | ----- | --- | ---- |
-| `GET /platform/settings` | an admin | `{values: {name, primaryColor, logoUrl, accessMode, colorMode, radius}, versions: {name, primaryColor, logo, accessMode, colorMode, radius}}` |
+| `GET /platform/settings` | an admin | `{values: {name, primaryColor, logoUrl, logoDarkUrl, accessMode, colorMode, radius}, versions: {name, primaryColor, logo, logoDark, accessMode, colorMode, radius}}` |
 | `PATCH /platform/settings` | an admin | any of `{name, primaryColor, accessMode, colorMode, radius}` and `versions` → as `GET` |
 | `POST /platform/settings/logo` | an admin | multipart `logo` → as `GET` |
 | `DELETE /platform/settings/logo` | an admin | → as `GET` |
-| `GET /platform/public` | anyone, limited | `{name, logoUrl, primaryColor, accessMode, colorMode, radius}` (`radius` is null until an admin chooses one) |
+| `POST /platform/settings/logo-dark` | an admin | multipart `logo`, the logo for dark backgrounds → as `GET` |
+| `DELETE /platform/settings/logo-dark` | an admin | → as `GET` |
+| `GET /platform/public` | anyone, limited | `{name, logoUrl, logoDarkUrl, primaryColor, accessMode, colorMode, radius}` (`radius` is null until an admin chooses one) |
 
 - **Saving** is all or none, under a lock of its own, each field against its version (409 `platform.version_mismatch`, with
   `meta.currentVersions` by field). `name` is plain text of 2 to 60 characters, `primaryColor` `#rrggbb` in lower case or
@@ -601,6 +622,10 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
   `platform.logo.max_bytes` (1 MB), written again by GD at most `platform.logo.max_side` (512) on a side, and kept under
   `platform/brand/`. The file it replaces, or the one taken away, is deleted by a queued job after the commit, which deletes
   nothing outside `platform/brand/`. Audited as `platform.logo.replaced` and `platform.logo.removed`.
+- **The logo for dark backgrounds** is optional and the same in everything (its own routes, `/platform/settings/logo-dark`, the same
+  checks and files, `logoDark` for its version, audited as `platform.logo_dark.replaced` and `platform.logo_dark.removed`). The screens
+  draw it in place of the logo wherever the page is dark; `PLATFORM_LOGO_URL` has no twin, so it is only ever an uploaded one.
+  `PlatformBrand::logoDarkUrl()` answers it (null from the environment's brand).
 - **The public read** takes no session and no workspace (400 `platform.tenant_context_forbidden` for one: a workspace has its
   brand in `GET /tenant`), and its own limiter, `platform-public` (600 a minute per address: the frontend's server asks it
   for every page it renders, from one address). Its answer is the same for everyone and holds nothing secret, so it says
@@ -608,6 +633,26 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
   change of the brand may take that long to show.
 
 The writes take the `platform` limiter.
+
+## Sign-in
+
+`/platform/sign-in` (menu: Sign-in, icon `key`, in Administration after Settings) is where the admin switches the ways of signing in
+that [Auth's registry](auth.md#sign-in-methods) knows, drawn like the flags page: a row per method and option with a switch, "Always on"
+for the password (a workspace cannot restrict its team to one method), a "Keys missing" badge with the variables when a method's
+`.env` keys are not there, saved all or none through the action bar. `GET /platform/sign-in` answers `{methods, options}` with each
+switch's `version`; `PUT /platform/sign-in` takes `{switches: [{key, enabled, version}]}` under the `platform` limiter and the demo lock
+(`demo.locked` in a public demo: a visitor must not mail codes).
+
+The switches are rows of `platform_settings` named `signin.<key>` (any method or option key Auth's registry declares, so an add-on needs no
+migration here; the table checks the key's shape and a `true` or `false` value). Platform binds Auth's `SignInSwitches` to
+`SignIn\PlatformSignInSwitches`: the row, else `auth-kit.sign_in.switches`. A key nobody declares (`platform.sign_in_unknown`), the
+password (`platform.sign_in_not_switchable`) and switching on a method with keys missing (`platform.sign_in_unavailable`, with
+`meta.missing`) are 422 on the switch's field; a stale version is 409. Switching something off is always allowed. Each save that changes
+something is audited once, `platform.sign_in.updated` (resource `SignInSettings`), with what each switch was and became.
+
+`GET /platform/public` also carries `signIn: {methods: [{key, kind, name, icon}]}`, the providers the signup page may offer, only while the option
+`provider_signup` is on and a provider is offered on the signup (the same for everyone, so the minute of cache still holds). The admin's page lists
+every provider with its switch and, while its variables are missing, the ones to set; "Create a business with a provider" is an option there.
 
 ## Who signs up: the access mode, the waitlist and invitations
 

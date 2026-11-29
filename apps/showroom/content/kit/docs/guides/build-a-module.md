@@ -32,6 +32,8 @@ generator reads:
 3. **A JSON file.** `--from=invoices.json` reads the whole spec. It is the way to hand the job to an AI agent (see
    [Ask your agent](#ask-your-agent)), and it can say things the options cannot.
 
+The generated screens follow the kit's look rules (docs/frontend.md, "Design rules"): the status badge takes its color from core's `STATUS_TONES`, cards open with `KitCardHeader`, empty lists use `KitEmptyState`, a row opens with an eye or a pencil, and the page action bar has no Undo. Keep to them when you change what the generator wrote.
+
 With no fields given the output is the template's own (a name, a description, a status and an optional due date), byte for byte
 what version 0.12.2 wrote.
 

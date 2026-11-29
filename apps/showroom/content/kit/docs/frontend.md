@@ -211,10 +211,11 @@ and, for the last three, by the settings layer when something is saved:
 | `useTenantSlugState()` | the workspace slug of the host |
 | `useCustomHostState()` | the workspace a custom host (`salon.com`) was looked up as, `{ slug, host, origin }`, written by the domains layer before anything reads the host; null on every other host |
 | `useWorkspacePrimaryState()` | the current workspace's primary origin (`https://salon.com`) that every address of it is built with: `null` when it has none, `undefined` until the workspace loads (the tenancy layer writes it from `GET /tenant`'s `primaryUrl`) |
-| `useWorkspaceBrand()` (`kit:brand`) | the workspace's `primaryColor` (`#rrggbb`, or `default` for black and white) and `logoUrl`; null on a screen with no workspace |
+| `useSignInMethodsState()` | the ways the workspace of this host offers its team, from `GET /tenant`'s `signIn` (the tenancy layer fills it), `{ key, kind, ...public }[]`; null while only the password is offered, which is the sign-in screen as it always was |
+| `useWorkspaceBrand()` (`kit:brand`) | the workspace's `primaryColor` (`#rrggbb`, or `default` for black and white), `logoUrl` and `logoDarkUrl` (its logo for dark backgrounds, or null); null on a screen with no workspace |
 | `useWorkspaceLocalization()` (`kit:localization`) | the workspace's `timezone`, `locale` and `currency` from `GET /me`; null signed out |
 | `useUserTheme()` (`kit:theme`) | the person's `colorMode` and `radius` from `GET /me`; null until the session says (`DEFAULT_THEME` is what the API answers for someone who never chose) |
-| `usePlatformPublic()` (`kit:platform`) | the platform's `name`, `logoUrl`, `primaryColor` (`#rrggbb` or `default`), `accessMode` (`open`, `waitlist`, `closed`), `colorMode` (the default color mode: `light`, `dark` or `system`) and `radius` (the corners) from the public `GET /platform/public`, filled by the platform layer on the root domain and the admin's host; null on a workspace's host, or until it loads |
+| `usePlatformPublic()` (`kit:platform`) | the platform's `name`, `logoUrl`, `logoDarkUrl` (its logo for dark backgrounds, if any), `primaryColor` (`#rrggbb` or `default`), `accessMode` (`open`, `waitlist`, `closed`), `colorMode` (the default color mode: `light`, `dark` or `system`) and `radius` (the corners) from the public `GET /platform/public`, filled by the platform layer on the root domain and the admin's host; null on a workspace's host, or until it loads |
 | `usePlatformFlags()` / `usePlatformFlag(slug)` (`kit:platform-flags`) | the platform flags of the workspace from `GET /me` (`platformFlags`), filled by the platform layer and emptied with the session; `usePlatformFlag(slug)` is a computed that is off for a flag the map does not name |
 | `useImpersonationState()` (`kit:impersonation`) | who from the platform is acting as the person in this session (`by.name`, `endsAt`), from `GET /me` (`impersonation`); null for a session of their own. Filled by the auth layer, emptied with the session. `useImpersonationGate()` gives `{ blocked, tooltip }` for a control such a session may not use: disable it and show the tooltip, as with `usePlanGate()` |
 | `usePlanContext()` (`kit:plan`) | the workspace's plan from `GET /me` (`plan`): `slug`, `name`, `tier`, `status` (`trialing`, `active`, `past_due`, `cancelled`, or null with no subscription), `managedBy`, `trialEndsAt`, `currentPeriodEnd`, the `features` it includes and each quota's `limit` (null: none) and `used` (null until loaded); null until the session says, or with no Plans package |
@@ -312,6 +313,10 @@ the Subscription page, drawn under the plan's summary; the billing layer's plans
 | `kit:auth:refresh-session` | any layer | what the person may do may have changed; ask auth to reload the session |
 | `kit:settings:sections` | the settings page, with an array | each layer pushes `{ group, component }` for the settings group it edits (`collectSettingsSections()` gathers them) |
 | `kit:profile-menu:links` | the profile menu, with an array | each layer pushes `{ id, label, icon, to }` for a page of the person's own (`label` is an i18n key; `collectProfileMenuLinks()` gathers them). The auth layer adds "My profile". |
+| `kit:sign-in:methods` | the sign-in screen's chooser, with an array | a layer pushes `{ kind, order, place, component }` for the way of signing in of a `kind` (`place`: `above` the email, `email` beside "Continue with password", `below` the form); the component gets `methods` (the offered ones of its kind) and, at `email`, `email` and `valid`. `collectSignInMethodEntries()` gathers them by order. The auth layer registers the code by email. |
+| `kit:two-factor:factors` | the second step (`/auth/continue` and the admin's sign-in), with an array | a layer pushes `{ factor, order, component }` for a second factor beyond the code and the recovery code (a passkey); the component gets `step` and `origin` (`"workspace"` or `"platform"`) and emits `answered(answer)`; `collectTwoFactorFactors()` returns them by order. |
+| `kit:sign-in:steps` | `/auth/continue`, with an array | a layer pushes `{ kind, component }` for a step a sign-in must pass before its session (two-factor); `findSignInStep(kind)` returns the first. |
+| `kit:security:sections` | My profile, Security, with an array | a layer pushes `{ id, order, component }` for a section of that page, after the password card; `collectSecuritySections()` gathers them. |
 | `kit:profile:sections` | My profile, with an array | a layer pushes `{ id, order, component }` for a section of My profile; the page draws them after its own cards, by order (then id). `collectProfileSections()` gathers them. |
 | `kit:plan:load-usage` | `usePlanGate`, once, for a gate on a limited quota whose use is not known | the plans layer loads what the workspace uses of each quota into `usePlanContext()`; a failure is thrown to the caller |
 | `kit:dashboard:banners` | the dashboard layout, with an array, when it mounts | a layer pushes `{ id, order, component }` for a banner above every dashboard page (the plans layer's past-due notice, the onboarding layer's checklist); each draws itself only when it has something to say. `collectDashboardBanners()` gathers them, by order (then id). |
@@ -665,6 +670,16 @@ screen adds in its default slot (the signup's steps) and its one way on in the `
 `TextLink`), then the copyright. Its body alone is `MessageBlock`. The error page uses it too: inside the `site` layout on
 the root domain, and as a `MessageShell` on a workspace's host or the admin's, so a workspace never shows the site's menu. On a workspace's host the error page also wears the workspace's logo and color (tenancy's `tenant-brand` plugin).
 
+Signing in, signing up and accepting an invitation **with a provider** share one component from `core`: `<KitProviderButtons :methods
+intent data? next? label-key?>` draws one full-width outline `KitButton` a provider, with its monochrome mark (`<KitProviderIcon icon>`,
+`currentColor`: the kit's colors come from tokens; a mark it does not know is a key, and `providerIconComponent(icon)` gives it as a
+button's `icon`), starts the round trip (`startProvider(slug, body, signup?)`: `POST /auth/providers/{slug}` or its `/signup`) and goes to
+the provider's address; a refusal shows under the buttons. `readProviderMethods(value)` takes the providers out of a list of methods (GET
+/tenant's, GET /platform/public's `signIn`), and `<KitOrDivider />` is the "or" between them and the form. The sign-in screen registers its
+buttons on `kit:sign-in:methods` (place `above`), the signup page reads `usePlatformPublic().signIn` and the invitation page the
+workspace's methods; what a round trip that failed came back with (`#error=<code>`) is read with `takeLinkFragment(["error"])` and
+worded by the layer of the page.
+
 A simple page outside the dashboard, for someone who is no member (the client portal's account, the notifications'
 preference center), is `<PublicPageShell>` from `core`, in the `auth` layout: the same header (its `brand` and `actions`
 slots replace the brand and the language: the portal shows the workspace with no link, its own language select and Sign
@@ -799,7 +814,9 @@ look alike, and the bar stays on one row at a desktop width. The rule:
   actions", the count of the filters that are on over it). It opens a bottom sheet with, in order: the order ("Sort by", applies at once), each
   chip as a field (applies at once), the panel's fields with Clear and Apply, and then **Actions**: what the page puts in `#actions` (the export, the
   columns). The count includes the order only when the page says `:sort-on` (it differs from the default). A list with no order, chips, filters or
-  actions has no button, and what is on still shows as removable chips under the row. The page's own header actions are not in this sheet: they float
+  actions has no button, and what is on still shows as removable chips under the row. The sheet is titled "Filters": it holds the order and every filter, not
+  the "more" ones the desktop panel is headed with. Every field in it has the same height, a form's: the order, the chips folded in and the
+  panel's own controls (a page puts no `size` on any of them; `consistency.test.ts` fails on one). The page's own header actions are not in this sheet: they float
   (see "Actions on a phone").
 - `#actions` holds what sits next to the filters: the column picker (`ColumnPicker` with `useColumnPreference`, the columns
   a person shows in a table, kept in their account under `table.<module>.columns`).
@@ -823,6 +840,17 @@ filters draws only chips, and no "Filters" button while its chips fit the bar.
   <template #actions><ColumnPicker :columns="pickerColumns" :model-value="columns.visible.value" :defaults="columns.defaults" :tooltip="t('core.column_picker.tooltips.open')" @update:model-value="columns.set" @reset="columns.reset" /></template>
 </KitListToolbar>
 ```
+
+### A logo for dark backgrounds
+
+A logo with dark parts disappears on a dark page, so a workspace (Settings, Identity) and the platform (the admin's Settings) may each
+have a second, optional logo **for dark backgrounds**: `useWorkspaceBrand().logoDarkUrl` and `usePlatformPublic().logoDarkUrl`. Every
+place that draws a logo (the public screens' `BrandMark`, the top bars' `WorkspaceMark` and the admin's, the published page's
+`WorkspaceHomeBrand`) draws it with core's `ThemedLogo`: one image when there is no dark logo, else both, and plain CSS (`.kit-logo-dark`
+in `main.css`) shows the one that suits the theme the logo sits in. The theme is the page's (`.dark` on `<html>`) or its nearest
+scoped island's (`data-modo-theme`): the sign-in screens and the landing are an island of light on a dark page, so they keep the
+normal logo. Nothing waits for JavaScript, so the server's page never flashes the wrong one. A place that draws a logo takes a
+`ThemedLogo`, never a bare `<img>` of `logoUrl`.
 
 ### One size and one look for every control of a bar
 
@@ -1028,6 +1056,28 @@ empty the list. The guide is [Add a guided tour](guides/add-a-tour.md).
   `AddressFields` and `LocationPicker` pass it on), and a form that does not validate as the person types says which required
   field is missing when Save is pressed, in the field's `errorText`, instead of only keeping Save off (the new branch and
   new client pages do). A field that is optional carries nothing.
+- The look of a screen follows the role of what is on it, not the screen. Two checks read the whole kit for it: `core/tests/consistency.test.ts`
+  (every template of the layers, the app and the `kit:make-module` stubs) and the Playwright `consistency.spec.ts` (every screen the stubs
+  serve, at 375 px). What they hold:
+
+  | Thing | Look |
+  | --- | --- |
+  | The screen's primary action | `KitButton` solid (`normal`), `primary` (the default of a solid button) |
+  | Delete, close, suspend, revoke, turn off, remove | `danger`, outline or solid as the place already does |
+  | Everything else | `default`; a link that navigates is `variant="text"` with `to` (`primary`, as `TextLink` is) |
+  | The cancel of a dialog | `outline`; ghost is only the page action bar's Cancel |
+  | Buttons in a page's header and a dialog | One size, given by `PageHeader` and `KitDialog` (`BUTTON_SIZE_CONTEXT`): a page sets no `size` |
+  | A status (active, pending, failed...) | A `Badge` `subtle` `small` with the color of `STATUS_TONES` (core): `statusTone(status)` |
+  | A marker ("You", "Default", "Admin") | A `Badge` `subtle` `small`, `primary` |
+  | A card's head | `KitCardHeader`: title, unsaved dot, line under it, actions |
+  | An empty list, a missing record | `KitEmptyState` (subtle, medium, always an icon) |
+  | Open a record | Pencil if the person can edit, eye if they can only look; the arrow out of a square only for a new tab or another host |
+  | The home | "Home" in the menu, the breadcrumb and the title; every page's title is its menu label |
+  | The user menu | `KitUserMenu`: who they are, account, help, preferences, Sign out (in view); "Your workspaces" (three rows at most, the current one first and checked, then "See all" with a search) only with more than one workspace; the language and the admin's color mode are one row each that opens a `KitChoiceDialog`; it does not scroll |
+  | Two danger actions together | The reversible one (suspend, turn off, pause, revoke) `outline` + `danger`; the permanent one (close, delete) `text` + `danger`, last; resume or reopen is the primary button |
+
+  `mood-kit/kit-button`, `mood-kit/kit-badge`, `mood-kit/kit-card-header` and `mood-kit/kit-empty-state` are the ESLint rules behind it.
+  A page on a workspace's host wears that workspace's palette (the monochrome one when it has none or is down), never the platform's.
 - mood-ui's components are used as they come: their own props, variants, sizes, colors and slots, laid out from
   outside. No forced utilities (`text-2xl!`), no selectors into their internals (`[&_.modo-…]`), no classes that fight
   their sizes, heights, colors or radius, no hand-made replacement of a control mood-ui has. ESLint
@@ -1142,6 +1192,9 @@ difference):
 - `Tabs` (the `line` variant) draws its indicator 1px under the tab list, inside a box that scrolls sideways (`.modo-tabs-scroll`), so
   the box scrolls 1px up and down too and a click may leave it scrolled by that pixel: the labels then sit 1px higher. The capture of the
   tablet's toolbar sets that box's `scrollTop` to 0 before it takes the picture.
+- A dialog that grows after it opens (its body swaps for a taller one) keeps the place it settled at for the small one, out of the button that
+  opened it, so a tall body opened from a button low on the page runs past the window. The kit opens a body that is much taller (the recovery
+  codes of a first passkey) as a dialog of its own, which settles knowing its height.
 - mood-ui has no font picker: the editor's Theme tab uses core's `ChoiceCard`, with a sample line drawn in each typeface.
 - `TablePagination`, which core's `ListPagination` wraps, has no box to type a page (first, previous, next and last buttons, and "Page 2 of 5"), a fixed English aria label on its page-size select, and writes its range with a hyphen ("26-41 of 41").
 - `MorphSelect`'s `outline` field has a darker border (the foreground at 22%) than `Input`'s and `Button`'s (`--input`, `--border`), and

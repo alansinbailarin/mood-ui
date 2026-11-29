@@ -85,6 +85,16 @@ into, so two clones never share data. Two clones in folders with the same name n
 | `TENANCY_ENFORCE_RLS` | `false` | backend. `true` in production. | [Multi-tenancy](../concepts/multi-tenancy.md#the-database-role) |
 | `SANCTUM_TOKEN_TTL_MINUTES` | `43200` (30 days) | backend | [Auth](../packages/auth.md) |
 | `AUTH_CAPTCHA_DRIVER` | `null` | backend | [Captcha](captcha.md) |
+| `AUTH_PASSKEYS_RP_ID` | empty: `TENANCY_ROOT_DOMAIN` | backend. Passkeys are bound to it: changing it voids every passkey. | [Set up sign-in](../guides/set-up-sign-in.md#passkeys) |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#google) |
+| `AUTH_APPLE_CLIENT_ID`, `AUTH_APPLE_TEAM_ID`, `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#apple) |
+| `AUTH_MICROSOFT_CLIENT_ID`, `AUTH_MICROSOFT_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#microsoft) |
+| `AUTH_FACEBOOK_CLIENT_ID`, `AUTH_FACEBOOK_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#facebook) |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#github) |
+| `AUTH_GITLAB_CLIENT_ID`, `AUTH_GITLAB_CLIENT_SECRET`, `AUTH_GITLAB_HOST` | empty, empty, `https://gitlab.com` | backend | [Set up sign-in](../guides/set-up-sign-in.md#gitlab) |
+| `AUTH_LINKEDIN_CLIENT_ID`, `AUTH_LINKEDIN_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#linkedin) |
+| `AUTH_X_CLIENT_ID`, `AUTH_X_CLIENT_SECRET` | empty | backend | [Set up sign-in](../guides/set-up-sign-in.md#x) |
+| `AUTH_OIDC_CLIENT_ID`, `AUTH_OIDC_CLIENT_SECRET`, `AUTH_OIDC_ISSUER`, `AUTH_OIDC_NAME` | empty, empty, empty, `Single sign-on` | backend | [Set up sign-in](../guides/set-up-sign-in.md#any-openid-connect-provider) |
 | `TURNSTILE_SECRET_KEY` | empty | backend | [Captcha](captcha.md) |
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | empty | frontend | [Captcha](captcha.md) |
 | `SIGNUP_REQUIRE_CAPTCHA` | empty: follows `APP_ENV` | backend | [Captcha](captcha.md#signup_require_captcha) |
@@ -134,6 +144,7 @@ into, so two clones never share data. Two clones in folders with the same name n
 | `PLATFORM_BOOTSTRAP_ADMINS` | empty | backend: the emails `platform:setup` makes the first super admins, only while there is none | [Set up the first super admin](../guides/set-up-the-first-super-admin.md) |
 | `PLATFORM_ACCESS_MODE` | `open` | backend: who may make a workspace until an admin chooses: `open`, `waitlist` or `closed`; empty is `open`, anything else is `closed` and fails `platform:verify` | [Control who signs up](../guides/control-who-signs-up.md) |
 | `PLATFORM_SESSION_MINUTES`, `PLATFORM_IDLE_MINUTES` | `480`, `60` | backend: the whole life of an admin's session, and how long it may sit unused | [Platform](../packages/platform.md#configuration) |
+| `PLATFORM_ADMIN_TWO_FACTOR` | `true` | backend: every super admin signs in with two-factor; only a public demo, whose shared admin cannot hold an authenticator, sets it to `false` (`platform:verify` fails otherwise) | [Platform](../packages/platform.md#signing-in) |
 | `PLATFORM_DELETION_GRACE_DAYS`, `PLATFORM_INVITATION_DAYS` | `30`, `14` | backend: the days a closed workspace waits before it is deleted, and an invitation lasts | [Platform](../packages/platform.md#configuration) |
 | `ASSETS_DISK` | `assets` | backend: the disk uploaded files go to | [Storage](storage.md) |
 | `ASSETS_ACCESS_KEY_ID`, `ASSETS_SECRET_ACCESS_KEY`, `ASSETS_REGION`, `ASSETS_BUCKET`, `ASSETS_ENDPOINT`, `ASSETS_URL`, `ASSETS_USE_PATH_STYLE_ENDPOINT` | the MinIO of Docker Compose | backend: the `assets` disk, its own keys | [Storage](storage.md) |

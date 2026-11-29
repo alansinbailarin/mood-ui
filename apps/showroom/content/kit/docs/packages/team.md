@@ -194,6 +194,17 @@ Two acceptances of one link take turns on the invitation's row: the second one w
 acceptance and a withdrawal take turns the same way: a withdrawal that comes second is 409 `team.invitation_not_pending`,
 an acceptance that comes second is 404.
 
+### Accepting with a provider
+
+"Accept with Google" on `/join` starts Auth's round trip with the intent `invitation` and the invitation's token in `data.token`
+(the page keeps the token in the tab's session storage, since the fragment leaves the address, and reads it back only when the provider
+sends the person back with an error). Team finishes it (`Providers\InvitationProviderIntent`, tagged `auth.provider_intents`) through
+`AcceptInvitation::withProvider()`, which shares everything with the password way (the invitation held, the plan's seat, the role, the
+trail, the event) and differs in who joins: the provider must **vouch for the invitation's own email** (`team.provider_email_mismatch`
+otherwise, also for a super admin's account); a new person is created with no password and the identity linked, an existing account
+joins and has it linked (and is told). Then the handoff, whose method is `provider:<slug>`. The provider's round trip replaces the captcha
+on this path.
+
 ### Routes
 
 Every route is in the `workspace` group.

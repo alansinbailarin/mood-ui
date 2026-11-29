@@ -154,6 +154,8 @@ to prove the domain is its own with the TXT record, which only whoever controls 
   workspace's subdomain on the platform, never at a custom domain. The workspace's owner controls the custom domain,
   and could read what the link carries there. The same goes for the links in the emails of a workspace that has a
   main domain: only the ones with nothing secret in them follow it.
+- A passkey belongs to the platform's root domain, so it works on a workspace's subdomain and never on its custom domain: there the sign-in's
+  passkey button opens the workspace's subdomain page, which runs the passkey and hands the person back to the main domain signed in.
 - A workspace's pages, its login included, are served by the same frontend on every host. A custom domain gets no more
   access than the subdomain had.
 

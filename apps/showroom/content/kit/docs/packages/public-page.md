@@ -225,7 +225,7 @@ and "Play video" and loads no third party; the player loads, in an iframe with `
 **The Content Security Policy.** A page may frame those two origins, and only on a workspace's host. Core asks its Nitro hook
 `kit:csp:frames` each time it builds a page's policy, and the public-page layer answers it with the two players. The admin's host is never
 asked, the root domain gets nothing, and a source that is not an `https://` origin is dropped. A layer or module of yours can add an
-origin to the same hook (see [Frontend](../frontend.md#hooks)); every other page keeps `frame-src 'self'`.
+origin to the same hook (see [Frontend](../frontend.md#sharing-between-layers)); every other page keeps `frame-src 'self'`.
 
 **Safety.** Beyond what [Safety](#safety) says of every block: a section's `id`s are checked as uuids and unique in the document, a
 copy (a duplicate, a saved block, a ready-made one) gets new ids, and an image is the id of one of the workspace's own images, named

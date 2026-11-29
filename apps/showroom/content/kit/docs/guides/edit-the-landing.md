@@ -12,7 +12,7 @@ and two locale files. This guide shows where each thing lives and how to make th
 | Which sections show, and in which order | `frontend/layers/marketing/app/app.config.ts`, `marketing.sections` |
 | The header's links and the footer's columns and legal links | the same file, `site.nav` and `site.footer` |
 | The line above the header for news or an offer | the same file, `site.announcement` (off by default) |
-| The hero's picture and the initials beside its social proof | the same file, `marketing.hero`; the picture is a capture of the kit's own dashboard, and `pnpm --filter ./frontend run hero:refresh` takes it again after the dashboard changes (it shows a made-up business and person, from the e2e stub) |
+| The hero's picture and the initials beside its social proof | the same file, `marketing.hero`; the picture is a capture of the kit's own dashboard, one per language (`hero-dashboard-en.webp`, `hero-dashboard-es.webp`), and `pnpm --filter ./frontend run hero:refresh` takes them again after the dashboard changes (they show a made-up business and person, from the e2e stub) |
 | The feature cards and the "Day to day" list | the same file, `marketing.capabilities`; the pictures under `frontend/public/marketing/features/` |
 | The customer logos | the same file, `marketing.logos`; the images under `frontend/public/` |
 | Which questions the FAQ asks, and in which order | the same file, `marketing.faq` |
@@ -138,7 +138,10 @@ that scrolls to the cards) and `note` (the small line under the buttons). The ot
 follows the access mode (below).
 
 Under the buttons is a picture of your product, `marketing.hero.image` in the app config: a path under
-`frontend/public/` or a whole address, about 2000 by 1112 pixels, cut at the bottom. Leave it empty for no picture. The
+`frontend/public/` or a whole address, about 2000 by 1112 pixels, cut at the bottom. Leave it empty for no picture.
+`marketing.hero.images` gives one per language code (`{ en: "...", es: "..." }`); a language with no entry gets `image`, so
+a language you add shows the English picture until you add its own (`hero:refresh` takes the kit's two; add a language
+to the `LANGUAGES` list of `frontend/tests/e2e/hero-image.spec.ts` to take another). The
 initials in the social proof are `marketing.hero.proof`, two or three letters each.
 
 The page's title and description for search engines and link previews are `marketing.seo.title` and

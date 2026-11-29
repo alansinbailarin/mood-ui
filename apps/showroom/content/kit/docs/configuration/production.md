@@ -41,6 +41,10 @@ empty server to a running install, follow [Deploy to a VPS](../guides/deploy-to-
 - [ ] `APP_URL` is the API's address, `NUXT_PUBLIC_API_BASE_URL` is that address plus `/api/v1`, and
   `APP_FRONTEND_URL` is the root domain's address (`https://example.com`). Both also make the CORS rule: only that
   origin and `https://<slug>.example.com` may call the API from a browser (`backend/config/cors.php`).
+- [ ] Passkeys are bound to `TENANCY_ROOT_DOMAIN` (or `AUTH_PASSKEYS_RP_ID`): choose it before people make passkeys, because changing it voids every one.
+  They need HTTPS (every `*.localhost` is exempt in development).
+- [ ] `APP_URL` is also the providers' callback: `<APP_URL>/auth/callback/<slug>` (`google`, `apple`, ...) is the address registered once at each
+  sign-in provider (see [Set up sign-in](../guides/set-up-sign-in.md)); changing `APP_URL` means changing it at each provider.
 
 ## Behind a load balancer
 
@@ -330,11 +334,23 @@ bearer design and relies on the Content Security Policy above, which runs no scr
 hashed, and on Vue escaping what it renders. Never render HTML from data (`v-html`) and never add `'unsafe-inline'` to
 `script-src`.
 
+## Caching of the pages
+
+The frontend's server sends `Cache-Control: no-cache` with every page it renders (`layers/core/server/plugins/html-cache.ts`),
+in development too: the browser keeps the page but asks the server before it uses it again, and gets a short `304` when it has not
+changed. The files of the build under `/_nuxt/` have a hash in their name and are sent as `public, max-age=31536000, immutable`.
+Without the first rule a browser (Safari in particular) could reuse, after a deploy, an old page whose files no longer exist, and
+the page would stay loading. If a page does still ask for a file of an old build, Nuxt reloads it once to get the new one
+(`experimental.emitRouteChunkError: "automatic"` in `frontend/nuxt.config.ts`). A route rule that sets its own `Cache-Control` wins,
+and the Caddyfile adds nothing to either header.
+
 ## After the first deploy
 
 - [ ] `https://api.example.com/up` answers 200.
 - [ ] `platform:setup` made the first super admin (see [Set up the first super admin](../guides/set-up-the-first-super-admin.md)),
   and the admin host answers (see [The admin host](admin-host.md#check-it)).
+- [ ] Super admins sign in with two-factor: set it up with your first sign-in on the admin host and keep the recovery codes off the server.
+  If one loses both, `php artisan auth:reset-two-factor <email>` on the server takes it away (see [Auth](../packages/auth.md#two-factor)).
 - [ ] Sign up on `https://example.com/signup`, receive the email, confirm, and land in the new workspace.
 - [ ] A password reset email arrives.
 - [ ] `https://example.com/` shows the landing with your plans and prices, and `https://example.com/sitemap.xml` lists it.

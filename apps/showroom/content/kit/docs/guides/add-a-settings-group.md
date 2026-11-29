@@ -37,7 +37,7 @@ final readonly class BookingSettings implements SettingsGroupProvider
 
 Every argument of `SettingsGroup` and `SettingKey` is described in
 [Settings: groups and keys](../packages/settings.md#groups-and-keys). In short: the slug is lower case with `_`, keys
-are camelCase and never `versions` or `confirm`, and every value sent is required and checked with the key's rules.
+are camelCase and never `versions` or `confirm`, and every value sent is required and checked with the key's rules. A key that holds a list takes `list: true`, so `[]` is a value (a required list would refuse it).
 `permission: 'booking.view'` means a member also needs `booking.view` to see the group and to change it. Add
 `editPermission: 'booking.edit'` when the group should be changed by whoever manages your module rather than by whoever
 may change the workspace's settings: it then takes `booking.edit` instead of `settings.edit` (and still `booking.view`).

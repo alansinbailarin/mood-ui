@@ -1,7 +1,7 @@
 {
   "source": {
-    "commit": "56aa8e2e0db5",
-    "ref": "main",
+    "commit": "632651cc69be",
+    "ref": "HEAD",
     "dirty": false
   },
   "groups": [
@@ -452,6 +452,13 @@
           "title": "Control who signs up",
           "label": "Control who signs up",
           "description": "The platform's access mode decides who may make a new workspace through signup. It never touches the workspaces that exist: their people sign in, pay and…"
+        },
+        {
+          "slug": "guides/set-up-sign-in",
+          "file": "docs/guides/set-up-sign-in.md",
+          "title": "Set up sign-in",
+          "label": "Set up sign-in",
+          "description": "Signing in is a registry of ways that the platform switches on and off. This guide covers what ships today: the password, which is always on, the code by…"
         },
         {
           "slug": "guides/set-up-the-first-super-admin",
