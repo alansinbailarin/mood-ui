@@ -62,6 +62,15 @@ email and a person who is not a super admin alike, after the same work, so nobod
 which are admins. Its answer holds the token and is never cached (`Cache-Control: no-store, private`). Each sign-in is
 written to the platform's trail.
 
+**The second step.** Every super admin signs in with [two-factor](auth.md#two-factor): once the password matched, `SignInAdmin` asks Auth's
+`TwoFactorChallenger` and answers `{step: {kind: "two_factor", ...}}` for an admin who has it or `{step: {kind: "two_factor_setup", ...}}` for one who
+does not, with the origin `platform` and no workspace. No `platform_sessions` row exists before the challenge is passed (`SignInAdmin::open()`
+opens it, audited with the factor). The routes are the admin host's own (`RefuseTenantContext`, `AdminHostOnly`, no cache) with the limiter
+`platform-two-factor` (`platform.two_factor_attempts_per_minute`, 10 per address); a workspace's challenge is refused here and the admin's in a
+workspace. An admin makes new recovery codes from their menu with a current code. `platform.admins_need_two_factor` (`PLATFORM_ADMIN_TWO_FACTOR`,
+default `true`) is off only for a public demo, whose shared admin cannot hold an authenticator: `platform:verify` fails while it is `false` outside
+a demo (`DEMO_MODE`).
+
 Its limiter, `platform-login`, counts 5 a minute per email and address and 20 a minute per address. Per email alone, only a
 failed check of the password counts, after the captcha: 20 in an hour lock that email out until the hour is over, while
 a captcha that failed counts for nothing, so nobody can lock an admin out without solving one each time. Each limit answers
@@ -70,7 +79,9 @@ hour) are there for the routes that change things.
 
 | Route | Who | What |
 | ----- | --- | ---- |
-| `POST /platform/auth/login` | anyone, limited | `{email, password, captchaToken}` → `{token, expiresAt, user: {id, name, email}}` |
+| `POST /platform/auth/login` | anyone, limited | `{email, password, captchaToken}` → `{token, expiresAt, user: {id, name, email}}`, or `{step: {kind, challenge, ...}}` (see below) |
+| `POST /platform/auth/two-factor`, `/recovery`, `/setup`, `/setup/confirm` | anyone with a challenge, `platform-two-factor` | `{challenge, code}` (setup: `{challenge}`) → `{token, expiresAt, user}` (plus `recoveryRemaining` or `recoveryCodes`) |
+| `POST /platform/me/two-factor/recovery-codes` | an admin | `{code}` → `{recoveryCodes}` |
 | `GET /platform/auth/me` | an admin | `{user: {id, name, email}, expiresAt}` |
 | `POST /platform/auth/logout` | an admin | ends this session; `data: null` |
 | `GET /platform/menu` | an admin | the admin's menu (see [The admin's menu](#the-admins-menu)) |
@@ -144,9 +155,22 @@ The list takes `search` (a text in the name or the slug, any case; `%` and `_` a
 isSuperAdmin}`; an entry of the activity is `{id, action, actor, after, createdAt}`, `actor` the admin's name. An id that is
 no workspace, or was deleted, is 404 `platform.workspace_not_found`, whatever it looks like.
 
+Domains adds the list of every workspace's own domains at `/platform/domains` (a menu entry of the `platform_admin` section, with the
+ones that need a look first) and, under `/platform/workspaces/{workspace}/domains`, what a super admin does to one workspace's: add, pause,
+resume and remove (see [Domains](domains.md#routes)). Its layer draws a card in the workspace's Summary tab and, on the overview, a card of
+the domains with problems, through the hooks `kit:platform:workspace-sections` and `kit:platform:overview-sections`.
+
 A module adds a section to a workspace's screen with routes of its own under `/platform/workspaces/{workspace}/<module>`, in the
 `platform` group. PublicPage adds the switch for the workspace's page that way (see [The platform's switch for a
 workspace](public-page.md#the-platforms-switch-for-a-workspace)).
+
+**Removing someone's two-factor.** A member of a workspace who lost their phone and their recovery codes cannot sign in. From the Members tab the
+admin removes their two-factor (`POST /platform/workspaces/{workspace}/members/{user}/two-factor/remove`, `{reason}` of 10 to 200 characters,
+`demo-locked`): it deletes every second factor (the authenticator, the passkeys and the recovery codes; the audit entry lists what it removed), ends the person's sessions in every
+workspace, writes `platform.two_factor.removed` (with the reason) to the platform's trail and `auth.two_factor.removed` (without it) to the
+workspace's, and mails the person without the reason. Each member of `GET /platform/workspaces/{workspace}/members` carries `twoFactor`. Another
+super admin's is refused (422 `platform.two_factor_of_admin`): an operator uses `php artisan auth:reset-two-factor {email}`; a person with none is
+422 `platform.two_factor_none`.
 
 ## Overview, plans and subscriptions
 
@@ -245,7 +269,7 @@ policy). It is refused, in this order:
 - a person who is not an active member of it: 404 `platform.member_not_found`;
 - another super admin: 403 `platform.impersonation_of_admin`.
 
-The answer's `url` is `<slug>.<root domain>/handoff?code=...`, a one-time code that lives a minute and names the
+The answer's `url` is `<slug>.<root domain>/handoff#code=...`, a one-time code that lives a minute and names the
 impersonation on the server: the admin's browser opens it and becomes the person, for 30 minutes
 (`auth-kit.impersonation_minutes`), never renewed, with a banner and Exit. Exit takes the admin back to
 `admin.<root domain>/platform/workspaces/<id>`. While it lasts, what would hand the account over or touch money is refused
@@ -457,6 +481,9 @@ A platform flag switches something on or off for the whole platform, or releases
 declare them with a provider tagged `platform.flags` (see [Add a platform flag](../guides/add-a-platform-flag.md)); the
 registry is built once and checked on first use and by `platform:verify`. What a plan includes stays Plans'.
 
+Domains declares `domains.enabled`, off by default, which hides every workspace's own domain at once without taking one away (see
+[Domains](domains.md#plans-and-flags)).
+
 The kernel declares one, `platform.impersonation` (on by default, no rollout): off, nobody enters a workspace as a member
 (503 `platform.flag_off`), a code already handed is refused when exchanged (401 `auth.handoff_invalid`), and every open
 session of an impersonation ends on its next request (401), for good: switching it on again does not bring it back. Auth
@@ -557,11 +584,11 @@ admins.
 ## Settings and the brand
 
 The platform's own settings, by key, in `platform_settings` (the platform's own: no `tenant_id`): its name
-(`brand.name`), primary color (`brand.primaryColor`), logo (`brand.logo`, a key of the assets disk) and who may sign up
+(`brand.name`), primary color (`brand.primaryColor`), logo (`brand.logo`, a key of the assets disk) and its optional logo for dark backgrounds (`brand.logoDark`, the same) and who may sign up
 (`access.mode`), and its look: the color mode a visitor starts in (`appearance.colorMode`) and the corner style
 (`appearance.radius`). A key with no row follows the environment (`PLATFORM_NAME` or `APP_NAME`, `PLATFORM_PRIMARY_COLOR`,
 `PLATFORM_LOGO_URL`, `PLATFORM_ACCESS_MODE`): that is how the `.env` seeds them, with nothing written when migrating; the look has
-no variable and starts as `system` and `medium`. The table takes only those six keys and, for the access mode, the color mode and
+no variable and starts as `system` and `medium`. The table takes only those seven keys and, for the access mode, the color mode and
 the radius, only their own values (`open`, `waitlist` or `closed`; `light`, `dark` or `system`; `none`, `small`, `medium`,
 `large` or `full`). Each key has a version, so two
 admins cannot overwrite each other. Platform binds Support's `PlatformBrand` to these settings: the emails and screens that
@@ -569,11 +596,13 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
 
 | Route | Who | What |
 | ----- | --- | ---- |
-| `GET /platform/settings` | an admin | `{values: {name, primaryColor, logoUrl, accessMode, colorMode, radius}, versions: {name, primaryColor, logo, accessMode, colorMode, radius}}` |
+| `GET /platform/settings` | an admin | `{values: {name, primaryColor, logoUrl, logoDarkUrl, accessMode, colorMode, radius}, versions: {name, primaryColor, logo, logoDark, accessMode, colorMode, radius}}` |
 | `PATCH /platform/settings` | an admin | any of `{name, primaryColor, accessMode, colorMode, radius}` and `versions` → as `GET` |
 | `POST /platform/settings/logo` | an admin | multipart `logo` → as `GET` |
 | `DELETE /platform/settings/logo` | an admin | → as `GET` |
-| `GET /platform/public` | anyone, limited | `{name, logoUrl, primaryColor, accessMode, colorMode, radius}` (`radius` is null until an admin chooses one) |
+| `POST /platform/settings/logo-dark` | an admin | multipart `logo`, the logo for dark backgrounds → as `GET` |
+| `DELETE /platform/settings/logo-dark` | an admin | → as `GET` |
+| `GET /platform/public` | anyone, limited | `{name, logoUrl, logoDarkUrl, primaryColor, accessMode, colorMode, radius}` (`radius` is null until an admin chooses one) |
 
 - **Saving** is all or none, under a lock of its own, each field against its version (409 `platform.version_mismatch`, with
   `meta.currentVersions` by field). `name` is plain text of 2 to 60 characters, `primaryColor` `#rrggbb` in lower case or
@@ -593,6 +622,10 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
   `platform.logo.max_bytes` (1 MB), written again by GD at most `platform.logo.max_side` (512) on a side, and kept under
   `platform/brand/`. The file it replaces, or the one taken away, is deleted by a queued job after the commit, which deletes
   nothing outside `platform/brand/`. Audited as `platform.logo.replaced` and `platform.logo.removed`.
+- **The logo for dark backgrounds** is optional and the same in everything (its own routes, `/platform/settings/logo-dark`, the same
+  checks and files, `logoDark` for its version, audited as `platform.logo_dark.replaced` and `platform.logo_dark.removed`). The screens
+  draw it in place of the logo wherever the page is dark; `PLATFORM_LOGO_URL` has no twin, so it is only ever an uploaded one.
+  `PlatformBrand::logoDarkUrl()` answers it (null from the environment's brand).
 - **The public read** takes no session and no workspace (400 `platform.tenant_context_forbidden` for one: a workspace has its
   brand in `GET /tenant`), and its own limiter, `platform-public` (600 a minute per address: the frontend's server asks it
   for every page it renders, from one address). Its answer is the same for everyone and holds nothing secret, so it says
@@ -600,6 +633,26 @@ speak for the platform follow them at once (see [Brand the platform](../guides/b
   change of the brand may take that long to show.
 
 The writes take the `platform` limiter.
+
+## Sign-in
+
+`/platform/sign-in` (menu: Sign-in, icon `key`, in Administration after Settings) is where the admin switches the ways of signing in
+that [Auth's registry](auth.md#sign-in-methods) knows, drawn like the flags page: a row per method and option with a switch, "Always on"
+for the password (a workspace cannot restrict its team to one method), a "Keys missing" badge with the variables when a method's
+`.env` keys are not there, saved all or none through the action bar. `GET /platform/sign-in` answers `{methods, options}` with each
+switch's `version`; `PUT /platform/sign-in` takes `{switches: [{key, enabled, version}]}` under the `platform` limiter and the demo lock
+(`demo.locked` in a public demo: a visitor must not mail codes).
+
+The switches are rows of `platform_settings` named `signin.<key>` (any method or option key Auth's registry declares, so an add-on needs no
+migration here; the table checks the key's shape and a `true` or `false` value). Platform binds Auth's `SignInSwitches` to
+`SignIn\PlatformSignInSwitches`: the row, else `auth-kit.sign_in.switches`. A key nobody declares (`platform.sign_in_unknown`), the
+password (`platform.sign_in_not_switchable`) and switching on a method with keys missing (`platform.sign_in_unavailable`, with
+`meta.missing`) are 422 on the switch's field; a stale version is 409. Switching something off is always allowed. Each save that changes
+something is audited once, `platform.sign_in.updated` (resource `SignInSettings`), with what each switch was and became.
+
+`GET /platform/public` also carries `signIn: {methods: [{key, kind, name, icon}]}`, the providers the signup page may offer, only while the option
+`provider_signup` is on and a provider is offered on the signup (the same for everyone, so the minute of cache still holds). The admin's page lists
+every provider with its switch and, while its variables are missing, the ones to set; "Create a business with a provider" is an option there.
 
 ## Who signs up: the access mode, the waitlist and invitations
 
@@ -716,7 +769,7 @@ The panel's pages, each in the kit's page anatomy (`PageHeader`, then `Tabs` in 
 | `/platform/plans` | every plan of the catalog in its order, retired ones too, with its badges (Default, Not for sale, and Prices not on Stripe where Stripe is set up and `prices.inLine` is false), how many workspaces have it and its subscriptions by status. Each row ends in its actions, outline icon buttons: one place up and one place down (only where it can go), saved at once with the whole order (`PUT /platform/plans/order`; a 409 reads the list again), and Edit, which opens the plan's editor. New plan, in the header, opens a dialog (the slug, the plan it copies in a `KitSelect`, a name in each language) that makes it off sale and last in the order and opens its editor; a refusal of a field (a slug taken) shows on that field. With no catalog writer (`editable` false) a banner says why, and the list only shows: no moves and no New plan, only Edit |
 | `/platform/plans/{slug}` | one plan, to edit: its name in the header with its slug, how many workspaces have it and its badges, and five tabs. General: Texts (a name and a one-line description in each language, a tab of the `line` variant for each language; a tab with unsaved changes shows how many as its badge, and a tab whose fields the API refused shows `!` and opens on a failed save) and Sale and trial (On sale, a switch that stays on for the default plan, and the trial's days, empty for none). Prices: the monthly and yearly prices in the currency's units (empty: not sold for that period; 0: free; the currency does not change here); where Stripe is set up and does not have the saved prices yet (`prices.pending`), a warning banner says which periods nobody can buy meanwhile and Offer on Stripe sends `POST /platform/plans/{plan}/prices` (a 502 shows the periods still missing), and without Stripe a line says the prices are only saved. Limits: a row per resource the packages register, a number or No limit (a switch; turned off, the number starts at 0). Features: a switch per declared feature, or an empty state when no package declares any. History: the last 20 changes, read when the tab first opens and again after a save, each with its version, who made it (the admin, "From config/plans.php" for `plans:sync`, or "A deleted account"), when and what changed. Every card shows its unsaved dot, and the action bar reviews the changes by card and saves the whole plan (`PUT /platform/plans/{plan}`) at the version it read; a save Stripe did not take (`stripe: "failed"`) is saved and warns, pointing at Prices, instead of the success. A change that takes something from the workspaces on the plan (409 `platform.plan_change_unconfirmed`) opens a dialog that lists each impact and how many workspaces have the plan, with Cancel and Save anyway, which sends it again confirmed with the token the API asked with; any other refusal of the confirmed save closes the dialog; someone who saved meanwhile (409 `platform.plan_changed`), or a catalog writer gone since the page loaded (503 `platform.catalog_not_editable`, on a save or Offer on Stripe), makes the page read the plan again and drop the draft; a refusal of a field shows on its field. With no catalog writer (`editable` false) a banner says why, every field is disabled and there is no bar |
 | `/platform/flags` | each flag with what it does and its default, a switch, the share of workspaces for one that rolls out, and "N workspaces forced" for one with exceptions; the changes wait for the action bar, which reviews them (On → Off) and sends only those (`PUT /platform/flags`), and a 409 reads them again |
-| `/platform/public-page` | the blocks of the public page that businesses may use (see [PublicPage](public-page.md#the-admins-catalog)). The page's options at the top (the plan feature the page needs, and whether the foot shows the platform's name) and a card for each block: its thumbnail, a switch and the plan feature it needs. The page belongs to the `public-page` layer and uses the platform layout; the changes wait for the action bar and send only what changed with its versions (`PATCH /platform/public-page`), and a 409 reads the catalog again |
+| `/platform/public-page` | the blocks of the public page that businesses may use (see [PublicPage](public-page.md#the-admins-catalog)). The page's options at the top (the plan feature the page needs, and whether the foot shows the platform's name) and a card for each block: its thumbnail, a switch and the plan feature it needs, in the tab "Blocks"; the tab "Ready-made blocks" lists the ready-made sections the admin builds (their order, a switch and the plan feature each asks for) and `/platform/public-page/templates/<id>` (or `new`) builds one with the same editor businesses use, the platform's images (`platform/public-page/`, see [Storage](../configuration/storage.md)) and a preview of the section on a computer, a tablet and a phone. The page belongs to the `public-page` layer and uses the platform layout; the changes wait for the action bar and send only what changed with its versions (`PATCH /platform/public-page`), and a 409 reads the catalog again |
 | `/platform/settings` | the brand in one card: the name and the color at the left (two tabs of the `line` variant, the default color or one of its own with its picker), the logo at the right (saved the moment it is chosen or removed); an Appearance card with the default color mode (light, dark or system) and the corner style, picked with core's `ColorModePicker` and `RadiusPicker`, the same cards a person uses for their own look; and who may sign up (the three access modes as cards). The name, the color, the look and the mode wait for the action bar (`PATCH /platform/settings` with only what changed and its versions). Whatever is saved shows at once on the screens (`usePlatformPublic()`) |
 
 | `/platform/waitlist` | two tabs: Waitlist (search by email, name or company, a status filter, each person's note cut with the whole of it in a tooltip, and Invite on someone who waits) and Invitations (a search by email, a status filter, where each stands, and Revoke on a pending one); Invite by email, in the header, opens a dialog for an address not on the list, which shows `platform.email_has_account` on its field and, once sent, a toast saying so. A link from the admin's palette opens it on a tab with a search: `?search=<email>` filters the Waitlist tab and `?tab=invitations&search=<email>` the Invitations tab, also while the page is open |
@@ -735,6 +788,21 @@ invitation from its link (see [Signup](signup.md#the-signup-layer)).
 A module adds a page to the panel with a page of its own layer under `pages/platform/...` with
 `definePageMeta({ layout: "platform" })`, and a `MenuItem` in a section of the `platform` area (see
 [The admin's menu](#the-admins-menu)); the panel's host middleware and session cover it.
+
+## The admin's own preferences
+
+What a super admin keeps about the panel for themselves, by key: today `tours.seen`, the guided tours they saw, with the same value and
+rules as a member's (`MoodKit\Support\Tours\SeenTours`). It lives in `platform_admin_preferences` (`admin_user_id`, `key`, `value` jsonb, at
+most 32 KB), the platform's own table: no `tenant_id`, no row-level security, every query names the signed-in admin
+(`Preferences\AdminPreferences`).
+
+| Method | Path | Answers |
+| ------ | ---- | ------- |
+| GET | `/platform/me/preferences/{key}` | `{key, value}`; `value` is `null` until the admin saves. |
+| PUT | `/platform/me/preferences/{key}` | saves `{value}`; an empty `seen` deletes the row and answers `value: null`. Its own limiter, `platform-preferences`. |
+
+A key outside `Preferences\AdminPreferenceKeys::ROUTE_PATTERN` is a 404, a bad value a 422. Like every route of the panel, it is for a
+signed-in super admin on the admin's host: a member's token, a support session's or a workspace header is refused.
 
 ## Configuration
 
@@ -756,6 +824,7 @@ environment sets.
 | `platform.deletion_grace_days` | `30` | `PLATFORM_DELETION_GRACE_DAYS` | the days a closed workspace waits before it is deleted |
 | `platform.invitation_days` | `14` | `PLATFORM_INVITATION_DAYS` | the days an invitation to sign up lasts |
 | `platform.notices_writes_per_minute` | `120` | | how many times an admin may mark notices read per minute (the `platform-notices` limiter) |
+| `platform.preferences_writes_per_minute` | `60` | | how many times an admin may save a preference of their own per minute (the `platform-preferences` limiter) |
 | `platform.notices_keep_days` | `60` | | the days a notice stays in the super admins' bell before `platform:prune-notices` deletes it |
 | `platform.logo.max_bytes`, `.max_side` | `1048576`, `512` | | the largest logo file taken, and the longest side it is stored at |
 
@@ -769,3 +838,18 @@ fails it. With nothing wrong it says where the platform lives, who may sign up a
 up is the mode an admin chose in the panel, saying so, and `PLATFORM_ACCESS_MODE`'s only when none was chosen. It warns,
 without failing, when the admin host's sign-in checks no captcha (`AUTH_CAPTCHA_DRIVER` null) anywhere but in the `local`
 environment.
+
+### Checks from other packages
+
+A package adds its own checks to `platform:verify` with a class that implements `Contracts\PlatformCheck` and is tagged
+`platform.checks`:
+
+```php
+$this->app->tag([BillingVerification::class], 'platform.checks');
+```
+
+`problems()` returns what cannot work, and each one fails the deploy. `warnings()` returns what works but is probably not what the
+operator meant, and the command only prints it. Name the variable to fix in each line, as the platform's own checks do.
+`Checks\PlatformChecks` gathers every tagged check, in the order they were tagged, and the command adds their problems to its own.
+Keep a check cheap and free of side effects: it runs in every deploy. A package uses it to fail a deploy whose configuration names
+something that does not exist (a driver, a model, a queue).

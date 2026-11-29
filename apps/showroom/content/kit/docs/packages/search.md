@@ -110,6 +110,19 @@ The answers hold people's names, emails and phones, so they are kept out of ever
 (`Cache-Control: no-store, private`, `Referrer-Policy: no-referrer`), the limiter's refusal included. The named limiter
 `search` allows `per_minute` searches a minute to each member in each workspace; it counts apart from every other route.
 
+### The relation picker
+
+`POST /api/v1/search/relations/{target}` lists the records of one relation target (`clients`, `team`, `branches`, a module of yours: see
+[Add a relation target](../guides/add-a-relation-target.md)) for the picker of a `belongsTo` or `belongsToMany` field. It runs the
+**target's own search source**, so what a person may pick is what the palette would show them: the source's visibility, its branch
+and the trash. The body is the palette's (`{"q": "ana"}`), except that `q` may be empty, and then the source lists its records in
+its own order, which is not always the newest (Clients and Team by name, Branches oldest first, a module made with fields newest first). A
+source that implements `FindsLinkableRecords` also narrows the picker to the records a link may point at: Team offers its active
+members and Branches its active branches, while the palette still finds a deactivated member or a closed branch.
+A person who may not use the source (its permission, its plan feature) gets an empty list, as the palette gives them no group; a target
+nobody declared is 404. The answer is `[{id, title, path}]` and nothing else of the record, kept out of caches and referrers like the
+palette's, with the same limiter. It never lists more than `search.relation_options` records.
+
 ## The search layer
 
 `frontend/layers/search` holds the palette's side of the route: the types of the answer, `searchWorkspace()` (the
@@ -133,12 +146,15 @@ The palette is mood-ui's `SearchInput` as it comes, in the dashboard's top bar b
 - **A failure** of the API shows its message in a muted row under "Search", and the results of an older search are hidden;
   an answer missing a source adds "Some results could not be loaded". Neither row can be chosen.
 - **In the admin** the same palette sits in the admin's top bar (`kit:platform:topbar:items`, order 5, the layer's
-  `PlatformSearchTopbarItem`), with the same `Cmd+K`, phone dialog and rows, worded "Search the admin" and asking
+  `PlatformSearchTopbarItem`), with the same `Cmd+K`, phone sheet and rows, worded "Search the admin" and asking
   `POST /platform/search` (`SearchPalette scope="platform"`; it has no branch to follow). Its pages are the admin's menu
   (the platform layer's `platform-search-shortcuts` plugin), and its groups the platform's sources: choosing a workspace opens
   its page, a waitlist entry or an invitation opens the waitlist filtered to its email, a plan opens its editor.
-- **On a phone** the bar has a magnifying glass instead of the field. It opens the same palette in a dialog, which closes
-  when a row is chosen or with its close button. There is no `Cmd+K` on a phone.
+- **On a phone** the bar has a magnifying glass instead of the field. It opens the search as one full-height sheet (`SearchSheet`):
+  the field under the title and the results below it, scrolling inside the sheet, with the arrows, Enter and Escape of the dropdown
+  (Escape clears a word first and closes the sheet the next time). The list pads itself by the height the on-screen keyboard covers,
+  so the last rows scroll above it. The sheet closes when a row is chosen, with its close button, with a click outside or by pulling it
+  down. There is no `Cmd+K` on a phone. On a wider screen the dropdown is mood-ui's, drawn right under the field and as wide as it.
 
 ## The admin's palette
 
@@ -257,6 +273,7 @@ The defaults live in `backend/packages/Search/config/search.php`, with no enviro
 | `max_length` | 100 | the longest text that is searched |
 | `per_minute` | 60 | searches per member and workspace per minute (the named limiter `search`) |
 | `platform_per_minute` | 30 | searches per super admin per minute (the named limiter `platform-search`) |
+| `relation_options` | 100 | how many records the picker of a relation lists at most (the multi picker holds them all, so it is also its limit) |
 | `index_candidates` | 4 | with a search index, how many candidates per hit a source asks the index for before Postgres keeps what the person may see |
 
 ## For a module
@@ -272,6 +289,7 @@ an index. Step by step: [Add a search source](../guides/add-a-search-source.md).
 | Route | Middleware | Permission | Limiter | Impersonation | Answers |
 | ----- | ---------- | ---------- | ------- | ------------- | ------- |
 | `POST /search` (`{q}`) | `workspace`, `KeepOutOfCachesAndReferrers`, `throttle:search` | none (each source checks its own) | `search` | allowed | `{groups: [{source, label, icon, hits: [{id, title, subtitle, route}]}]}`; `meta.incomplete` when a source failed |
+| `POST /search/relations/{target}` (`{q}`) | the same | none: the target's own source checks its permission and plan feature | `search` | allowed | `[{id, title, path}]`, at most `relation_options`; 404 for a target nobody declared (see [The relation picker](#the-relation-picker)) |
 
 | Route | Middleware | Permission | Limiter | Answers |
 | ----- | ---------- | ---------- | ------- | ------- |

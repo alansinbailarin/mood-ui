@@ -87,6 +87,15 @@ branch (as whoever recorded them said), with the same shape and order; none for 
 whether the person may see that branch: ask Tenancy's `BranchAccess::allows()` first, and answer a branch they may not see as
 one that is not there.
 
+## Recent entries
+
+`MoodKit\Audit\Contracts\RecentAuditEntries::latest($resourceTypes, $verbs, $branchIds, $limit)` reads the newest entries of the
+workspace's trail for a feed (the dashboard's Recent activity). It is an interface apart from `AuditTrail`, so a class that
+implements `AuditTrail` keeps compiling. `$verbs` are matched against the last word of the action (`clients.client.created` ends in
+`created`; anything not made of letters is ignored); `$branchIds` null does not narrow, an empty list keeps the entries of no branch,
+ids keep those branches and the entries of none; at most 100 entries come back. Whether a person may read each entry's resource is
+the caller's to ask.
+
 ## Storage and guarantees
 
 - The `audit_logs` table has a nullable `tenant_id` and RLS with `allowGlobalRows`: a workspace sees its

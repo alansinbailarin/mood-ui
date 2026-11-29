@@ -71,6 +71,19 @@ const BLOCKS: Record<string, AgentBlock> = {
       "Issue the wildcard certificate.",
     ],
   },
+  "custom-domains": {
+    docs: ["docs/configuration/custom-domains.md"],
+    task: "Check what my server needs for custom domains: the DOMAINS_* variables in deploy/.env, the domains.<root domain> record, ports 80 and 443 and the Caddyfile of this release. List what is missing and set the variables that are not secrets.",
+    agentCan: [
+      "Read the DOMAINS_* variables and say which ones are empty.",
+      "Set DOMAINS_TXT_PREFIX and the other values that are not secrets.",
+      "Check that the Caddyfile in deploy/ is the one of this release.",
+    ],
+    humanMust: [
+      "Tell the server's public IP address and create the DNS records at your registrar.",
+      "Open ports 80 and 443 on the server.",
+    ],
+  },
   "admin-host": {
     docs: ["docs/configuration/admin-host.md"],
     task: "Check that PLATFORM_HOST and NUXT_PUBLIC_PLATFORM_HOST are alike and that the admin host is reachable. Run php artisan platform:verify and php artisan platform:setup.",
@@ -256,6 +269,7 @@ const PAGE_TO_BLOCK: Record<string, string> = {
   "configuration/environment": "environment",
   "configuration/domains": "domains",
   "configuration/admin-host": "admin-host",
+  "configuration/custom-domains": "custom-domains",
   "configuration/mail": "mail",
   "configuration/captcha": "captcha",
   "configuration/storage": "storage",

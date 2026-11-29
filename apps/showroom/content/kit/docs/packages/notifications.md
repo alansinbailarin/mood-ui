@@ -61,6 +61,7 @@ Onboarding add theirs (see [The notices of other packages](#the-notices-of-other
 | Event type | Default audience | Counts towards the email quota |
 | ---------- | ---------------- | ------------------------------ |
 | `workspace.member_role_changed` | `system:member`, the person whose role changed | yes |
+| `public_page.message_received` | `system:inbox`, whoever holds `public_page.messages.view` | no |
 | `plans.trial_ending` | `role:owner` | not to a role or system audience |
 | `plans.past_due_entered` | `role:owner` | not to a role or system audience |
 | `plans.limit_reached` | `role:owner` | not to a role or system audience |
@@ -80,6 +81,7 @@ the event (a role change still answers 200).
 | Event type | Asked for on | Goes to | Key |
 | ---------- | ------------ | ------- | --- |
 | `workspace.member_role_changed` | `MemberRoleAssigned` | the member (`system:member`), in their language: the new role, who gave it, a button to the dashboard | every change |
+| `public_page.message_received` | `MessageReceived` | whoever holds `public_page.messages.view`: only "New message from your page" and a button to the inbox, with nothing of the message or its sender | once per workspace per ten minutes |
 | `plans.trial_ending` | `TrialEndingSoon` | the owner: the plan, the end date in the workspace's timezone, the days left, a button to the subscription | once per subscription and threshold |
 | `plans.past_due_entered` | `SubscriptionStatusChanged` to `past_due` | the owner, with a button to the subscription | every time it becomes past due |
 | `plans.limit_reached` | `QuotaLimitReached` | the owner: the resource and the limit, a button to the subscription | once per resource and calendar month (UTC) |
@@ -93,7 +95,7 @@ which the delivery log would keep and an editable template could drop.
 
 ### The notices of other packages
 
-Four packages of the kernel declare event types of their own, through the same provider contract a module uses. All
+Five packages of the kernel declare event types of their own, through the same provider contract a module uses. All
 but `team.member_removed` stay out of the plan's `email_sends_per_month`; that one counts like any email:
 
 | Event type | Declared by | Default audience | Channels | More |
@@ -101,8 +103,25 @@ but `team.member_removed` stay out of the plan's `email_sends_per_month`; that o
 | `team.invitation_accepted` | Team | `system:inviter`, whoever sent the invitation | email, in the app | [Team](team.md#notifications) |
 | `team.member_removed` | Team | `system:member`, the person removed (personal) | email | [Team](team.md#notifications) |
 | `clients.import_finished` | Clients | `system:importer`, whoever started the import (personal) | in the app, email | [Clients](clients.md#notifications) |
+| `transfers.export_ready`, `transfers.import_finished` | Notifications, for the modules `kit:make-module --with` makes | `system:requester`, the person who asked (personal) | in the app, email | [below](#the-notices-of-the-generated-modules-announcestransfers) |
 | `billing.fell_back_to_default` | Billing | `role:owner` | email, in the app | [Billing](billing.md#notifications) |
 | `onboarding.completed` | Onboarding | `role:owner` | email, in the app | [Onboarding](onboarding.md#the-email-of-a-set-up-workspace) |
+| `domains.activated`, `domains.failing`, `domains.plan_paused` | Domains | `role:owner` and `role:manager` | email, in the app | [Domains](domains.md#notifications) |
+
+### The notices of the generated modules: `AnnouncesTransfers`
+
+A module made with `kit:make-module --with=export,import` tells a person that their export is ready or their import ended, and it writes
+no notification words of its own. Notifications declares two event types for every such module (`Transfers\TransferEventTypes`):
+
+| Event type | Goes to | Says |
+| ---------- | ------- | ---- |
+| `transfers.export_ready` | `system:requester`, the person who asked (personal) | the module, the file name, whether it was made and how many rows, with a button to the export's page |
+| `transfers.import_finished` | `system:requester`, the person who uploaded the file (personal) | the module, the file name, whether it finished, and how many rows were created and how many failed, with a button to the import's page |
+
+Both are in the app and by email, and they spend none of the plan's `email_sends_per_month`: the person asked for the work. They carry counts and a
+file name, never a record. A module asks for one through the interface `Contracts\AnnouncesTransfers` and the value `Contracts\TransferNotice`
+(the kind, the workspace, the person, the run, the module's route and its name in each language, the file, `ok` and the counts), which
+`Transfers\TransferNotices` answers. A module that wants other words writes an event type of its own, as [above](#the-notices-of-other-packages).
 
 ### Registering a channel
 
@@ -418,6 +437,11 @@ The event is `inbox.changed`, with `{unread, itemId}`: never the item's words.
 
 `GET /me` carries `inbox`: `{unread, pollSeconds, realtime}`, where `realtime` is `{key, host, port, scheme, channel}`
 (Reverb's public key, the address the browser reaches it at, the person's channel) or null when realtime is off.
+
+## Pending on the home
+
+`Notifications\Inbox\UnreadPending` is a `PendingSource` tagged `dashboard.pending`: the person's unread notifications
+(`notifications.unread`), linking to `/dashboard/notifications`, for any member. It uses Support's contract, never Dashboard.
 
 ## Suppressions
 

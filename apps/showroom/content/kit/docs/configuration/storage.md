@@ -16,6 +16,12 @@ policy makes them public, never a per-file ACL (R2 has none). Every file gets a 
 (`tenants/<workspace>/<area>/<uuid>.<ext>`, or `users/<person>/<area>/<uuid>.<ext>` for a person's avatar), so a file
 never changes once written, and it is served with `Cache-Control: public, max-age=31536000, immutable`.
 
+The platform's own files, which belong to no workspace, live under `platform/<area>/<uuid>.<ext>`: the platform's logo in
+`platform/brand/` and the images of the admin's ready-made public page blocks in `platform/public-page/`. When a workspace uses one of
+those blocks, its images are copied into `tenants/<workspace>/public-page/`, so a page never names a file of the platform. Everything
+there is re-encoded under a random key, so it is safe to read: `assets:prepare-bucket` makes `platform/` public along with
+`tenants/` and `users/`, and the admin's screens and the editor's thumbnails show those images on a local MinIO as they do on R2.
+
 ## Locally: MinIO
 
 `docker compose up -d --wait` starts MinIO with the user and password of `ASSETS_ACCESS_KEY_ID` and
@@ -24,8 +30,8 @@ never changes once written, and it is served with `Cache-Control: public, max-ag
 
     cd backend && php artisan assets:prepare-bucket
 
-It creates `ASSETS_BUCKET` if it is missing and gives it a policy that lets anyone read the files under `tenants/` and
-`users/`, and nothing in `uploads/` (see below). Running it again only sets the policy again. It refuses to run in
+It creates `ASSETS_BUCKET` if it is missing and gives it a policy that lets anyone read the files under `tenants/`, `users/` and
+`platform/`, and nothing in `uploads/` (see below). Running it again only sets the policy again. It refuses to run in
 production.
 
 The tests use their own bucket, `<ASSETS_BUCKET>-test`, and create it themselves; CI starts a MinIO of its own.
@@ -107,11 +113,43 @@ R2 (bucket → Settings → CORS policy):
 Check in Cloudflare's documentation that your origins are written as it accepts them (a wildcard subdomain, or each
 origin listed). Locally MinIO answers CORS for any origin, so nothing is needed.
 
+### Private files of modules
+
+The files that the fields of a generated module hold (`file`, `image`, `files` and `images`, see
+[Build a module](../guides/build-a-module.md#files)) are not under `tenants/` or `users/`, which are public. They are kept under
+`private/<workspace>/<module>/<uuid>.<ext>` (a picture's thumbnail beside it as `<uuid>-thumb.<ext>`), a prefix that
+`assets:prepare-bucket` never opens, and the API reads them only with a presigned GET on the bucket's S3 endpoint, short-lived and
+as an attachment. That address works whatever the public domain blocks, so on R2 add the same rule as for `uploads/`:
+
+- Security → WAF → Custom rules, `URI Path starts with "/private/"`, action Block.
+
+**Once a module has file fields, `r2.dev` must be off.** R2's public access covers the whole bucket, and a WAF rule never applies to
+`r2.dev`, so with it on anyone who knows a file's key (they are random, but they appear in no policy) reads `private/` and `uploads/`
+without a signature. Serve the bucket only from a custom domain with the two WAF rules (this section's and "Keep `uploads/` from being
+served"), turn the `r2.dev` address off (bucket → Settings → Public access → R2.dev subdomain → Disallow access), and let access to a
+private file go only through signed addresses, which need no public address at all. `php artisan storage:verify` (part of every deploy)
+checks it: when a module keeps private files it writes a probe under `private/`, asks for it at `ASSETS_URL` with no signature, deletes it
+and warns if the bucket answered with it (`--strict` fails the deploy instead). It cannot check what it cannot reach: if it says the check
+could not be made, ask for a private key at the public address yourself, with `curl -i`, and expect a refusal.
+
+The browser uploads to `uploads/<workspace>/<uuid>` (the same area and CORS as above) and the save of the record keeps the
+file under its private key. **Add the lifecycle rule on `uploads/`** (see "Unconfirmed uploads" below): the upload stays there until the
+record is saved, so a person who picks a file and never saves leaves it behind, and so does a save that was refused; the thumbnails load from the S3 endpoint, so `NUXT_SECURITY_ASSETS_UPLOAD_URL` must name it (without it
+the page shows no thumbnails). `backend/packages/Support/config/support.php` has the block `uploads` (`presign_ttl_minutes`,
+`download_ttl_minutes`, `thumbnail_ttl_minutes`, `thumbnail_side`, `image_max_side` and `max_files_per_field`); the app's own
+`config/support.php` needs not repeat it. `max_files_per_field` (20) is the most files a multiple field takes: the API's rule reads it on
+every request, and a form generated after you change it asks the person for that many (a form already generated keeps the number it was
+made with, until you change its `:max-files`). The browser asks for a fresh address of a thumbnail a minute before its own stops working
+(`thumbnail_ttl_minutes`), so a page may stay open longer. Deleting a whole workspace removes its rows and leaves its objects: purge the prefix
+`private/<workspace>/` yourself.
+
 ### Unconfirmed uploads
 
 An upload never confirmed stays in `uploads/`. Delete it with a lifecycle rule on that prefix, which holds nothing
 else: R2 (bucket → Settings → Object lifecycle rules) → Add rule, prefix `uploads/`, delete objects 1 day after they
-were uploaded. Confirmed files live under `tenants/` and `users/`, which the rule never touches.
+were uploaded. Confirmed files live under `tenants/`, `users/` and `private/`, which the rule never touches. **A module with file fields
+needs this rule**: its uploads wait in `uploads/` until the record is saved (and a save that rolls back leaves its upload there, so it can
+be sent again), and nothing else deletes them.
 
 ### Keep `uploads/` from being served
 
@@ -125,4 +163,5 @@ bucket, and a WAF rule applies only to a domain of your Cloudflare zone, never t
 2. On that domain add a rule that blocks the path: Security → WAF → Custom rules, `URI Path starts with "/uploads/"`,
    action Block. The API reads uploads with its keys, never through the public address, so the block costs nothing.
 
-With both presigns off, nothing is ever written to `uploads/`, and `r2.dev` is fine.
+With both presigns off and no module with file fields, nothing is ever written to `uploads/` or `private/`, and `r2.dev` is fine. A module
+with file fields writes both, so there `r2.dev` is never fine.

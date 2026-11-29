@@ -95,6 +95,23 @@ and confirming one ends the others. The `202` of a start is the same whether or 
 signup already, and whether or not an email was sent. A resend always answers `202`. So no answer tells
 whoever asks that somebody else used the address.
 
+## With a provider
+
+"Create my business with Google" on `/signup`, only while the platform option `provider_signup` is on and a provider is offered on the
+signup. It starts at `POST /auth/providers/{provider}/signup` (Auth's, no workspace) and comes back through Auth's callback with the
+intent `signup`, which Signup finishes (`Providers\SignupProviderIntent`, tagged `auth.provider_intents`): the provider must **vouch for**
+the email (`signup.provider_email_unverified` otherwise: an Apple "Hide my email" relay address uses the form), no account may have it
+(`signup.email_taken`), and the gates answer as for a form (open, a waitlist or closed access mode with the invitation in `data.invite`).
+What was proved waits in a **ticket** (48 characters, 30 minutes, kept as its SHA-256, read once) and the browser lands on
+`/signup#provider=<ticket>`, which asks only the business's name, the person's name (what the provider gave, to change) and the terms.
+
+- `POST /auth/signup/provider/ticket` `{ticket}` answers `{email, ownerName, provider}`; `POST /auth/signup/provider` `{ticket,
+  businessName, ownerName, locale?, acceptTerms}` answers `{claim}`, as confirming an email does. Both are public, behind `throttle:signup`,
+  with the ticket as the credential; a ticket that does not work is `signup.provider_ticket_invalid`.
+- The signup is made **verified**, with no password and no email to confirm (`pending_signups.password_hash` is nullable, and
+  `provider_identity` keeps the identity, encrypted). The processing screen and the owner's handoff are today's. The owner is created with
+  no password and the identity linked (no "connected" email: the account was made with it).
+
 ## Email limits
 
 | Limit | Default | Config key |

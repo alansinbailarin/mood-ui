@@ -12,6 +12,7 @@ It is off. Nothing turns it on but the word `true`: `DEMO_MODE=1`, `yes` or a ty
 | -------- | ------- | ------- |
 | `DEMO_MODE` | empty (off) | `true` turns the demo mode on. |
 | `DEMO_PASSWORD` | `Demo-Password-2026` | the shared accounts' password. It is printed on the sign-in screens, so it is public by design: never reuse a real one. |
+| `PLATFORM_ADMIN_TWO_FACTOR` | `true` | set it to `false` in a demo: the shared super admin is a public account that cannot hold an authenticator, and every visitor signs in as it. `platform:verify` fails while it is `false` outside a demo. |
 | `DEMO_RESET_AT` | `04:00` | the hour the data is reset each day, `H:i`. |
 | `DEMO_TIMEZONE` | `America/Tijuana` | the time zone of that hour, and of the day the data is dated from. |
 
@@ -116,6 +117,7 @@ The stack of `deploy/compose.yml` runs the scheduler inside the `backend` contai
 
 ```bash
 DEMO_MODE=true
+PLATFORM_ADMIN_TWO_FACTOR=false
 PLATFORM_BOOTSTRAP_ADMINS=owner@demo.test
 MAIL_MAILER=log
 # Stripe: leave empty, or test keys only.

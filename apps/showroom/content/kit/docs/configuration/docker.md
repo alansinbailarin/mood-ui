@@ -116,6 +116,7 @@ wildcard certificate (plus the apex's) covers all of them. The hosts are split b
 | `<root domain>` and `*.<root domain>` (a workspace, and `admin.<root domain>`) | `frontend:3000` |
 | `api.<root domain>` | `backend:8080` (nginx), with HSTS and `nosniff`, an 8 MB body limit and a 130 s response timeout |
 | `ws.<root domain>` | `backend:8081` (Reverb), websockets upgraded by Caddy |
+| any other host (a workspace's own domain) | `frontend:3000`, in its own site block, `https://` with its plain `http://` twin |
 
 The admin host is only another subdomain of the frontend: the frontend tells it apart by `NUXT_PUBLIC_PLATFORM_HOST`.
 
@@ -123,12 +124,28 @@ Every response loses the `Server` and `X-Powered-By` headers and is compressed (
 headers pass through unchanged. Timeouts: 10 s for request headers, 60 s for a body, 2 minutes idle. Plain HTTP redirects to
 HTTPS with a permanent redirect that keeps the public HTTPS port (`PUBLIC_PORT_SUFFIX`).
 
+### A workspace's own domain
+
+A second site block, `https://`, answers every host that is not the root domain or under it: a customer's domain pointed at the
+server. Its certificates are on demand: the global `on_demand_tls` asks the backend before issuing one
+(`ask http://backend:8080/internal/domains/allowed`), and the backend says yes only for a host that is active, so nobody can make
+the server ask the authority for a name it was not given. The challenges are HTTP-01 and TLS-ALPN, so ports 80 and 443 must both
+be public. The block proxies to the frontend alone and has a visitor limit of its own. Its `http://` twin only redirects to
+HTTPS, and Caddy answers the challenge on that port by itself.
+
+Every public block answers 404 to `/internal` before anything else, so the backend's internal route is never reachable from
+outside; `backend/tests/Architecture/CaddyfileTest.php` asserts that and the ask URL. The root domain's own block is unchanged.
+See [Custom domains](custom-domains.md).
+
 ### `CADDY_TLS`
 
 | Value | Certificate |
 | ----- | ----------- |
 | `cloudflare` | a wildcard certificate for `<root domain>` and `*.<root domain>` by the DNS-01 challenge. Needs `CLOUDFLARE_API_TOKEN` (Zone DNS edit) and the zone on Cloudflare |
 | `internal` | Caddy's own local CA, for a test on one machine. Browsers warn and curl needs `-k` |
+
+The choice also applies to a customer's domain, which cannot use DNS-01 (its zone is not yours): with `cloudflare` it gets an
+on-demand certificate by HTTP-01 or TLS-ALPN, with `internal` an on-demand certificate from Caddy's own CA.
 
 ### The rate limit, and why it is where it is
 
@@ -197,7 +214,7 @@ disagree with the Caddyfile. They are not in `.env.example`:
 | `DB_HOST`, `REDIS_HOST` | `postgres`, `redis` |
 | `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | `backend`, `8081`, `http`: where the app publishes, inside the stack |
 | `REVERB_PUBLIC_HOST`, `REVERB_PUBLIC_PORT`, `REVERB_PUBLIC_SCHEME` | `ws.<root domain>`, the HTTPS port, `https` |
-| `REVERB_ALLOWED_ORIGINS` | `<root domain>,*.<root domain>` |
+| `REVERB_ALLOWED_ORIGINS` | `<root domain>,*.<root domain>` (the active custom domains are added at run time) |
 | `NUXT_SECURITY_REALTIME_URL` | `wss://ws.<root domain>` |
 
 The frontend's server and the browser use the same API address (the kit has no separate server-side one). The server reaches

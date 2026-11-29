@@ -41,13 +41,14 @@ A package declares its groups with a `MoodKit\Settings\Contracts\SettingsGroupPr
 | `meta` | a class implementing `GroupMeta`, whose `meta($tenantId)` is sent with the group: the options of a select, an address |
 | `editPermission` | the permission that changes the group **instead of** `settings.edit`, for a module whose settings belong with the rest of its own (Notifications' sender name takes `notification_settings.edit`). `null`: `settings.edit` |
 
-`SettingKey($name, $rules, $default = null, $labelKey = null, defaultFor: null, normalize: null, writeThrough: null)`:
+`SettingKey($name, $rules, $default = null, $labelKey = null, defaultFor: null, normalize: null, writeThrough: null, list: false)`:
 
 | Argument | Meaning |
 | -------- | ------- |
 | `name` | camelCase, unique in its group, never `versions` or `confirm` (the save request uses them) |
 | `rules` | Laravel validation rules for a value sent. A key sent is always required: `null` is never a value. A JSON body keeps its types, so use the strict forms (`integer:strict`, `boolean:strict`), or a `normalize` that casts, for a value you compare or store as a number or a flag. |
 | `default` | what the key is worth before anyone saves it |
+| `list` | `true` for a key whose value is a list: it is `present` instead of `required`, so an empty list (`[]`) may be saved. Its rules still check every item (`['array', 'max:20', ...]`) |
 | `labelKey` | a translation key that names the key in validation messages |
 | `defaultFor` | a closure that takes the workspace id and works the default out, instead of `default` |
 | `normalize` | a closure that turns a value into the one stored (trimmed, lower case). It runs before the rules, on whatever was sent, so it must take any value and leave alone what it does not know. |
@@ -70,12 +71,29 @@ request that uses settings. A group nobody declared answers 404 `settings.group_
 | `localization.locale` | one of `support.locales` | `SETTINGS_DEFAULT_LOCALE` |
 | `localization.currency` | one of `settings.currencies` | `SETTINGS_DEFAULT_CURRENCY` |
 
+Packages add groups of their own. Domains declares `domains`, with one key, `includeWww` (whether the Add domain dialog offers `www` with
+a main domain; see [Domains](domains.md#settings)).
+
 `default` as a color means the monochrome palette, black and white, which every new workspace starts with; any
 `#rrggbb` gives the workspace a palette made from that color.
 
 The `meta` of `identity` is `swatches` (each `name`, `label` in the language of the request and `hex`), `logoUpload`
 (`direct` or `presign`, from `SETTINGS_LOGO_PRESIGN`) and `logoMaxBytes`. The `meta` of `localization` is `timezones`,
 `currencies` and `locales`, as codes: the browser names them in its own language.
+
+### Security
+
+The group `security` (order 30) has one key, `twoFactor`: `nobody` (the default), `administrators` or `everyone`, who must sign in with
+[two-factor](auth.md#two-factor). Whoever may see the settings sees it; changing it takes `rbac.manage` (not `settings.edit`), which only the owner
+holds: deciding who must use two-factor is the owner's, as giving roles is. Its meta, `twoFactorChoices`, names the three choices in the API's words.
+
+**Who "administrators" are.** A member is an administrator of a workspace when their roles hold (through a role or directly) any permission of
+`settings.security.administrator_permissions`: `rbac.manage`, `settings.edit`, `team.manage`, `team.invite`, `billing.manage`, `domains.manage`
+and `notification_settings.edit`, the powers that change who is in, what they may do, what the workspace says and what it pays. The owner and the
+manager hold them, the member holds none, and a custom role given any one of them counts (a role slug test would let a custom "Front desk" with
+`team.invite` escape it). A permission no package declares holds nobody. Settings binds `Settings\Security\WorkspaceTwoFactorRequirement` to Auth's
+`TwoFactorRequirement`. People it newly covers who have none set it up the next time they open the dashboard; their open sessions are held until
+they do.
 
 ## Where timezone, language and currency live
 
@@ -202,6 +220,15 @@ The logo is not a setting key: it is a file, with endpoints of its own. Both nee
 | POST | `/settings/identity/logo` | multipart, one field `file`. 201 `{logoUrl}`, the new logo's public address. |
 | DELETE | `/settings/identity/logo` | 200 `{logoUrl: null}`: the workspace has no logo. A workspace with none is answered the same and nothing changes. |
 
+A workspace may also have a second logo, **for dark backgrounds**, optional: a logo with dark parts disappears on a dark page, and
+the screens draw this one in its place wherever the page is dark. It is the same endpoints with `variant=dark` (`variant` is
+`light`, the default, or `dark`; anything else is 422 on `variant`): a form field of the upload and of the confirmation, a query
+parameter of the removal (`DELETE /settings/identity/logo?variant=dark`). The answers name the address `logoDarkUrl` instead of
+`logoUrl`. It is checked, written again, stored, limited and replaced exactly like the logo (every rule below), apart from what is
+said here: the table `tenant_logos` has a `variant` column (`light` or `dark`) and keeps one active row of each per workspace, and its
+changes are audited as `settings.logo_dark.changed` and `settings.logo_dark.removed`, and send the same `WorkspaceLogoChanged`, whose
+new `variant` property says which one. Removing it leaves the logo, and the other way round.
+
 - What a file is comes from its bytes, checked by `RasterImage` (Support), never its name or the type the browser sent:
   PNG, JPEG or WEBP, nothing else (an SVG can carry script). The file must start with its format's signature and first chunk; the size its header
   declares must be at most 8192 pixels a side and 16 megapixels in all, checked before anything is decoded; and GD must
@@ -235,7 +262,8 @@ The logo is not a setting key: it is a file, with endpoints of its own. Both nee
   sizeBytes}`), a removal as `settings.logo.removed` (before `{file}`). Both send `WorkspaceLogoChanged` (`tenantId`,
   `logoId`, null for a removal, `actorUserId`) once the transaction commits.
 
-The logo's address comes as `meta.logoUrl` of `GET /settings/identity`, `null` when the workspace has none.
+The logo's address comes as `meta.logoUrl` of `GET /settings/identity`, `null` when the workspace has none, and the one for dark
+backgrounds as `meta.logoDarkUrl`.
 
 ### Uploading straight to the bucket
 
@@ -248,7 +276,8 @@ With `SETTINGS_LOGO_PRESIGN=true` the browser sends the file to the bucket itsel
    `uploads/<workspace>/<uuid>`, and an address that lasts `settings.logo.presign_ttl_minutes` (5). It counts against
    the `settings-logo` limiter, and a size over the limit is 422 `settings.logo_too_large` on `sizeBytes`.
 2. The browser sends `PUT uploadUrl` with `headers` (`Content-Type`, the type it declared) and the file as the body.
-3. `POST /settings/identity/logo/confirm` with `{objectKey}` answers 201 `{logoUrl}`, like an upload through the API.
+3. `POST /settings/identity/logo/confirm` with `{objectKey}` (and `variant`, for the logo for dark backgrounds) answers 201 `{logoUrl}`
+   (`{logoDarkUrl}`), like an upload through the API.
 
 S3 signs neither the type, the size nor the cache headers of a presigned upload, and its address works until it
 expires, so the confirmation trusts nothing of it:
@@ -276,12 +305,13 @@ see [Storage](../configuration/storage.md#uploads-straight-to-the-bucket-presign
 `GET /me` carries three keys from Settings, for every member, whatever their permissions:
 
 ```json
-"brand": { "primaryColor": "#0d9488", "logoUrl": "https://assets.example.com/tenants/…/logo/….png" },
+"brand": { "primaryColor": "#0d9488", "logoUrl": "https://assets.example.com/tenants/…/logo/….png", "logoDarkUrl": null },
 "localization": { "timezone": "America/Tijuana", "locale": "es", "currency": "MXN" },
 "theme": { "colorMode": "dark", "radius": "full" }
 ```
 
-`primaryColor` is `default` until the workspace picks one, and `logoUrl` is `null` while it has no logo. The workspace's
+`primaryColor` is `default` until the workspace picks one, and `logoUrl` and `logoDarkUrl` are `null` while it has no logo or no
+logo for dark backgrounds. The workspace's
 name stays where it was, in `tenant.name`. The settings layer reads the three into core (`useWorkspaceBrand()`,
 `useWorkspaceLocalization()`, `useUserTheme()`) from its `settings-session` plugin, through `kit:session:me`.
 
@@ -307,6 +337,26 @@ the same theme follows them into every workspace. Until they choose, it is `syst
 Both need only a signed-in member, no permission, and `/me` carries the same as `theme`. The brand color is not part
 of it: that is the workspace's, `identity.primaryColor`. It is kept in `user_theme_preferences`, one row per user, with
 no `tenant_id` and no row-level security, like `users`.
+
+## The person's preferences
+
+What a person chooses about the screens of one workspace, by key. Today there are three kinds: the columns a table shows,
+under `table.<module>.columns` with the value `{"visible": ["number", "amount"]}`; the dashboard's period, `dashboard.period` with
+`{"period": "30d"}`; and the guided tours the person saw, `tours.seen` with `{"seen": {"clients.list": 2}}` (tour ids as
+`^[a-z][a-z0-9_.-]{1,63}$`, versions from 1 to 1000000, at most 300; `MoodKit\Support\Tours\SeenTours` checks it, see
+[Add a guided tour](../guides/add-a-tour.md)). It lives in `user_preferences`
+(`tenant_id`, `user_id`, `key`, `value` jsonb), with two walls: the workspace's `tenant_isolation` policy and a
+restrictive `user_own_rows` policy, so a person sees and writes only their own rows. `tenancy:verify-rls` accepts it
+because restrictive policies only narrow access.
+
+| Method | Path | Answers |
+| ------ | ---- | ------- |
+| GET | `/me/preferences/{key}` | `{key, value}`; `value` is `null` until the person saves. |
+| PUT | `/me/preferences/{key}` | saves `{value}`; an empty `visible` or `seen` list deletes the row and answers `value: null` ("Reset columns", "Show the tours again"). Refused during a support session. |
+
+A key must match a pattern of `MoodKit\Settings\Preferences\UserPreferenceKeys`, or the route is a 404; the same class
+holds the rules of each pattern's value (422 when they fail). To add a kind of preference, add its pattern to
+`ROUTE_PATTERN` and its rules to `rulesFor()`. A value is at most 4 KB.
 
 ## Reading and writing settings from a module
 
@@ -377,7 +427,8 @@ These keys of `backend/packages/Settings/config/settings.php` have no environmen
 ## The `settings` layer
 
 `frontend/layers/settings` holds the page `/dashboard/settings` (needs `settings.view`). It shows a title, a line on
-what is there, and one collapsible section per group of `GET /settings`, in the API's order, closed at first. A group
+what is there, and one tab per group of `GET /settings`, in the API's order, the first one shown (or the one `?section=<slug>`
+names: the address follows the tab picked, without adding history). On a phone the tabs scroll sideways. A group
 shows only when some layer registered the component that edits it, so a group of a module without a screen stays out.
 A member without `settings.edit` sees the sections read-only: the fields and the swatches are disabled, the logo shows
 without the drop area or Remove, and nothing can be changed. Each section follows its group's `canEdit`, so a module's
@@ -385,19 +436,19 @@ group with a permission of its own can be editable on its own; the page has no a
 
 The sections have no Save of their own. For whoever may edit one of them, core's `PageActionBar` ends the page, always visible once
 the groups have loaded (not while they load, when they fail to, or with no section to show), and lets nothing be clicked
-until a section has changes. A section with changes shows a warning dot in its header, open or
-closed ("Unsaved changes" in its tooltip and aria label), and the bar offers Review changes: a dialog that lists each
+until a section has changes. The tab of a section with changes shows a warning dot, whichever tab is shown
+("Unsaved changes" in the tab's aria label), and the bar offers Review changes: a dialog that lists each
 section's changed fields, before → after (the brand color as its swatch and name, the timezone with its offset, the
 currency and the language by their names), with Close and Save changes. Its Save then sends one PATCH per section with
 changes, one after the other in the page's order, each with its own versions, and shows
-one toast; Cancel throws every section's changes away. A section the API refuses is opened and shows why, as below,
+one toast; Cancel throws every section's changes away. The first section the API refuses (in the page's order) is shown and shows why, as below,
 and the sections before and after it keep their save. Enter in a field saves the page the same way. The logo is not part
 of it: an upload or a removal is the workspace's at once.
 
 Each section is built with core's settings pieces, which any layer may use: `useSettingsForm({ group, label, fields,
 schema, onSaved })`, `provideSettingsSaver()` (the page's, which also provides the page's change set), the
-`SettingsSection` card (mood-ui's `Accordion` in its `separated` variant: bordered and filled with the card surface, like
-every other card of the dashboard, in dark mode too) and `SettingsSectionSkeleton`,
+`SettingsSection` (the content of a tab: the page's mood-ui `Tabs` own the tab list and each section sits in its panel, all of them
+mounted, so what was typed in a tab you left stays) and `SettingsSectionSkeleton`, and `provideSettingsTabs()` / `useSettingsTabs()` (which tab is shown),
 `getGroup()` and `saveGroup()` and the group types (`#layers/core/app/types/settings`). `useSettingsForm` reads the
 group, fills a vee-validate form with the values, tracks each key of `fields` (its label and format) in the page's
 change set, and saves only those keys, each with the version it was read at:
@@ -428,7 +479,9 @@ The layer brings the sections of the kernel's groups:
   `settings.logo_too_large` with its limit (a file over PHP's `upload_max_filesize` included), 422 `validation.uploaded`
   (a broken upload), a 429 on confirm.
   **Remove** takes it away after a confirmation (`DELETE /settings/identity/logo`). Either is the workspace's at once,
-  with no Save. The color offers the configured swatches by name (one whose color is not a `#rrggbb` is left out), the default
+  with no Save. Under it comes **Logo for dark backgrounds**, with its one-line hint and the same uploader (its preview is drawn on a
+  dark surface, and its own words say what a removal does); it is optional and a workspace that never sets it keeps showing the logo
+  on a dark page too. The color offers the configured swatches by name (one whose color is not a `#rrggbb` is left out), the default
   black and white, and a free picker, which shows black while the default is chosen (here the chosen color is not
   named; the appearance page names it in a pill); a
   color shows across the app while it is chosen and goes back if the section is left without saving. Save sends the

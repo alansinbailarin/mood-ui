@@ -14,8 +14,9 @@ The slug is the subdomain. It is 3 to 60 characters: lowercase letters and digit
 hyphens, with no hyphen at either end and no `--` anywhere (which also keeps out the `xn--` prefix of
 punycode). A database CHECK constraint enforces the same pattern. The slugs in
 `backend/packages/Tenancy/config/reserved_slugs.php` (`www`, `api`, `app`, `login`, `admin` and about a
-hundred more) are never given to a workspace. The file is sorted, one per line; never add `demo`, the
-workspace the seeder creates.
+hundred more) are never given to a workspace, and a request never names one of them as a workspace. The file is sorted, one
+per line; never add `demo`, the workspace the seeder creates. A few more names (`autodiscover`, `git`, `edge`, `custom`...) are
+kept from new workspaces only, in `reserved_slugs_for_new_workspaces.php`, so one a workspace already has keeps working.
 
 Users are not tenant rows. One email is one person, who can belong to several workspaces through
 `memberships`. See [Auth](../packages/auth.md).
@@ -26,6 +27,7 @@ Users are not tenant rows. One email is one person, who can belong to several wo
 | ------- | ---------- |
 | `example.com` | the root domain: the home page, signup, "find your workspace" |
 | `<slug>.example.com` | a workspace: sign-in, the dashboard, everything a member does |
+| `salon.com` (any other host) | a workspace at its own domain, when its owner connected it (see [Custom domains](../configuration/custom-domains.md)) |
 
 `TENANCY_ROOT_DOMAIN` (backend) and `NUXT_PUBLIC_TENANCY_ROOT_DOMAIN` (frontend) both hold the root domain,
 `localhost` in development. [Domains](../configuration/domains.md) shows how to set them up, with DNS.
@@ -46,6 +48,12 @@ It runs before authentication and route model binding, because both read tenant 
 The frontend sends `X-Tenant-Slug` on every request it makes from a workspace host, so the API itself can
 live on any host: `localhost:8000` in development, `api.example.com` in production.
 
+A workspace at its own domain (`salon.com`) is found one step earlier, by the frontend. A host that is neither the root domain, a
+subdomain of it nor the admin's is looked up with the public `GET /domains/lookup`, and only an active host answers: its workspace's
+slug. From then on the page behaves like a workspace host and the frontend sends that slug in `X-Tenant-Slug`, so the API never sees the
+custom host on an ordinary call: it is called at `api.<root domain>` and identifies the workspace by the header, as above. The
+`tenant_domains` table is global (no row-level security) because this lookup happens before any workspace is known.
+
 | Situation | Answer |
 | --------- | ------ |
 | No header and no workspace in the host | 400 `tenancy.required` |
@@ -55,8 +63,8 @@ live on any host: `localhost:8000` in development, `api.example.com` in producti
 
 A resolved workspace is cached by slug for `TENANCY_CACHE_TTL` seconds (default 60). Saving or deleting a
 `Tenant` model forgets its entry once the change commits; a bulk `Tenant::query()->update(...)` skips model
-events, so its stale entries live until the TTL runs out. Misses are not cached, so a new workspace is
-reachable at once.
+events, so its stale entries live until the TTL runs out. A slug nobody has is cached too, so a host that names no workspace costs one
+query a minute; creating, restoring or deleting a workspace forgets the entry, so a new workspace is reachable at once.
 
 Routes with no `tenant` middleware: the signup routes (the workspace does not exist yet) and the health
 check `/up`. `GET /api/v1/tenant` uses it and answers the workspace's public facts, `{slug, name}`.

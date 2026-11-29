@@ -43,6 +43,22 @@ php artisan platform:revoke-admin someone@example.com
 once, and their impersonations: the ones open in a workspace and the codes they have not used yet. A person whose account is deleted is no super admin. There is no screen or HTTP endpoint that makes one. Every
 change is written to the platform's trail.
 
+## Permissions of the platform
+
+Being a super admin lets you use the panel. Some things an assistant may do on a super admin's behalf (give a plan with no charge,
+force a flag, hold a public page, send a signup invitation again) ask for a permission of the platform as well, held one by one:
+
+```bash
+php artisan platform:grant-permission someone@example.com --all
+php artisan platform:grant-permission someone@example.com platform.plans.grant public_page.holds.manage
+php artisan platform:revoke-permission someone@example.com --all
+php artisan platform:permissions [someone@example.com]
+```
+
+Only a super admin can be given one, and only from the console: no screen or endpoint gives them, so no session can grant itself
+a permission. The permissions of a person who stops being a super admin count no more. See [Add a platform
+action](add-a-platform-action.md).
+
 ## Their password
 
 A super admin signs in on the admin host with their own account's email and password, the same as in a workspace they

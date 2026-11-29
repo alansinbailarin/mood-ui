@@ -1,5 +1,7 @@
 # Remove the Projects module
 
+A module that `kit:make-module` made with its own fields is removed with `kit:remove-module`: see [Remove a module](remove-a-module.md). This guide is for Projects, which the command does not remove.
+
 Projects is the kit's example module. Nothing of the kernel depends on it, so you can delete it whenever you stop needing a
 worked example. These are the steps, in order. Run them from the repository root, on a branch. The steps are tested: they were followed to the letter on a copy of the
 repository, and Pint, Deptrac, Larastan, Rector, the architecture tests, the frontend's lint and typecheck, and the dead-code and

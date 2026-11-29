@@ -77,6 +77,19 @@ final readonly class TicketsData implements DatasetProvider
 - `metrics` are `count`, and `sum:<column>`, `avg:<column>`, `min:<column>` or `max:<column>` over a column that is `int`,
   `decimal` or `money`.
 
+### Say which screen opens it
+
+If the module has a list screen, declare it, so a reader can open the list narrowed to what an answer was about:
+
+```php
+->screen('/dashboard/tickets', equals: ['status' => 'status'], contains: ['subject' => 'search'])
+```
+
+`equals` maps a text or enum column to the URL parameter that filters by that exact value, and `contains` maps a text column to the
+parameter of the search box. Declare only what the list page reads: it has to start from `?status=` and `?search=` (see
+`useProjectList` in the Projects layer). A module with no list screen, or a screen that reads no parameter, declares the path
+alone or nothing.
+
 ## 2. The scope
 
 A scope is the module's rule of who sees which row. It only narrows: it adds conditions to the query it is given and never takes any
@@ -158,3 +171,26 @@ copy the nearest one. `kit:make-module` writes one for a module it makes.
 
 Then run `php artisan data:verify` on a migrated database. It builds the query of your dataset for no rows, so a column that its table
 does not have fails there and not in front of someone, and it checks that the table has forced row-level security.
+
+## Recent activity reads it too
+
+A dataset with a `link` is a kind of activity by itself, under its model's name. The first text column that is not sensitive names its
+records there (as in the custom chart). Its scope decides which entries a person sees, so a scope that hides a record hides its
+activity too.
+
+## What the custom chart reads from your dataset
+
+The dashboard's "Built by you" widget charts any dataset a person may read, with no code of yours:
+
+- **Metrics.** Every dataset offers `count`, and `sum`, `avg`, `min` and `max` of each `int`, `decimal` and `money` column the person
+  may read. The `metrics` you declare are not needed for it.
+- **Groupings.** Date and datetime columns (by day, week or month), enum and yes/no columns, and a `belongsTo` to a dataset with a
+  string column that is not sensitive.
+- **Filters.** Enum, bool, number and date columns, and the branch.
+- **Days.** The days count on `created_at`.
+- **The branch.** A `belongsTo('...', 'branches.branches', '<column>')` makes the chart follow the top bar's branch.
+- **Sensitive.** Mark sensitive what must not be counted by everyone.
+- **Words.** An enum's values are read from your layer's `<package>.enum.<column>.<value>`, else `<package>.<column>.<value>` (what
+  `kit:make-module` already writes); without them the value is shown made readable.
+
+Every module `kit:make-module` writes appears there by itself. Details: [Dashboard](../packages/dashboard.md#the-custom-chart).

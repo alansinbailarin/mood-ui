@@ -26,7 +26,7 @@ Three registries, filled by providers tagged in a package's service provider, ar
 
 | Tag | Provider | Declares |
 | --- | -------- | -------- |
-| `plans.quota_resources` | `Contracts\QuotaResourceProvider` | `QuotaResource`: a slug, label and description keys, a `QuotaCounter` class, a `QuotaPeriod` (`total` or `monthly`, a calendar month in UTC), an order, and `retiredPlanLimit`, its limit on the plans retired before it was registered (null, none, by default) |
+| `plans.quota_resources` | `Contracts\QuotaResourceProvider` | `QuotaResource`: a slug, label and description keys, a `QuotaCounter` class, a `QuotaPeriod` (`total` or `monthly`, a calendar month in UTC), an order, `retiredPlanLimit`, its limit on the plans retired before it was registered (null, none, by default), and `limitByTier`, the limit of a plan whose catalog says nothing of it, by tier |
 | `plans.features` | `Contracts\FeatureFlagProvider` | `FeatureFlag`: a slug, label and description keys, and an order |
 | `plans.catalog` | `Contracts\PlanCatalogProvider` | `PlanDefinition`: the plans. The kernel's (`KernelPlansProvider`) reads `config('plans.catalog')`. |
 | `plans.member_seats` | `Contracts\MemberSeats` | `reserved($tenantId)`: a query of the places taken by people who are not members yet (Team's pending invitations), one row each, counted by the `members` quota in the same statement as the active members |
@@ -44,6 +44,9 @@ Branches registers `branches` (`total`): the workspace's active branches; an ina
 Clients registers `clients` (`total`): the workspace's live clients; one in the trash holds no place. It registers the
 features `clients_import` (importing clients from a CSV file) and `clients_portal` (the client portal) too (see
 [Clients](clients.md#quota-and-plan)).
+Domains registers the quota `custom_domains` (`total`): every host a workspace connected, a paused one too, with `limitByTier`
+`[0 => 0, 2 => 3]` (none below tier 2, three from it), and the feature `custom_domains`. The sample catalog gives both to Business, with
+three hosts (see [Domains](domains.md#plans-and-flags)).
 PublicPage registers the feature `public_page` ("Public page"): the way to sell the public page, or one of its blocks, in some
 plans. It counts only when the admin's catalog asks for it (see [PublicPage](public-page.md#the-admins-catalog)).
 The plan and what the workspace uses of each limit also show on the home, for whoever holds `subscription.view`: Dashboard's
@@ -66,6 +69,11 @@ the address of the order of the plans in the admin. Each plan has:
   workspaces start on);
 - `features`: the flags it includes. A flag it does not list is off;
 - `quotas`: a limit for every registered resource, `null` for none.
+
+A resource with `limitByTier` fills the limit of a plan that says nothing of it (the highest tier key at or below the plan's
+tier), so the refusal for a missing limit only applies to a resource with no defaults for that tier. The admin's editor
+shows that limit and may change it. A save (`EditsCatalog::update`, `PUT /platform/plans/{plan}`) may leave such a resource out:
+the plan keeps the limit it has. Every other registered resource must be named, and one nobody registers is refused.
 
 The registry refuses a catalog that breaks any of these, or that names a flag or a resource no package registers, with
 `Registry\InvalidPlansRegistry`.
@@ -393,6 +401,12 @@ through three contracts:
   says whether any subscription the workspace ever had was a trial.
 - `Contracts\ShapesPlanOffers`: `handle($plan)` turns a plan into what a pricing grid shows (see `GET /plans`), in the
   language of the request. Billing adds what Stripe offers to each price.
+
+A package that needs to *describe* the workspace's plan, with what it lacks, reads `Contracts\DescribesSubscription`:
+`for($tenantId)` answers a `SubscriptionOverview` (the plan, status, who moves it, the dates, every registered feature as a
+`PlanFeatureLine` with `included`, and every quota as a `PlanQuotaLine` with its limit and use), in the language of the request and
+as that workspace. It is what `GET /me/subscription` is built from, and it holds nothing of billing: no Stripe id, payment method,
+invoice, price or portal.
 
 ## Features
 

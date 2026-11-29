@@ -1,6 +1,6 @@
 {
   "source": {
-    "commit": "0a9bc8b96d5b",
+    "commit": "d8c044ecbd0a",
     "ref": "HEAD",
     "dirty": false
   },
@@ -201,14 +201,28 @@
           "file": "docs/packages/public-page.md",
           "title": "PublicPage",
           "label": "PublicPage",
-          "description": "The public page of each workspace, at the root of its address (<slug>.<root domain>/): a fixed header with the business's logo, name and tagline, then blocks…"
+          "description": "The public page of each workspace, at the root of its address (<slug>.<root domain>/): a fixed header with the business's logo and name, then blocks in the…"
+        },
+        {
+          "slug": "packages/domains",
+          "file": "docs/packages/domains.md",
+          "title": "Domains",
+          "label": "Domains",
+          "description": "A workspace's own domains: a buyer's customer connects salon.com or reservas.salon.com, proves it is theirs with a DNS record, and the workspace answers…"
         },
         {
           "slug": "packages/dashboard",
           "file": "docs/packages/dashboard.md",
           "title": "Dashboard",
           "label": "Dashboard",
-          "description": "The home of the dashboard: a card for each thing a person may want to know at a glance. Dashboard keeps no tables and knows nothing of members, branches or…"
+          "description": "The home of the dashboard: a card for each thing a person may want to know at a glance. Dashboard keeps one table, dashboard_layouts (the layouts of the…"
+        },
+        {
+          "slug": "packages/mcp",
+          "file": "docs/packages/mcp.md",
+          "title": "Mcp",
+          "label": "Mcp",
+          "description": "A local MCP server for your coding agent. php artisan kit:mcp speaks the Model Context Protocol on stdin and stdout and answers questions about the kit (its…"
         },
         {
           "slug": "frontend",
@@ -236,6 +250,13 @@
           "title": "Domains",
           "label": "Domains",
           "description": "Workspaces live on subdomains of one root domain: acme.example.com, globex.example.com. This guide sets up the domain, the DNS records and the settings that…"
+        },
+        {
+          "slug": "configuration/custom-domains",
+          "file": "docs/configuration/custom-domains.md",
+          "title": "Custom domains",
+          "label": "Custom domains",
+          "description": "A workspace can serve its public page and its panel at its own domain (salon.com, reservas.salon.com) besides acme.example.com. Once the domain works, the…"
         },
         {
           "slug": "configuration/storage",
@@ -339,7 +360,35 @@
           "file": "docs/guides/build-a-module.md",
           "title": "Build a module",
           "label": "Build a module",
-          "description": "A module of your own is a backend package plus a frontend layer (see Architecture). You do not start one from an empty folder. One command makes it, as a…"
+          "description": "A module of your own is a backend package plus a frontend layer (see Architecture). You do not start one from an empty folder. One command, php artisan…"
+        },
+        {
+          "slug": "guides/add-fields-to-a-module",
+          "file": "docs/guides/add-fields-to-a-module.md",
+          "title": "Add fields to a module",
+          "label": "Add fields to a module",
+          "description": "kit:make-field adds fields to a module that kit:make-module made. It does what you would do by hand, in the same places, and shows you the whole diff before…"
+        },
+        {
+          "slug": "guides/connect-your-coding-agent",
+          "file": "docs/guides/connect-your-coding-agent.md",
+          "title": "Connect your coding agent",
+          "label": "Connect your coding agent",
+          "description": "The kit ships a small MCP server, kit:mcp, for the coding agent you work with (Claude Code, Cursor, VS Code Copilot, Codex, Windsurf). Once connected, the…"
+        },
+        {
+          "slug": "guides/remove-a-module",
+          "file": "docs/guides/remove-a-module.md",
+          "title": "Remove a module",
+          "label": "Remove a module",
+          "description": "kit:remove-module takes out a module that kit:make-module made, and nothing else: one made with its own fields (--fields, a spec file, the guided flow) and…"
+        },
+        {
+          "slug": "guides/install-the-ai-add-on",
+          "file": "docs/guides/install-the-ai-add-on.md",
+          "title": "Install the AI add-on",
+          "label": "Install the AI add-on",
+          "description": "Mood Kit AI is a paid add-on: a business assistant that answers from each workspace's own data. You buy it on Polar, and php artisan kit:add-on ai installs…"
         },
         {
           "slug": "guides/add-a-permission-and-menu-entry",
@@ -395,7 +444,7 @@
           "file": "docs/guides/remove-the-projects-module.md",
           "title": "Remove the Projects module",
           "label": "Remove the Projects module",
-          "description": "Projects is the kit's example module. Nothing of the kernel depends on it, so you can delete it whenever you stop needing a worked example. These are the…"
+          "description": "A module that kit:make-module made with its own fields is removed with kit:remove-module: see Remove a module. This guide is for Projects, which the command…"
         },
         {
           "slug": "guides/brand-the-platform",
@@ -409,7 +458,7 @@
           "file": "docs/guides/edit-the-landing.md",
           "title": "Edit the landing",
           "label": "Edit the landing",
-          "description": "The home page of the root domain (example.com/, localhost:3000/ locally) is the product's landing: a hero, a row of customer logos, the features, what it…"
+          "description": "The home page of the root domain (example.com/, localhost:3000/ locally) is the product's landing: a hero, a row of customer logos, the features (with the…"
         },
         {
           "slug": "guides/control-who-signs-up",
@@ -417,6 +466,13 @@
           "title": "Control who signs up",
           "label": "Control who signs up",
           "description": "The platform's access mode decides who may make a new workspace through signup. It never touches the workspaces that exist: their people sign in, pay and…"
+        },
+        {
+          "slug": "guides/set-up-sign-in",
+          "file": "docs/guides/set-up-sign-in.md",
+          "title": "Set up sign-in",
+          "label": "Set up sign-in",
+          "description": "Signing in is a registry of ways that the platform switches on and off. This guide covers what ships today: the password, which is always on, the code by…"
         },
         {
           "slug": "guides/set-up-the-first-super-admin",
@@ -482,6 +538,13 @@
           "description": "A module that needs something from a new workspace before it is useful (its first location, its opening hours, the people who work there) adds an onboarding…"
         },
         {
+          "slug": "guides/add-a-tour",
+          "file": "docs/guides/add-a-tour.md",
+          "title": "Add a guided tour",
+          "label": "Add a guided tour",
+          "description": "A guided tour walks a person through one page: a few cards, each pointing at a part of the page, that say what the place is for and the one or two things…"
+        },
+        {
           "slug": "guides/add-a-workspace-template",
           "file": "docs/guides/add-a-workspace-template.md",
           "title": "Add a workspace template",
@@ -538,6 +601,13 @@
           "description": "This guide makes the records of a module of your own show up in the dashboard's global search (the palette, Cmd+K): a group of its own, with the records the…"
         },
         {
+          "slug": "guides/add-a-relation-target",
+          "file": "docs/guides/add-a-relation-target.md",
+          "title": "Add a relation target",
+          "label": "Add a relation target",
+          "description": "A relation target is a kind of record that other modules may point at with a field: belongsTo(Clients) or belongsToMany(Spares) in kit:make-module. Clients,…"
+        },
+        {
           "slug": "guides/add-a-dataset",
           "file": "docs/guides/add-a-dataset.md",
           "title": "Add a dataset",
@@ -550,6 +620,13 @@
           "title": "Add an action",
           "label": "Add an action",
           "description": "This guide declares something a person can do through a module of your own: make a record, change one. The declaration names the module's own Action as its…"
+        },
+        {
+          "slug": "guides/add-a-platform-action",
+          "file": "docs/guides/add-a-platform-action.md",
+          "title": "Add a platform action",
+          "label": "Add a platform action",
+          "description": "A platform action is something a super admin may do to the platform, or to one workspace from outside it, through an assistant: give a plan with no charge,…"
         },
         {
           "slug": "guides/add-a-dashboard-widget",
