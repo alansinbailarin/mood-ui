@@ -64,7 +64,7 @@ const CLIENTS = [
             <p class="m-cmd"><b>$</b> php artisan tenancy:verify-rls</p>
             <p class="m-acc-line"><CheckCircleIcon class="m-ico" />{{ m("verified") }}</p>
             <p class="m-cmd"><b>$</b> php artisan test</p>
-            <p class="m-out"><CheckIcon class="m-ico" />{{ m("passed", { n: "8,000+" }) }}</p>
+            <p class="m-out"><CheckIcon class="m-ico" />{{ m("passed", { n: "9,300+" }) }}</p>
             <p class="m-cmd"><b>$</b><i class="m-caret" /></p>
           </div>
         </div>
@@ -115,9 +115,9 @@ const CLIENTS = [
         <div class="m-main m-term">
           <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">~/my-saas</span></div>
           <div class="m-pad m-lines m-mono">
-            <p class="m-cmd"><b>$</b> php artisan kit:make-module Invoices \<span>--fields="number:string, amount:money, due_on:date, client:belongsTo(Clients)" \</span><span>--with=export,import</span></p>
-            <p class="m-out"><CheckIcon class="m-ico" />backend/packages/Invoices <span>{{ m("files", { n: 34 }) }}</span></p>
-            <p class="m-out"><CheckIcon class="m-ico" />frontend/layers/invoices <span>{{ m("files", { n: 19 }) }}</span></p>
+            <p class="m-cmd"><b>$</b> php artisan kit:make-module Invoices \<span>--es="factura,facturas,f" \</span><span>--fields="number:string:es=Folio, amount:money:es=Monto, due_on:date:es=Vence, client:belongsTo(Clients):es=Cliente" \</span><span>--with=export,import</span></p>
+            <p class="m-out"><CheckIcon class="m-ico" />backend/packages/Invoices <span>{{ m("files", { n: 97 }) }}</span></p>
+            <p class="m-out"><CheckIcon class="m-ico" />frontend/layers/invoices <span>{{ m("files", { n: 48 }) }}</span></p>
             <p class="m-out"><CheckIcon class="m-ico" />{{ m("tests") }} <span>{{ m("testsCount") }}</span></p>
             <p class="m-acc-line"><CheckCircleIcon class="m-ico" />{{ m("done") }}</p>
             <p class="m-cmd"><b>$</b><i class="m-caret" /></p>

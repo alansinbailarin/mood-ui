@@ -214,7 +214,7 @@
         "commands": {
           "files": "{n} files",
           "tests": "Tests written",
-          "testsCount": "48 Pest, 13 Vitest",
+          "testsCount": "120 Pest, 77 Vitest",
           "title": "Invoices",
           "new": "New invoice",
           "number": "Number",
@@ -224,7 +224,7 @@
           "paid": "Paid",
           "sent": "Sent",
           "overdue": "Overdue",
-          "done": "Module ready: 53 files and 61 tests"
+          "done": "Module ready: 148 files and 197 tests"
         },
         "tours": {
           "domain": "northwind.yourapp.com/clients",

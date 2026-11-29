@@ -214,7 +214,7 @@
         "commands": {
           "files": "{n} archivos",
           "tests": "Pruebas escritas",
-          "testsCount": "48 Pest, 13 Vitest",
+          "testsCount": "120 Pest, 77 Vitest",
           "title": "Facturas",
           "new": "Nueva factura",
           "number": "Número",
@@ -224,7 +224,7 @@
           "paid": "Pagada",
           "sent": "Enviada",
           "overdue": "Vencida",
-          "done": "Módulo listo: 53 archivos y 61 pruebas"
+          "done": "Módulo listo: 148 archivos y 197 pruebas"
         },
         "tours": {
           "domain": "northwind.tuapp.com/clientes",
