@@ -26,9 +26,9 @@
  * - Rules: one accent per picture, as above; every animated word comes from i18n; `prefers-reduced-motion: reduce` turns it all off.
  *   Animations never change the box of anything (CLS 0, no overflow). The only scripted piece is the roles switch, flipped through mood-ui's own transition.
  */
-import { Avatar, Badge, Button, Switch } from "mood-ui";
+import { Avatar, Badge, Button, OTPInput, Switch } from "mood-ui";
 import { CheckIcon } from "@heroicons/vue/20/solid";
-import { CheckCircleIcon, LockClosedIcon, MapPinIcon, SparklesIcon } from "@heroicons/vue/24/solid";
+import { CheckCircleIcon, FingerPrintIcon, LockClosedIcon, MapPinIcon, SparklesIcon } from "@heroicons/vue/24/solid";
 import { useI18n } from "vue-i18n";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
@@ -41,8 +41,11 @@ const mp = (key: string, n: number) => t(`kit.landing.mock.${props.id}.${key}`, 
 const root = ref<HTMLElement | null>(null);
 const play = ref(false);
 const accOn = ref(true); // roles: the accent switch, turned on in the story
+const DIGITS = "462817";
+const code = ref(DIGITS); // sign-in: the two-factor code, typed digit by digit in the story
 let io: IntersectionObserver | null = null;
 let flip: ReturnType<typeof setTimeout> | undefined;
+let typing: ReturnType<typeof setTimeout>[] = [];
 onMounted(() => {
   if (!root.value || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   io = new IntersectionObserver(
@@ -50,6 +53,13 @@ onMounted(() => {
       clearTimeout(flip);
       play.value = !!e?.isIntersecting;
       accOn.value = true;
+      typing.forEach(clearTimeout);
+      typing = [];
+      code.value = DIGITS;
+      if (play.value && props.id === "signin") {
+        code.value = "";
+        [...DIGITS].forEach((_, i) => typing.push(setTimeout(() => (code.value = DIGITS.slice(0, i + 1)), 3300 + i * 200)));
+      }
       if (play.value && props.id === "roles") {
         accOn.value = false;
         flip = setTimeout(() => (accOn.value = true), 1500);
@@ -62,9 +72,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   io?.disconnect();
   clearTimeout(flip);
+  typing.forEach(clearTimeout);
 });
 
-const WIDE = ["tenancy", "tours"];
+const WIDE = ["tenancy", "signin", "tours"];
+const PROVIDERS = ["Google", "Microsoft", "Apple", "GitHub"] as const;
 const INVOICES = [
   { n: "INV-1042", c: "Northwind Dental", a: "1,280.00", s: "paid" },
   { n: "INV-1041", c: "Harbor Fitness", a: "640.50", s: "sent" },
@@ -294,6 +306,37 @@ const CLIENTS = [
         </div>
       </template>
 
+      <!-- Sign-in: the workspace's sign-in with its providers, a passkey, and the two-factor code filling in -->
+      <template v-else-if="id === 'signin'">
+        <div class="m-float m-float--tl m-twofa m-acc-surface">
+          <div class="m-two"><b class="t-h">{{ m("twofaTitle") }}</b><span class="t-m">{{ m("twofaSub") }}</span></div>
+          <OTPInput :model-value="code" size="small" readonly :aria-label="m('twofaTitle')" />
+          <p class="t-m m-ok"><CheckCircleIcon class="m-ico" />{{ m("verified") }}</p>
+        </div>
+        <div class="m-main m-win m-si">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">{{ m("domain") }}</span></div>
+          <div class="m-si-head">
+            <Avatar initials="ND" size="medium" />
+            <b class="t-h">{{ m("title") }}</b>
+            <span class="t-m">Northwind Dental</span>
+          </div>
+          <div class="m-si-body">
+            <span class="t-m">{{ m("with") }}</span>
+            <div class="m-si-prov">
+              <Button v-for="p in PROVIDERS" :key="p" size="xs" variant="outline" full-width>{{ p }}</Button>
+            </div>
+            <p class="m-or t-m"><i />{{ m("or") }}<i /></p>
+            <div class="m-si-field t-b">ana@northwind.com</div>
+            <Button size="xs" variant="outline" full-width>{{ m("sendCode") }}</Button>
+          </div>
+        </div>
+        <div class="m-float m-float--br m-pass">
+          <span class="m-tile"><FingerPrintIcon class="m-ico" /></span>
+          <div class="m-two"><b class="t-b">{{ m("passkeyTitle") }}</b><span class="t-m">{{ m("passkeySub") }}</span></div>
+          <CheckIcon class="m-ico" />
+        </div>
+      </template>
+
       <!-- Branches: the map with the branches, and the list with their hours -->
       <template v-else-if="id === 'branches'">
         <div class="m-main m-map">
@@ -505,6 +548,19 @@ const CLIENTS = [
 .kit-stage[data-play] .m-bars span, .kit-stage[data-play] .m-bars b { animation: k-fade 300ms var(--k-ease) 2500ms backwards; }
 .kit-stage[data-play] .m-ask { animation: k-slide 500ms var(--k-ease) 3300ms backwards; }
 
+/* Sign-in: the page, the passkey prompt, then the two-factor code types itself and is verified */
+.kit-stage[data-play] .kit-in--signin .m-si { animation: k-rise 400ms var(--k-ease) 100ms backwards; }
+.kit-stage[data-play] .m-si-prov > * { animation: k-rise 300ms var(--k-ease) backwards; }
+.kit-stage[data-play] .m-si-prov > :nth-child(1) { animation-delay: 300ms; }
+.kit-stage[data-play] .m-si-prov > :nth-child(2) { animation-delay: 400ms; }
+.kit-stage[data-play] .m-si-prov > :nth-child(3) { animation-delay: 500ms; }
+.kit-stage[data-play] .m-si-prov > :nth-child(4) { animation-delay: 600ms; }
+.kit-stage[data-play] .m-si-field, .kit-stage[data-play] .m-si-body > :last-child { animation: k-rise 300ms var(--k-ease) 800ms backwards; }
+.kit-stage[data-play] .m-pass { animation: k-slide 500ms var(--k-ease) 1300ms backwards; }
+.kit-stage[data-play] .m-pass > .m-ico { animation: k-pop 300ms var(--k-ease) 2200ms backwards; }
+.kit-stage[data-play] .m-twofa { animation: k-open 400ms var(--k-ease) 2800ms backwards; }
+.kit-stage[data-play] .m-ok { animation: k-fade 400ms var(--k-ease) 4600ms backwards; }
+
 @media (prefers-reduced-motion: reduce) {
   .kit-stage *, .kit-stage *::before, .kit-stage *::after { animation: none !important; }
 }
@@ -695,6 +751,29 @@ const CLIENTS = [
 .m-sat.is-on { background: var(--primary); box-shadow: 0 0 0 2px var(--popover), 0 0 0 4px var(--foreground); }
 .m-cor { width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--muted-foreground); border-radius: min(var(--c), 50%); opacity: .5; }
 .m-cor.is-on { border-color: var(--foreground); opacity: 1; }
+
+/* Sign-in */
+.m-si-head { display: flex; flex-direction: column; align-items: center; gap: .125rem; padding: 1rem .875rem .75rem; }
+.m-si-head .t-h { margin-top: .375rem; }
+.m-si-body { display: flex; flex-direction: column; gap: .5rem; padding: 0 .875rem calc(var(--ov) + .625rem); }
+.m-si-prov { display: grid; grid-template-columns: 1fr 1fr; gap: .375rem; }
+.m-or { display: flex; align-items: center; gap: .625rem; }
+.m-or i { flex: 1; height: 1px; background: var(--border); }
+.m-si-field { display: flex; align-items: center; height: 2.25rem; padding-inline: .75rem; border: 1px solid var(--border); border-radius: var(--k-s); background: var(--background); }
+.m-twofa { display: flex; flex-direction: column; gap: .625rem; width: 17rem; padding: .875rem; }
+.m-twofa :deep(.modo-field-wrapper) { flex: 1 1 0; min-width: 0; }
+.m-twofa :deep(.modo-field-wrapper > div), .m-twofa :deep([role="group"]) { gap: .375rem; }
+.m-ok { display: flex; align-items: center; gap: .375rem; }
+.m-pass { display: flex; align-items: center; gap: .75rem; width: 18rem; padding: .75rem .875rem; }
+.m-pass .m-two { flex: 1; }
+.m-tile { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border-radius: var(--k-s); background: var(--muted); }
+.m-tile .m-ico { width: 1.25rem; height: 1.25rem; }
+@container (min-width: 721px) {
+  .kit-in--signin { align-items: center; }
+  .kit-in--signin .m-main { width: 22rem; }
+  .kit-in--signin .m-float--tl { align-self: auto; transform: translateX(-12rem); }
+  .kit-in--signin .m-float--br { align-self: auto; transform: translateX(11.5rem); }
+}
 
 /* Branches */
 .m-map { height: 11rem; background: color-mix(in oklab, var(--muted) 60%, var(--card)); }
