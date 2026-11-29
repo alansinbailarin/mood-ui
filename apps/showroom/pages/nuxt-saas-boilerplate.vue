@@ -8,7 +8,7 @@
 import { Button, Tooltip, Typography } from "mood-ui";
 import { ArrowRightIcon, PlusIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
-import { KIT_BUY_URL, KIT_FAQ_IDS, KIT_PRICE_USD, KIT_SUPPORT_EMAIL, KIT_TECH } from "~/utils/kit-config";
+import { KIT_BUY_URL, KIT_FAQ_IDS, KIT_PLANS, KIT_SUPPORT_EMAIL, KIT_TECH } from "~/utils/kit-config";
 import { KIT_LANDING, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
 
 // The whole width, with the site's header and no docs sidebar: the header's Docs button leads to the kit's docs.
@@ -65,14 +65,15 @@ useSchemaOrg([
     inLanguage: ["en", "es"],
     keywords:
       "nuxt saas boilerplate, vue saas boilerplate, laravel nuxt saas starter kit, laravel vue saas starter kit, multi-tenant saas boilerplate, nuxt saas template",
-    // Price and checkout link come from utils/kit-config.ts.
-    offers: {
+    // Prices and checkout links come from utils/kit-config.ts. A plan without a Polar link yet has no url.
+    offers: KIT_PLANS.map((plan) => ({
       "@type": "Offer",
-      url: KIT_BUY_URL,
+      name: plan.id.charAt(0).toUpperCase() + plan.id.slice(1),
+      ...(plan.url ? { url: plan.url } : {}),
       priceCurrency: "USD",
-      ...(KIT_PRICE_USD ? { price: KIT_PRICE_USD } : {}),
+      price: String(plan.price),
       availability: "https://schema.org/InStock",
-    },
+    })),
   },
   {
     "@type": "FAQPage",
@@ -114,6 +115,8 @@ function go(e: MouseEvent, path: string) {
     </section>
 
     <KitLandingCards />
+
+    <KitLandingPricing />
 
     <!-- Who -->
     <section class="px-3 py-12 sm:px-4 lg:px-6" aria-labelledby="kit-for">

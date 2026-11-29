@@ -6,6 +6,12 @@
  */
 export const KIT_BUY_URL = "https://buy.polar.sh/polar_cl_JH81D3Yqkdb3aHHKX45X2u21jOSk5EypVt7AV0taXXZ";
 export const KIT_PRICE_USD: string | null = "99";
+/**
+ * Polar checkout links of the Team and Company plans. TODO: paste them when the products exist in Polar. While one is
+ * empty, its button on the landing is disabled and says "Muy pronto" / "Coming soon".
+ */
+export const POLAR_TEAM_URL = "";
+export const POLAR_COMPANY_URL = "";
 /** The live demo: a full install that resets every day at 04:00 Tijuana time. */
 export const KIT_DEMO_URL = "https://demo.mood-ui.com";
 export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
@@ -33,6 +39,24 @@ export const KIT_CARDS: KitCard[] = [
   { id: "branches", size: "small", slug: "packages/branches" },
   { id: "ai", size: "large", path: "/kit/add-ons/ai" },
 ];
+/**
+ * The plans on the landing, in display order. `price` is what the checkout charges today (Individual: the launch price,
+ * `was` the regular one), `url` the Polar link, empty while it does not exist. The words are under `kit.landing.pricing.<id>`.
+ */
+export interface KitPlan {
+  id: "individual" | "team" | "company";
+  price: number;
+  was?: number;
+  url: string;
+  featured?: boolean;
+}
+export const KIT_PLANS: KitPlan[] = [
+  { id: "individual", price: 99, was: 149, url: KIT_BUY_URL, featured: true },
+  { id: "team", price: 349, url: POLAR_TEAM_URL },
+  { id: "company", price: 799, url: POLAR_COMPANY_URL },
+];
+/** What every plan includes, shown once under the cards: `kit.landing.pricing.includes.<id>`. */
+export const KIT_PLAN_INCLUDES = ["payment", "updates", "projects", "repo", "key"] as const;
 /** The "and also" list under the cards, in display order: words under `kit.landing.extras.<id>`. */
 export const KIT_EXTRA_IDS = [
   "mobile",
@@ -58,6 +82,8 @@ export const KIT_FAQ_IDS = [
   "agents",
   "demo",
   "license",
+  "plans",
+  "developers",
   "refunds",
   "support",
 ] as const;
@@ -65,6 +91,7 @@ export const KIT_FAQ_IDS = [
 export const KIT_TERMS_IDS = [
   "license",
   "price",
+  "extra",
   "payment",
   "delivery",
   "refunds",

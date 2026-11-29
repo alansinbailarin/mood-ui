@@ -5,7 +5,7 @@
  * the way to buy and to the live demo, a note, and the product rising from the panel's bottom edge.
  */
 import { Avatar, AvatarGroup, Button, Tooltip, Typography } from "mood-ui";
-import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/vue/24/outline";
+import { ArrowDownIcon, ArrowRightIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
 import { KIT_BUY_URL, KIT_DEMO_URL } from "~/utils/kit-config";
 
@@ -19,13 +19,11 @@ const PROOF = ["AG", "MR", "LS"] as const;
     <p class="bg-primary text-primary-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 text-center text-sm">
       <span>{{ t("kit.landing.announcement.text") }}</span>
       <a
-        :href="KIT_BUY_URL"
-        target="_blank"
-        rel="nofollow noopener"
+        href="#pricing"
         class="inline-flex items-center gap-1 font-semibold underline underline-offset-4 hover:no-underline"
       >
         {{ t("kit.landing.announcement.cta") }}
-        <ArrowUpRightIcon class="size-4" aria-hidden="true" />
+        <ArrowDownIcon class="size-4" aria-hidden="true" />
       </a>
     </p>
 

@@ -58,7 +58,15 @@
         },
         "license": {
           "q": "¿Cómo se licencia y se entrega?",
-          "a": "Un solo pago de 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores. Lo usas en todos tus proyectos y en los de tus clientes, sin límite, y todas las versiones futuras están incluidas. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
+          "a": "Un solo pago, sin suscripción. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, y cubre a 1 desarrollador. Team cuesta 349 USD para hasta 5 desarrolladores. Company cuesta 799 USD para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Todos los planes incluyen proyectos ilimitados, tuyos y de tus clientes, y todas las versiones futuras. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
+        },
+        "plans": {
+          "q": "¿Qué plan necesito?",
+          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Individual. Hasta 5, Team. Una empresa con más de 5 desarrolladores, Company. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49 USD, se venden aparte y funcionan con cualquiera de ellos."
+        },
+        "developers": {
+          "q": "¿Cómo agrego a los demás desarrolladores en Team o Company?",
+          "a": "Compra el plan y escribe a support{'@'}mood-ui.com con sus usuarios de GitHub. Los agregamos al repositorio privado a mano, así que no es instantáneo. Team cubre hasta 5 desarrolladores, y Company cubre cualquier número de desarrolladores de una empresa."
         },
         "refunds": {
           "q": "¿Puedo pedir un reembolso?",
@@ -66,14 +74,14 @@
         },
         "support": {
           "q": "¿Cómo funciona el soporte?",
-          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. Es con el mejor esfuerzo y no prometemos un tiempo de respuesta."
+          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. En Individual y Team respondemos en días hábiles. Company tiene soporte prioritario, que se responde antes que los demás."
         }
       },
       "ctaTitle": "Pruébalo antes de decidir",
       "ctaBody": "La forma más rápida es la documentación: Getting started te lleva a un workspace en marcha, con el usuario de demo, en tu propia máquina.",
       "announcement": {
-        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD",
-        "cta": "Comprar en Polar"
+        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD. Los planes Team y Company, desde 349 USD",
+        "cta": "Ver los planes"
       },
       "docsButton": "Documentación",
       "docsTooltip": "Abrir la documentación del kit",
@@ -322,6 +330,42 @@
           "records": "Registros DNS",
           "cert": "Certificado emitido, se renueva solo"
         }
+      },
+      "pricing": {
+        "title": "Un solo pago, todas las versiones futuras",
+        "subtitle": "Elige según cuántos desarrolladores van a trabajar con el kit. El código, las actualizaciones y los proyectos son los mismos en todos los planes.",
+        "individual": {
+          "name": "Individual",
+          "badge": "Precio de lanzamiento",
+          "who": "1 desarrollador",
+          "wasLabel": "Precio normal",
+          "note": "99 USD es el descuento de lanzamiento para los primeros 100 compradores. Después el precio es de 149 USD.",
+          "cta": "Comprar Individual"
+        },
+        "team": {
+          "name": "Team",
+          "who": "Hasta 5 desarrolladores",
+          "note": "Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de los demás desarrolladores.",
+          "cta": "Comprar Team"
+        },
+        "company": {
+          "name": "Company",
+          "who": "Desarrolladores ilimitados en una empresa",
+          "note": "Soporte prioritario y factura. Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de tus desarrolladores.",
+          "cta": "Comprar Company"
+        },
+        "soon": "Muy pronto",
+        "soonTooltip": "Este plan todavía no está a la venta",
+        "includesTitle": "Todos los planes incluyen",
+        "includes": {
+          "payment": "Un solo pago, sin suscripción",
+          "updates": "Todas las versiones futuras, de por vida",
+          "projects": "Proyectos ilimitados, para ti y para tus clientes",
+          "repo": "Acceso de lectura al repositorio privado de GitHub",
+          "key": "Una clave de licencia"
+        },
+        "addons": "Los add-ons se venden aparte y funcionan con cualquier plan. {ai} cuesta 49 USD.",
+        "addonsLink": "Mood Kit AI"
       }
     },
     "templatesCard": {
@@ -344,16 +388,20 @@
         "title": "Qué compras",
         "body": "Una licencia de Mood Kit, tal como está escrita en el archivo LICENSE del repositorio del kit. Ese archivo es el texto completo y el que manda. Esta página solo lo resume.",
         "points": {
-          "payment": "Un solo pago, y la licencia es perpetua.",
-          "products": "Todos los productos finales que quieras, para ti o para tus clientes.",
-          "developers": "Cada desarrollador que trabaje en esos productos finales puede usar el kit para ese trabajo.",
-          "redistribution": "No puedes redistribuir el kit como plantilla, boilerplate o starter kit.",
-          "updates": "Todas las versiones futuras están incluidas de por vida. Los módulos y complementos que se venden aparte, como Booking, no forman parte del kit."
+          "payment": "Un solo pago, sin suscripción. La licencia es perpetua.",
+          "products": "Proyectos ilimitados, para ti y para tus clientes.",
+          "developers": "El plan define cuántos desarrolladores pueden usar el kit: 1 en Individual, hasta 5 en Team y cualquier número dentro de una empresa en Company.",
+          "redistribution": "No puedes revender ni redistribuir el código fuente del kit, ni como plantilla, boilerplate o starter kit.",
+          "updates": "Todas las versiones futuras están incluidas de por vida, en todos los planes. Los add-ons que se venden aparte, como Mood Kit AI, no forman parte del kit."
         }
       },
       "price": {
         "title": "Precio",
-        "body": "Un solo pago en USD, con el precio que ves al pagar. El precio es de 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores."
+        "body": "Un solo pago en USD, con el precio que ves al pagar. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Team cuesta 349 USD, para hasta 5 desarrolladores. Company cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49 USD."
+      },
+      "extra": {
+        "title": "Desarrolladores adicionales en Team y Company",
+        "body": "El pago da acceso a la cuenta de GitHub de quien compra. Para agregar a los demás desarrolladores, escribe a {email} después de pagar y manda sus usuarios de GitHub. Los agregamos al repositorio privado a mano, hasta 5 en Team y cualquier número dentro de una empresa en Company."
       },
       "payment": {
         "title": "Pago e impuestos",
@@ -369,7 +417,7 @@
       },
       "support": {
         "title": "Soporte",
-        "body": "El soporte es por correo, en español o inglés, con el mejor esfuerzo. No prometemos un tiempo de respuesta. Escribe a {email}."
+        "body": "El soporte es por correo, en español o inglés. Individual y Team se responden en días hábiles. Company tiene soporte prioritario, que se responde antes que los de los otros planes. Escribe a {email}."
       },
       "changes": {
         "title": "Cambios en estos términos",
