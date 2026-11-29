@@ -15,7 +15,7 @@
     "landing": {
       "seo": {
         "title": "Boilerplate SaaS con Vue, Nuxt y Laravel: kit multi-tenant",
-        "description": "Kit de inicio SaaS con Laravel y Nuxt: workspaces en subdominios aislados con row-level security de Postgres, roles, Stripe, notificaciones y panel de admin.",
+        "description": "Kit de inicio SaaS con Laravel y Nuxt: workspaces aislados con row-level security de Postgres, acceso social y con passkey, 2FA, roles, Stripe y panel de admin.",
         "ogTitle": "Mood Kit: kit SaaS con Laravel y Vue/Nuxt"
       },
       "ctaDocs": "Leer la documentación",
@@ -43,6 +43,10 @@
         "isolation": {
           "q": "¿Cómo se aíslan los tenants?",
           "a": "Todos los workspaces comparten una base de datos. Cada tabla de tenant tiene una política de row-level security, la app se conecta con un rol que no puede saltársela, y php artisan tenancy:verify-rls hace fallar el despliegue si la configuración permitiría filtrar filas. Un where olvidado no muestra los datos de otro cliente."
+        },
+        "signin": {
+          "q": "¿Trae inicio de sesión social, passkeys y verificación en dos pasos?",
+          "a": "Sí, todo incluido y apagado hasta que lo enciendes. Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X y cualquier proveedor OpenID Connect, un código por correo, passkeys y verificación en dos pasos con una app de autenticación o una passkey. Pones las llaves de cada proveedor en .env y lo enciendes desde el admin de la plataforma. Cada workspace elige además qué proveedores pueden usar sus clientes en el portal. Con todo apagado, el inicio de sesión es correo y contraseña."
         },
         "requirements": {
           "q": "¿Qué necesito para correrlo?",
@@ -83,7 +87,7 @@
         "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD. Los planes Equipo y Empresa, desde 349 USD",
         "cta": "Ver los planes"
       },
-      "docsButton": "Documentación",
+      "docsButton": "Docs",
       "docsTooltip": "Abrir la documentación del kit",
       "hero": {
         "proof": "Ya lo usan más de 20 creadores",
@@ -97,7 +101,7 @@
         "title": "Hecho con herramientas que ya conoces"
       },
       "capabilitiesTitle": "Todo lo que tu SaaS necesita ya viene armado",
-      "capabilitiesSubtitle": "Cobros, equipos, permisos, sucursales y una página pública por negocio, con comandos para que tu agente agregue el resto sin romper nada",
+      "capabilitiesSubtitle": "Inicio de sesión, cobros, equipos, permisos, sucursales y una página pública por negocio, con comandos para que tu agente agregue el resto sin romper nada",
       "cardTooltip": "Abrir la documentación",
       "extrasTitle": "Y además",
       "extrasSubtitle": "Lo demás que trae el kit, sin instalar nada aparte",
@@ -155,6 +159,12 @@
           "text": "Cada negocio tiene su workspace en su propio subdominio, con su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic. La seguridad por filas de Postgres hace que cada workspace solo vea las suyas, y miles de pruebas cuidan que siga así",
           "alt": "Un negocio en su propio subdominio, el selector entre workspaces y el comando que verifica el aislamiento, resaltado",
           "link": "Ver cómo funciona"
+        },
+        "signin": {
+          "title": "Inicio de sesión",
+          "text": "Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X y cualquier proveedor OpenID Connect, un código de seis dígitos por correo y passkeys, todo incluido. La verificación en dos pasos usa una app de autenticación o una passkey, con 10 códigos de recuperación, y cada workspace elige pedirla a nadie, a sus administradores o a todos. Tú enciendes cada forma desde el admin de la plataforma, y con todo apagado el inicio de sesión funciona como siempre",
+          "alt": "El inicio de sesión de un workspace con sus proveedores, una passkey y un código de seis dígitos de verificación en dos pasos que se completa, resaltado",
+          "link": "Ver cómo se configura"
         },
         "domains": {
           "title": "Dominios propios",
@@ -321,6 +331,18 @@
           "pastDue": "Vencido",
           "signedIn": "Entraste como miembro de Northwind Dental",
           "leave": "Salir"
+        },
+        "signin": {
+          "domain": "northwind.tuapp.com/login",
+          "title": "Iniciar sesión",
+          "with": "Continuar con",
+          "or": "o",
+          "sendCode": "Enviarme un código",
+          "passkeyTitle": "Passkey",
+          "passkeySub": "Huella o rostro del dispositivo",
+          "twofaTitle": "Código de dos pasos",
+          "twofaSub": "De tu app de autenticación",
+          "verified": "Verificado, 10 códigos de recuperación"
         },
         "domains": {
           "waiting": "Esperando DNS",

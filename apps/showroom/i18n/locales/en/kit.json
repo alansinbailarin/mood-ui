@@ -15,7 +15,7 @@
     "landing": {
       "seo": {
         "title": "Vue and Nuxt SaaS Boilerplate with a Laravel API",
-        "description": "Laravel + Nuxt SaaS starter kit: multi-tenant workspaces on subdomains with Postgres row-level security, roles, Stripe billing, notifications and an admin.",
+        "description": "Laravel + Nuxt SaaS starter kit: multi-tenant workspaces with Postgres row-level security, social and passkey sign-in, 2FA, roles, Stripe billing and an admin.",
         "ogTitle": "Mood Kit: Laravel + Vue/Nuxt SaaS starter kit"
       },
       "ctaDocs": "Read the docs",
@@ -43,6 +43,10 @@
         "isolation": {
           "q": "How are tenants isolated?",
           "a": "All workspaces share one database. Every tenant table has a row-level security policy, the app connects as a role that cannot bypass it, and php artisan tenancy:verify-rls fails the deploy if the setup could let rows leak. A forgotten where clause does not show another customer's data."
+        },
+        "signin": {
+          "q": "Does it have social login, passkeys and two-factor?",
+          "a": "Yes, all included and off until you switch them on. Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X and any OpenID Connect provider, a code by email, passkeys, and two-factor with an authenticator app or a passkey. You put each provider's keys in .env and turn it on from the platform admin. Each workspace also picks which providers its clients can use in the portal. With everything off, sign-in is email and password."
         },
         "requirements": {
           "q": "What do I need to run it?",
@@ -97,7 +101,7 @@
         "title": "Built on tools you already know"
       },
       "capabilitiesTitle": "Everything your SaaS needs comes built in",
-      "capabilitiesSubtitle": "Billing, teams, permissions, branches and a public page per business, with commands so your agent adds the rest without breaking anything",
+      "capabilitiesSubtitle": "Sign-in, billing, teams, permissions, branches and a public page per business, with commands so your agent adds the rest without breaking anything",
       "cardTooltip": "Open the docs",
       "extrasTitle": "And also",
       "extrasSubtitle": "The rest of what comes in the kit, with nothing else to install",
@@ -155,6 +159,12 @@
           "text": "Each business gets its workspace on its own subdomain, with its brand and team, and one person can belong to several and switch in a click. Postgres row-level security keeps every workspace to its own rows, and thousands of tests make sure it stays that way",
           "alt": "A business on its own subdomain, the switcher between workspaces, and the command that checks the isolation, highlighted",
           "link": "See how it works"
+        },
+        "signin": {
+          "title": "Sign-in",
+          "text": "Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X and any OpenID Connect provider, a six digit code by email and passkeys, all included. Two-factor uses an authenticator app or a passkey, with 10 recovery codes, and each workspace asks it of nobody, its administrators or everyone. You switch each way on from the platform admin, and with everything off sign-in works as it always did",
+          "alt": "A workspace's sign-in with its providers, a passkey prompt, and a six digit two-factor code filling in, highlighted",
+          "link": "See how to set it up"
         },
         "domains": {
           "title": "Custom domains",
@@ -321,6 +331,18 @@
           "pastDue": "Past due",
           "signedIn": "Signed in as a member of Northwind Dental",
           "leave": "Leave"
+        },
+        "signin": {
+          "domain": "northwind.yourapp.com/login",
+          "title": "Sign in",
+          "with": "Continue with",
+          "or": "or",
+          "sendCode": "Email me a code",
+          "passkeyTitle": "Passkey",
+          "passkeySub": "Fingerprint or face on this device",
+          "twofaTitle": "Two-factor code",
+          "twofaSub": "From your authenticator app",
+          "verified": "Verified, 10 recovery codes"
         },
         "domains": {
           "waiting": "Waiting for DNS",

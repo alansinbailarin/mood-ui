@@ -29,6 +29,7 @@ export interface KitCard {
 }
 export const KIT_CARDS: KitCard[] = [
   { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
+  { id: "signin", size: "wide", slug: "guides/set-up-sign-in" },
   { id: "payments", size: "large", slug: "packages/billing" },
   { id: "commands", size: "small", slug: "guides/build-a-module" },
   { id: "tours", size: "wide", slug: "guides/add-a-tour" },
@@ -78,6 +79,7 @@ export const KIT_FAQ_IDS = [
   "template",
   "why",
   "isolation",
+  "signin",
   "requirements",
   "agents",
   "demo",
