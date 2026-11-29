@@ -991,6 +991,10 @@
           "customCell": {
             "title": "Slot de celda personalizada",
             "desc": "Usa el slot #cell-{key} para renderizar cualquier contenido dentro de una columna. El slot expone \\{ row, value, index \\}."
+          },
+          "emptyWide": {
+            "title": "Estado vacío, muchas columnas",
+            "desc": "En pantallas angostas el mensaje vacío queda centrado en la parte visible de la tabla, no en todo el ancho que se desplaza."
           }
         },
         "types": {

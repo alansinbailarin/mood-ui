@@ -163,6 +163,10 @@ export interface Table<TRow = any> {
   reorderable?: boolean;
 }`;
 
+const emptyWideCode = `<Table :data="[]" :columns="wideCols" row-key="id" overflow="scroll">
+  <template #empty>Nothing to show yet</template>
+</Table>`;
+
 const cols = [
   { key: "name", header: "Nombre", accessor: (r: Person) => r.name },
   { key: "role", header: "Rol", accessor: (r: Person) => r.role },
@@ -175,6 +179,16 @@ const cols = [
     sortable: true,
   },
 ];
+
+const wideCols = [
+  { key: "name", header: "Dominio", accessor: (r: Person) => r.name },
+  { key: "role", header: "Estado", accessor: (r: Person) => r.role },
+  { key: "country", header: "Región", accessor: (r: Person) => r.country },
+  { key: "salary", header: "Certificado", accessor: (r: Person) => r.salary },
+  { key: "dns", header: "Registro DNS", accessor: (r: Person) => r.name },
+  { key: "checked", header: "Última revisión", accessor: (r: Person) => r.name },
+  { key: "owner", header: "Responsable", accessor: (r: Person) => r.name },
+].map((c) => ({ ...c, minWidth: 160 }));
 
 const sortableCols = cols.map((c) => ({ ...c, sortable: true }));
 
@@ -1270,6 +1284,26 @@ const slotsList = computed<SlotDoc[]>(() => [
             :loading-rows="4"
           />
         </div>
+      </ComponentPreview>
+
+      <ComponentPreview
+        :title="t('pages.data-display.table.examples.emptyWide.title')"
+        :description="t('pages.data-display.table.examples.emptyWide.desc')"
+        :code="emptyWideCode"
+      >
+        <Table
+          :data="[]"
+          :columns="wideCols"
+          row-key="id"
+          overflow="scroll"
+        >
+          <template #empty>
+            <div class="flex flex-col items-center gap-1">
+              <span class="text-body-lg text-foreground">{{ t('pages.data-display.table.examples.emptyWide.title') }}</span>
+              <span class="text-caption">{{ t('pages.data-display.table.examples.emptyWide.desc') }}</span>
+            </div>
+          </template>
+        </Table>
       </ComponentPreview>
 
       <ComponentPreview
