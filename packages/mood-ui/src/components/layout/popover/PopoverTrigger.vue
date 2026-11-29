@@ -27,7 +27,7 @@ const ownTriggerId = `${popoverId}-trigger`
 // color only shows through on `danger` or the filled variants.
 const neutralOutlineClass = computed(() =>
   props.variant === 'outline' && color.value !== 'danger'
-    ? 'bg-card !border-border !text-foreground hover:!bg-card active:!bg-accent focus-visible:!ring-ring'
+    ? 'bg-card !border-input hover:!border-input-hover !text-foreground hover:!bg-card active:!bg-accent focus-visible:!ring-ring'
     : '',
 )
 

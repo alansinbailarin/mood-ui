@@ -234,7 +234,7 @@
                                     'shrink-0 inline-flex items-center justify-center w-4 h-4 rounded border transition-colors duration-fast ease-standard', 
                                     isSelected(opt.value) 
                                         ? [checkFillClass, 'border-transparent'] 
-                                        : 'border-border bg-transparent', 
+                                        : 'border-input bg-transparent', 
                                 ]" 
                                 aria-hidden="true" 
                             > 
@@ -364,6 +364,7 @@ const { wrapperVariantClasses, radiusClasses } = useFieldClasses({
     stateColor, 
     hasError, 
     radius, 
+    radiusKind: 'grow', 
     forceFocus: () => isOpen.value, 
     halo: () => props.halo, 
 }); 

@@ -17,7 +17,7 @@
                     :class="[
                         triggerSurfaceClass,
                         triggerVariant === 'outline' && props.color !== 'danger'
-                            ? '!border-border !text-foreground hover:!bg-card active:!bg-accent focus-visible:!ring-ring'
+                            ? '!border-input hover:!border-input-hover !text-foreground hover:!bg-card active:!bg-accent focus-visible:!ring-ring'
                             : '',
                     ]"
                     aria-haspopup="menu"

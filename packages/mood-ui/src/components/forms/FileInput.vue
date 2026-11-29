@@ -254,6 +254,8 @@ const {
 const { wrapperVariantClasses, radiusClasses } = useFieldClasses({ 
     variant: () => props.variant, 
     stateColor, hasError, radius, 
+    // The drop zone is a big box: `radius="full"` caps at a card-like radius.
+    radiusKind: () => (props.dropzoneVariant === 'area' ? 'surface' : 'control'), 
     forceFocus: () => isDragOver.value, 
     halo: () => props.halo, 
 }); 
@@ -604,7 +606,7 @@ const progressFillClass = computed(() =>
 /** Wrapper classes when `dashed=true` (overrides the field variant entirely). */ 
 const dashedWrapperClasses = computed(() => { 
     // Border stays neutral; only error state gets a colored border. 
-    const borderTint = hasError.value ? 'border-destructive/50' : 'border-border'; 
+    const borderTint = hasError.value ? 'border-destructive/50' : 'border-input not-[.cursor-not-allowed]:not-focus-within:hover:border-input-hover'; 
     return [ 
         'border-2 border-dashed', 
         borderTint, 
@@ -617,7 +619,8 @@ const itemRadiusClass = computed(() => {
         case 'none': return 'rounded-none'; 
         case 'small': return 'rounded-sm'; 
         case 'large': return 'rounded-lg'; 
-        case 'full': return 'rounded-xl'; 
+        // File chips are inner controls: they take the full pill.
+        case 'full': return 'rounded-full pl-3'; 
         default: return 'rounded-md'; 
     } 
 }); 
@@ -626,7 +629,7 @@ const itemThumbRadiusClass = computed(() => {
         case 'none': return 'rounded-none'; 
         case 'small': return 'rounded-sm'; 
         case 'large': return 'rounded-md'; 
-        case 'full': return 'rounded-lg'; 
+        case 'full': return 'rounded-full'; 
         default: return 'rounded-md'; 
     } 
 }); 

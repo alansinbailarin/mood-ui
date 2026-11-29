@@ -225,7 +225,7 @@ const colorClasses = computed(() => {
         ? "text-background bg-gradient-to-r from-foreground via-foreground/90 to-foreground/90 hover:from-foreground/90 hover:via-foreground/80 hover:to-foreground/80 active:from-foreground/80 active:via-foreground/70 active:to-foreground/70 disabled:opacity-40"
         : "text-background bg-foreground hover:bg-foreground/90 active:bg-foreground/80 disabled:opacity-40",
       outline:
-        "border-border text-foreground hover:bg-muted active:bg-muted-hover disabled:text-muted-foreground disabled:border-border disabled:bg-muted/60",
+        "border-input hover:border-input-hover text-foreground hover:bg-muted active:bg-muted-hover disabled:text-muted-foreground disabled:border-input disabled:bg-muted/60",
       ghost:
         "text-foreground bg-muted hover:bg-muted-hover active:bg-accent-hover disabled:text-muted-foreground disabled:bg-muted/60",
       text: "text-foreground hover:bg-muted active:bg-muted-hover disabled:text-muted-foreground",

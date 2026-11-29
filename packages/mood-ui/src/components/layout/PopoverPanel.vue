@@ -11,7 +11,7 @@
                 :aria-labelledby="labelledBy" 
                 :style="mergedStyle" 
                 :class="[
-                    'modo-popover flex flex-col overflow-hidden bg-popover text-popover-foreground border border-border shadow-lg',
+                    'modo-popover flex flex-col overflow-hidden bg-popover text-popover-foreground border border-input shadow-lg',
                     radiusClass,
                     $attrs.class,
                 ]"

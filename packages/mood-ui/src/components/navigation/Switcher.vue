@@ -17,7 +17,7 @@
       :disabled="disabled"
       :class="[
         'inline-flex items-center gap-3 px-3 py-2 text-left transition-colors',
-        'border bg-card text-card-foreground border-border',
+        'border bg-card text-card-foreground border-input hover:border-input-hover',
         'hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
         radiusClass,
         fullWidth ? 'w-full' : '',
@@ -97,7 +97,7 @@
             :placeholder="resolvedSearchPlaceholder"
             :aria-controls="listboxId"
             :aria-activedescendant="activeDescendantId"
-            class="w-full px-2 py-1.5 text-body bg-background border border-border rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            class="w-full px-2 py-1.5 text-body bg-background border border-input rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             @keydown="onSearchKeydown"
           />
         </div>

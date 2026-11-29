@@ -116,6 +116,7 @@ const { wrapperVariantClasses, radiusClasses } = useFieldClasses({
     stateColor,
     hasError,
     radius,
+    radiusKind: 'grow',
     halo: () => props.halo,
 });
 

@@ -78,7 +78,7 @@ describe("Menu", () => {
     const wrapper = mountMenu();
     const trigger = wrapper.get("button");
     expect(trigger.classes()).toContain("modo-morph-trigger");
-    expect(trigger.classes()).toContain("!border-border");
+    expect(trigger.classes()).toContain("!border-input");
     expect(trigger.attributes("aria-haspopup")).toBe("menu");
   });
 
