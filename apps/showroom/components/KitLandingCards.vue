@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * What the kit does: a grid of cards (one wide, then rows of a large and a small one that swap sides), each with
+ * What the kit does: a grid of cards (wide ones across the row, between rows of a large and a small one that swap sides), each with
  * a drawn mockup, a title, a sentence and a link to its docs, then the "and also" list of everything else. Cards, sizes and links live
  * in utils/kit-config.ts; the words under `kit.landing.cards` and `kit.landing.extras`.
  */
@@ -13,7 +13,6 @@ import {
   ChartBarSquareIcon,
   CubeTransparentIcon,
   DevicePhoneMobileIcon,
-  FlagIcon,
   LanguageIcon,
   MagnifyingGlassIcon,
   ServerStackIcon,
@@ -33,7 +32,6 @@ const shape = useKitShape();
 
 const SPAN = { wide: "md:col-span-12", large: "md:col-span-7", small: "md:col-span-5" } as const;
 const ICONS: Record<(typeof KIT_EXTRA_IDS)[number], Component> = {
-  tours: FlagIcon,
   mobile: DevicePhoneMobileIcon,
   dashboard: ChartBarSquareIcon,
   notifications: BellAlertIcon,

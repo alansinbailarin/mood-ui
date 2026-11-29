@@ -97,63 +97,65 @@
         "commands": {
           "title": "Commands made for your AI agent",
           "text": "kit:make-module builds a whole module with fields of any type, relations, export, import and a limit per plan, tests included. kit:make-block adds a block to the public page, kit:add-locale a new language, and kit:make-field or kit:remove-module change a module later",
-          "alt": "A terminal generating the invoices module and the module's table already working",
+          "alt": "A terminal generating the invoices module, with the module ready line highlighted, and the module's table already working",
           "link": "See how a module is built"
+        },
+        "tours": {
+          "title": "Guided tours",
+          "text": "The main pages come with a tour that each person can replay from their menu. Add-ons bring their own steps, and kit:make-module generates the tour of each new module",
+          "alt": "A page under a dimmed scrim, a cut-out that highlights the New client button, and the tour's card at step 2 of 4",
+          "link": "See how to add a tour"
         },
         "payments": {
           "title": "Billing and plans with Stripe",
           "text": "Checkout, plan changes, free trials and the customer portal come wired in, and the admin can give a plan without charge. Each plan's limits are edited from the admin",
-          "alt": "Two plans with their monthly price and an active subscription",
+          "alt": "Two plans with their monthly price and the active subscription, highlighted",
           "link": "See billing"
         },
         "roles": {
           "title": "Team, roles and permissions",
           "text": "You invite people by email with a role and tune every permission per role, and each person has a profile with their photo, language and open sessions. Every change lands in the audit log",
-          "alt": "The team with their roles and a table of permissions per role",
+          "alt": "The team with their roles and the table of permissions per role, with one permission just turned on highlighted",
           "link": "See roles"
         },
         "branches": {
           "title": "Branches and clients",
           "text": "Every branch with its address on a map and its hours, and your clients with a portal where they fix their own details",
-          "alt": "A map with three branches and the list with their hours",
+          "alt": "A map with three branches, one highlighted, and the list with their hours",
           "link": "See branches"
         },
         "public": {
           "title": "A public page for each business",
           "text": "Each workspace builds its own in a block editor, with its logo, color and address, and a contact form whose messages arrive in an inbox. Files live in private storage with links that expire, and Google reads the whole page",
-          "alt": "A business's public page with the color and corner pickers",
+          "alt": "A business's public page with its button highlighted and the color and corner pickers",
           "link": "See the public page"
         },
         "ai": {
           "title": "An AI assistant add-on",
           "text": "It answers about each business's data with charts and proposes actions the person confirms, for 49 USD",
           "link": "See the add-on",
-          "alt": "A question to the assistant, its answer with bars and an action to confirm"
+          "alt": "A question to the assistant, its answer with bars, and an action with its confirm button highlighted"
         },
         "admin": {
           "title": "One admin for your whole platform",
           "text": "You see every workspace with its plan, turn features on or off per business, sign in as one of their members to help them, and read the audit log and the history of each setting",
-          "alt": "The list of workspaces with their plan and status, and the note that you signed in as a member",
+          "alt": "The list of workspaces with their plan and status, and the highlighted note that you signed in as a member",
           "link": "See the admin"
         },
         "tenancy": {
           "title": "Multi-tenancy with isolated data",
           "text": "Each business gets its workspace on its own subdomain, with its brand and team, and one person can belong to several and switch in a click. Postgres row-level security keeps every workspace to its own rows, and thousands of tests make sure it stays that way",
-          "alt": "Three businesses, each on its own subdomain, the workspace switcher, and the command that checks the isolation with the test figures",
+          "alt": "A business on its own subdomain, the switcher between workspaces, and the command that checks the isolation, highlighted",
           "link": "See how it works"
         },
         "domains": {
           "title": "Custom domains",
           "text": "Each business connects its own domain, like reservas.tusalon.com, with the DNS records for its registrar ready to copy and a certificate that is issued by itself",
           "link": "See custom domains",
-          "alt": "A business's own domain, verified, with its DNS records and its certificate"
+          "alt": "A business's own domain with the verified mark highlighted, its DNS records and its certificate"
         }
       },
       "extras": {
-        "tours": {
-          "title": "Guided tours",
-          "text": "A tour for each page that can be replayed, add-ons bring their own steps and make-module generates the tour of its module"
-        },
         "mobile": {
           "title": "Made for the phone",
           "text": "A floating action button, filters in a sheet and a compact pagination"
@@ -211,7 +213,6 @@
       "mock": {
         "commands": {
           "files": "{n} files",
-          "made": "Added to the form, the table, the filters and the export",
           "tests": "Tests written",
           "testsCount": "48 Pest, 13 Vitest",
           "title": "Invoices",
@@ -222,20 +223,39 @@
           "status": "Status",
           "paid": "Paid",
           "sent": "Sent",
-          "overdue": "Overdue"
+          "overdue": "Overdue",
+          "done": "Module ready: 53 files and 61 tests"
+        },
+        "tours": {
+          "domain": "northwind.yourapp.com/clients",
+          "navHome": "Home",
+          "navClients": "Clients",
+          "navTeam": "Team",
+          "navSettings": "Settings",
+          "title": "Clients",
+          "count": "248 clients",
+          "import": "Import",
+          "new": "New client",
+          "step": "2 of 4",
+          "cardTitle": "Add a client",
+          "cardText": "Add them with their details, and find them here later.",
+          "back": "Back",
+          "next": "Next"
         },
         "payments": {
           "starterTag": "For a small team",
           "growthTag": "For a team that grows",
           "month": "/ month",
-          "start": "Start 14 days free",
+          "trial": "14 days free",
           "stripe": "Checkout and invoices by Stripe",
           "members": "{n} members",
           "branches": "{n} branches",
           "branch": "1 branch",
           "unlimited": "Unlimited clients",
           "active": "Active",
-          "renews": "Growth, renews on Dec 24"
+          "renews": "Growth, renews on Dec 24",
+          "plans": "Plans",
+          "subscription": "Your subscription"
         },
         "roles": {
           "owner": "Owner",
@@ -280,10 +300,7 @@
           "domainHarbor": "harbor.yourapp.com",
           "domainLumen": "lumen.yourapp.com",
           "verified": "Every workspace table is forced to its own rows",
-          "rls": "Workspace tables under row level security",
-          "backend": "Backend tests",
-          "frontend": "Frontend tests",
-          "coverage": "Coverage"
+          "passed": "{n} backend tests pass"
         },
         "admin": {
           "title": "Workspaces",

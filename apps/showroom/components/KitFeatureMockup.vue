@@ -1,10 +1,23 @@
 <script setup lang="ts">
 /**
- * The picture of each card on the kit landing, drawn in HTML so every word goes through i18n (`kit.landing.mock.<id>`)
- * and so it fits the card at any width. Everything inside is sized in em and the em follows the card's width (see
- * `.kit-in`), so the whole mockup scales as one piece and never gets cut. Corners come from the provider's radius through
- * `--k-r` and `--k-s`. Business names are made up and stay as they are.
+ * The picture of each card on the kit landing, drawn in HTML so every word goes through i18n (`kit.landing.mock.<id>`).
+ * Business names are made up and stay as they are.
+ *
+ * One illustration system for every card:
+ * - Stage: the same dot field on every card, faded toward the card's edges by one radial mask, over a faint primary glow.
+ * - Canvas: drawn in rem on a fixed canvas (`--dw`, 28rem; 62rem for the wide cards above 720px) and scaled whole with
+ *   `zoom` to the card's width, so type, spacing and the real mood-ui pieces (Badge, Avatar, Switch, Button) shrink
+ *   together on a phone and nothing is cut or hidden.
+ * - Depth: one main surface (a Card: `--card`, border, `--k-r`, `shadow-sm`) and at most two floating accents (a popover:
+ *   `--popover`, border, `--k-f`, `shadow-lg`), the first on the main surface's bottom-right corner, the second on its
+ *   top-left, both overlapping it by `--ov` and standing out of it by `--out`.
+ * - Accent: exactly one element per picture in the primary colour, with the same halo, telling the card's point;
+ *   everything else is neutral (foreground, muted, border), statuses included.
+ * - Type: one scale for all, `.t-h` titles, `.t-b` rows, `.t-m` meta and mono, `.t-fig` figures; rows pad .625rem .875rem.
+ * Light and dark come from the provider's tokens; corners from its radius through `--k-r`, `--k-f` and `--k-s`.
  */
+import { Avatar, Badge, Button, Switch } from "mood-ui";
+import { CheckIcon } from "@heroicons/vue/20/solid";
 import { CheckCircleIcon, LockClosedIcon, MapPinIcon, SparklesIcon } from "@heroicons/vue/24/solid";
 import { useI18n } from "vue-i18n";
 
@@ -14,208 +27,277 @@ const { mockVars } = useKitShape();
 const m = (key: string, named?: Record<string, unknown>) => t(`kit.landing.mock.${props.id}.${key}`, named ?? {});
 const mp = (key: string, n: number) => t(`kit.landing.mock.${props.id}.${key}`, { n }, n);
 
+const WIDE = ["tenancy", "tours"];
 const INVOICES = [
   { n: "INV-1042", c: "Northwind Dental", a: "1,280.00", s: "paid" },
   { n: "INV-1041", c: "Harbor Fitness", a: "640.50", s: "sent" },
   { n: "INV-1040", c: "Lumen Studio", a: "2,315.00", s: "overdue" },
-  { n: "INV-1039", c: "Cedar Clinic", a: "980.00", s: "paid" },
+] as const;
+const WORKSPACES = [
+  { i: "ND", n: "Northwind Dental", d: "domainNorthwind" },
+  { i: "HF", n: "Harbor Fitness", d: "domainHarbor" },
+  { i: "LS", n: "Lumen Studio", d: "domainLumen" },
+] as const;
+const CLIENTS = [
+  { i: "CR", n: "Carla Ríos", e: "carla@mail.com" },
+  { i: "JM", n: "Jorge Méndez", e: "jorge@mail.com" },
+  { i: "SP", n: "Sofía Peña", e: "sofia@mail.com" },
+  { i: "DL", n: "Diego Luna", e: "diego@mail.com" },
 ] as const;
 </script>
 
 <template>
-  <div :class="['kit-stage', `kit-stage--${id}`]" :style="mockVars" role="img" :aria-label="label">
-    <div :class="['kit-in', `kit-in--${id}`]" aria-hidden="true">
-      <!-- Commands: the terminal and the table it made -->
-      <template v-if="id === 'commands'">
-        <div class="m-card m-term">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">~/my-saas</span></div>
-          <div class="m-body m-mono">
-            <p class="m-cmd"><b>$</b> php artisan kit:make-module Invoices --fields="number:string, amount:money, due_on:date, client:belongsTo(Clients)" --with=export,import</p>
-            <p class="m-line"><CheckCircleIcon class="m-ok" />backend/packages/Invoices <span>{{ m("files", { n: 34 }) }}</span></p>
-            <p class="m-line"><CheckCircleIcon class="m-ok" />frontend/layers/invoices <span>{{ m("files", { n: 19 }) }}</span></p>
-            <p class="m-line"><CheckCircleIcon class="m-ok" />{{ m("tests") }} <span>{{ m("testsCount") }}</span></p>
-            <p class="m-cmd m-soft"><b>$</b> php artisan kit:make-field Invoices paid_at:datetime? --after=amount</p>
-            <p class="m-line m-soft"><CheckCircleIcon class="m-ok" />{{ m("made") }}</p>
+  <div class="kit-stage" :style="mockVars" role="img" :aria-label="label">
+    <div :class="['kit-in', `kit-in--${id}`, WIDE.includes(id) && 'kit-in--wide']" aria-hidden="true" inert>
+      <!-- Multi-tenancy: the workspace on its subdomain, the isolation check, the switcher between workspaces -->
+      <template v-if="id === 'tenancy'">
+        <div class="m-float m-float--tl m-win m-ws">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">{{ m("domainNorthwind") }}</span></div>
+          <div class="m-pad m-who">
+            <Avatar initials="ND" size="medium" />
+            <div class="m-two"><b class="t-h">Northwind Dental</b><span class="t-m">{{ m("own") }}</span></div>
           </div>
         </div>
-        <div class="m-card m-inv">
-          <div class="m-head"><strong>{{ m("title") }}</strong><span class="m-chip m-chip--primary">{{ m("new") }}</span></div>
-          <div class="m-row m-th">
-            <span>{{ m("number") }}</span><span>{{ m("client") }}</span><span class="m-r">{{ m("amount") }}</span><span>{{ m("status") }}</span>
-          </div>
-          <div v-for="(r, i) in INVOICES" :key="r.n" :class="['m-row', i === 3 && 'm-soft']">
-            <b>{{ r.n }}</b><span class="m-cut">{{ r.c }}</span><span class="m-r">{{ r.a }}</span>
-            <span :class="['m-chip', r.s === 'paid' ? 'm-chip--ok' : r.s === 'overdue' ? 'm-chip--bad' : 'm-chip--muted']">{{ m(r.s) }}</span>
-          </div>
-        </div>
-      </template>
-
-      <!-- Billing: two plans and the subscription -->
-      <template v-else-if="id === 'payments'">
-        <div class="m-plans">
-          <div class="m-card m-plan m-tilt-l">
-            <strong>Starter</strong>
-            <span class="m-sub">{{ m("starterTag") }}</span>
-            <p class="m-price"><b>$29</b> {{ m("month") }}</p>
-            <span class="m-btn">{{ m("start") }}</span>
-            <span class="m-note">{{ m("stripe") }}</span>
-            <p class="m-feat"><CheckCircleIcon class="m-tick" />{{ m("members", { n: 5 }) }}</p>
-            <p class="m-feat"><CheckCircleIcon class="m-tick" />{{ m("branch") }}</p>
-          </div>
-          <div class="m-card m-plan m-tilt-r">
-            <strong>Growth</strong>
-            <span class="m-sub">{{ m("growthTag") }}</span>
-            <p class="m-price"><b>$89</b> {{ m("month") }}</p>
-            <span class="m-btn">{{ m("start") }}</span>
-            <span class="m-note">{{ m("stripe") }}</span>
-            <p class="m-feat"><CheckCircleIcon class="m-tick" />{{ m("members", { n: 25 }) }}</p>
-            <p class="m-feat"><CheckCircleIcon class="m-tick" />{{ m("branches", { n: 10 }) }}</p>
-            <p class="m-feat"><CheckCircleIcon class="m-tick" />{{ m("unlimited") }}</p>
-          </div>
-        </div>
-        <div class="m-card m-status"><span class="m-chip m-chip--ok">{{ m("active") }}</span>{{ m("renews") }}</div>
-      </template>
-
-      <!-- Roles: the team and the permissions per role -->
-      <template v-else-if="id === 'roles'">
-        <div class="m-card m-list">
-          <div class="m-person"><span class="m-av">AG</span><b>Ana García</b><span class="m-chip m-chip--muted">{{ m("owner") }}</span></div>
-          <div class="m-person"><span class="m-av">MR</span><b>Mario Ruiz</b><span class="m-chip m-chip--muted">{{ m("manager") }}</span></div>
-          <div class="m-person"><span class="m-av">LS</span><b>Lucía Soto</b><span class="m-chip m-chip--muted">{{ m("staff") }}</span></div>
-        </div>
-        <div class="m-card m-perms">
-          <div class="m-prow m-th"><span>{{ m("permission") }}</span><span>{{ m("owner") }}</span><span>{{ m("manager") }}</span><span>{{ m("staff") }}</span></div>
-          <div class="m-prow"><span>{{ m("seeClients") }}</span><i class="m-sw is-on" /><i class="m-sw is-on" /><i class="m-sw is-on" /></div>
-          <div class="m-prow"><span>{{ m("changeClients") }}</span><i class="m-sw is-on" /><i class="m-sw is-on" /><i class="m-sw" /></div>
-          <div class="m-prow m-soft"><span>{{ m("invite") }}</span><i class="m-sw is-on" /><i class="m-sw is-on" /><i class="m-sw" /></div>
-          <div class="m-prow m-softer"><span>{{ m("billing") }}</span><i class="m-sw is-on" /><i class="m-sw" /><i class="m-sw" /></div>
-        </div>
-      </template>
-
-      <!-- Branches: the map and the list with hours -->
-      <template v-else-if="id === 'branches'">
-        <div class="m-map">
-          <span class="m-pin" style="left: 4%; top: 12%"><MapPinIcon class="m-pinic" />{{ m("downtown") }}</span>
-          <span class="m-pin" style="left: 46%; top: 42%"><MapPinIcon class="m-pinic" />{{ m("airport") }}</span>
-          <span class="m-pin" style="left: 12%; top: 70%"><MapPinIcon class="m-pinic" />{{ m("north") }}</span>
-        </div>
-        <div class="m-card m-list m-over">
-          <div class="m-place"><div><b>{{ m("downtown") }}</b><span>{{ m("hoursDowntown") }}</span></div><span class="m-chip m-chip--muted">{{ mp("people", 6) }}</span></div>
-          <div class="m-place"><div><b>{{ m("airport") }}</b><span>{{ m("hoursAirport") }}</span></div><span class="m-chip m-chip--muted">{{ mp("people", 4) }}</span></div>
-          <div class="m-place m-soft"><div><b>{{ m("north") }}</b><span>{{ m("hoursNorth") }}</span></div><span class="m-chip m-chip--muted">{{ mp("people", 3) }}</span></div>
-        </div>
-      </template>
-
-      <!-- Public page: the pickers and the page they change -->
-      <template v-else-if="id === 'public'">
-        <div class="m-card m-picker">
-          <span>{{ m("color") }}</span>
-          <i class="m-sat" style="background: #2563eb" /><i class="m-sat is-on" style="background: #c026d3" /><i class="m-sat" style="background: #0d9488" /><i class="m-sat" style="background: #ea580c" />
-          <span>{{ m("corners") }}</span>
-          <i class="m-cor m-cor--0" /><i class="m-cor m-cor--1 is-on" /><i class="m-cor m-cor--2" />
-        </div>
-        <div class="m-card m-win">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">{{ m("domain") }}</span></div>
-          <div class="m-body">
-            <strong class="m-big">Northwind Dental</strong>
-            <span class="m-sub">{{ m("tagline") }}</span>
-            <span class="m-btn m-btn--brand">{{ m("book") }}</span>
-            <div class="m-tiles"><i /><i /><i /></div>
-          </div>
-        </div>
-      </template>
-
-      <!-- AI add-on: question, answer with bars, an action to confirm -->
-      <template v-else-if="id === 'ai'">
-        <p class="m-bubble">{{ m("question") }}</p>
-        <div class="m-card m-answer">
-          <p class="m-says"><SparklesIcon class="m-spark" />{{ m("answer") }}</p>
-          <div class="m-bar-row"><span>{{ m("downtown") }}</span><i style="--p: 100%" /><b>92</b></div>
-          <div class="m-bar-row"><span>{{ m("airport") }}</span><i style="--p: 77%" /><b>71</b></div>
-          <div class="m-bar-row"><span>{{ m("north") }}</span><i style="--p: 52%" /><b>48</b></div>
-        </div>
-        <div class="m-card m-ask m-soft">
-          <p>{{ m("confirmText") }}</p>
-          <div class="m-actions"><span>{{ m("later") }}</span><span class="m-btn">{{ m("confirm") }}</span></div>
-        </div>
-      </template>
-
-      <!-- Multi-tenancy: three workspaces on their own subdomain, the switcher and the isolation check -->
-      <template v-else-if="id === 'tenancy'">
-        <div class="m-col m-col--ws">
-        <div class="m-card m-win m-ws">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">{{ m("domainNorthwind") }}</span></div>
-          <div class="m-body m-wsrow"><span class="m-logo" style="background: #2563eb">ND</span><div><b>Northwind Dental</b><span>{{ m("own") }}</span></div></div>
-        </div>
-        <div class="m-card m-win m-ws m-in1">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">{{ m("domainHarbor") }}</span></div>
-          <div class="m-body m-wsrow"><span class="m-logo" style="background: #0d9488">HF</span><div><b>Harbor Fitness</b><span>{{ m("own") }}</span></div></div>
-        </div>
-        <div class="m-card m-win m-ws m-in2 m-soft">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">{{ m("domainLumen") }}</span></div>
-          <div class="m-body m-wsrow"><span class="m-logo" style="background: #c026d3">LS</span><div><b>Lumen Studio</b><span>{{ m("own") }}</span></div></div>
-        </div>
-        <div class="m-card m-switch">
-          <span class="m-sub">{{ m("yours") }}</span>
-          <div class="m-opt is-on"><span class="m-logo m-logo--s" style="background: #2563eb">ND</span><b>Northwind Dental</b><i class="m-check">✓</i></div>
-          <div class="m-opt"><span class="m-logo m-logo--s" style="background: #0d9488">HF</span><b>Harbor Fitness</b></div>
-          <div class="m-opt"><span class="m-logo m-logo--s" style="background: #c026d3">LS</span><b>Lumen Studio</b></div>
-        </div>
-        </div>
-        <div class="m-col">
-        <div class="m-card m-term">
-          <div class="m-bar"><i class="m-dot" /><i class="m-dot" /><i class="m-dot" /><span class="m-mono">~/my-saas</span></div>
-          <div class="m-body m-mono">
+        <div class="m-main m-term">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">~/my-saas</span></div>
+          <div class="m-pad m-lines m-mono">
             <p class="m-cmd"><b>$</b> php artisan tenancy:verify-rls</p>
-            <p class="m-line"><CheckCircleIcon class="m-ok" />{{ m("verified") }}</p>
+            <p class="m-acc-line"><CheckCircleIcon class="m-ico" />{{ m("verified") }}</p>
+            <p class="m-cmd"><b>$</b> php artisan test</p>
+            <p class="m-out"><CheckIcon class="m-ico" />{{ m("passed", { n: "8,000+" }) }}</p>
+            <p class="m-cmd"><b>$</b><i class="m-caret" /></p>
           </div>
         </div>
-        <div class="m-stats">
-          <div class="m-card m-stat"><b>100%</b><span>{{ m("rls") }}</span></div>
-          <div class="m-card m-stat"><b>8,000+</b><span>{{ m("backend") }}</span></div>
-          <div class="m-card m-stat m-soft"><b>4,400+</b><span>{{ m("frontend") }}</span></div>
-          <div class="m-card m-stat m-soft"><b>97%</b><span>{{ m("coverage") }}</span></div>
-        </div>
+        <div class="m-float m-float--br m-switcher">
+          <p class="t-m m-cap">{{ m("yours") }}</p>
+          <div v-for="(w, i) in WORKSPACES" :key="w.i" :class="['m-opt', i === 0 && 'is-on']">
+            <Avatar :initials="w.i" size="xsmall" />
+            <div class="m-two"><b class="t-b">{{ w.n }}</b><span class="t-m m-mono">{{ m(w.d) }}</span></div>
+            <CheckIcon v-if="i === 0" class="m-ico" />
+          </div>
         </div>
       </template>
+
+      <!-- Billing: two plans on Stripe and the subscription they turn into -->
+      <template v-else-if="id === 'payments'">
+        <div class="m-main">
+          <div class="m-head"><b class="t-h">{{ m("plans") }}</b><span class="t-m">{{ m("stripe") }}</span></div>
+          <div class="m-plans">
+            <div class="m-plan">
+              <b class="t-h">Starter</b>
+              <span class="t-m">{{ m("starterTag") }}</span>
+              <p class="m-price"><b class="t-fig">$29</b><span class="t-m">{{ m("month") }}</span></p>
+              <Button size="xs" variant="outline" full-width>{{ m("trial") }}</Button>
+              <p class="m-feat t-b"><CheckIcon class="m-ico" />{{ m("members", { n: 5 }) }}</p>
+              <p class="m-feat t-b"><CheckIcon class="m-ico" />{{ m("branch") }}</p>
+            </div>
+            <div class="m-plan">
+              <b class="t-h">Growth</b>
+              <span class="t-m">{{ m("growthTag") }}</span>
+              <p class="m-price"><b class="t-fig">$89</b><span class="t-m">{{ m("month") }}</span></p>
+              <Button size="xs" full-width>{{ m("trial") }}</Button>
+              <p class="m-feat t-b"><CheckIcon class="m-ico" />{{ m("members", { n: 25 }) }}</p>
+              <p class="m-feat t-b"><CheckIcon class="m-ico" />{{ m("branches", { n: 10 }) }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="m-float m-float--br m-pad m-subs">
+          <span class="t-m">{{ m("subscription") }}</span>
+          <div class="m-row-in">
+            <Badge color="primary" variant="solid" size="small" :icon="CheckCircleIcon" class="m-acc">{{ m("active") }}</Badge>
+            <span class="t-b">{{ m("renews") }}</span>
+          </div>
+        </div>
+      </template>
+
+      <!-- Commands: one command and the module it made -->
+      <template v-else-if="id === 'commands'">
+        <div class="m-main m-term">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">~/my-saas</span></div>
+          <div class="m-pad m-lines m-mono">
+            <p class="m-cmd"><b>$</b> php artisan kit:make-module Invoices \<span>--fields="number:string, amount:money, due_on:date, client:belongsTo(Clients)" \</span><span>--with=export,import</span></p>
+            <p class="m-out"><CheckIcon class="m-ico" />backend/packages/Invoices <span>{{ m("files", { n: 34 }) }}</span></p>
+            <p class="m-out"><CheckIcon class="m-ico" />frontend/layers/invoices <span>{{ m("files", { n: 19 }) }}</span></p>
+            <p class="m-out"><CheckIcon class="m-ico" />{{ m("tests") }} <span>{{ m("testsCount") }}</span></p>
+            <p class="m-acc-line"><CheckCircleIcon class="m-ico" />{{ m("done") }}</p>
+            <p class="m-cmd"><b>$</b><i class="m-caret" /></p>
+          </div>
+        </div>
+        <div class="m-float m-float--br m-inv">
+          <div class="m-head"><b class="t-h">{{ m("title") }}</b><Badge size="small">{{ m("new") }}</Badge></div>
+          <div v-for="r in INVOICES" :key="r.n" class="m-row m-inv-row t-b">
+            <span class="m-mono t-m">{{ r.n }}</span><span class="m-cut">{{ r.c }}</span><span class="m-num">{{ r.a }}</span>
+            <Badge size="xsmall" :variant="r.s === 'sent' ? 'outline' : 'subtle'">{{ m(r.s) }}</Badge>
+          </div>
+        </div>
+      </template>
+
+      <!-- Guided tours: the page under a scrim, one part cut out of it and the tour's card under it -->
+      <div v-else-if="id === 'tours'" class="m-comp m-comp--tours">
+        <div class="m-main m-win m-app">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">{{ m("domain") }}</span></div>
+          <div class="m-app-body">
+            <aside class="m-side">
+              <div class="m-side-ws"><Avatar initials="ND" size="xsmall" /><b class="t-b">Northwind Dental</b></div>
+              <span class="t-b">{{ m("navHome") }}</span>
+              <span class="t-b is-on">{{ m("navClients") }}</span>
+              <span class="t-b">{{ m("navTeam") }}</span>
+              <span class="t-b">{{ m("navSettings") }}</span>
+            </aside>
+            <div class="m-page">
+              <div class="m-page-head">
+                <div class="m-two"><b class="t-h">{{ m("title") }}</b><span class="t-m">{{ m("count") }}</span></div>
+                <div class="m-actions">
+                  <Button size="xs" variant="outline" class="m-only-wide">{{ m("import") }}</Button>
+                  <span class="m-cutout"><Button size="xs">{{ m("new") }}</Button></span>
+                </div>
+              </div>
+              <div v-for="c in CLIENTS" :key="c.i" class="m-row m-client">
+                <Avatar :initials="c.i" size="xsmall" />
+                <b class="t-b m-cut">{{ c.n }}</b>
+                <span class="t-m m-cut">{{ c.e }}</span>
+              </div>
+            </div>
+          </div>
+          <i class="m-scrim" />
+        </div>
+        <div class="m-float m-tour">
+          <div class="m-tour-top"><span class="t-m">{{ m("step") }}</span><span class="m-steps"><i /><i class="is-on" /><i /><i /></span></div>
+          <b class="t-h">{{ m("cardTitle") }}</b>
+          <p class="t-b m-soft-text">{{ m("cardText") }}</p>
+          <div class="m-tour-foot">
+            <Button size="xs" variant="ghost">{{ m("back") }}</Button>
+            <Button size="xs">{{ m("next") }}</Button>
+          </div>
+        </div>
+      </div>
 
       <!-- Custom domains: the business's own address, verified, with its records and certificate -->
       <template v-else-if="id === 'domains'">
-        <div class="m-card m-win">
-          <div class="m-bar">
-            <LockClosedIcon class="m-lock" />
-            <span class="m-mono">reservas.tusalon.com</span>
-            <span class="m-chip m-chip--ok m-end">{{ m("verified") }}</span>
+        <div class="m-main m-win">
+          <div class="m-chrome">
+            <LockClosedIcon class="m-ico m-lock" />
+            <span class="t-m m-mono m-url">reservas.tusalon.com</span>
+            <Badge color="primary" variant="solid" size="xsmall" :icon="LockClosedIcon" class="m-acc m-end">{{ m("verified") }}</Badge>
           </div>
-          <div class="m-body m-wsrow"><span class="m-logo" style="background: #c026d3">SA</span><div><b>{{ m("site") }}</b><span>{{ m("siteSub") }}</span></div></div>
+          <div class="m-pad m-who">
+            <Avatar initials="SA" size="medium" />
+            <div class="m-two"><b class="t-h">{{ m("site") }}</b><span class="t-m">{{ m("siteSub") }}</span></div>
+          </div>
+          <div class="m-skel"><i style="--w: 88%" /><i style="--w: 70%" /></div>
         </div>
-        <div class="m-card m-recs">
-          <div class="m-head"><strong>{{ m("records") }}</strong></div>
-          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">CNAME</span><span class="m-mono m-cut">reservas</span><span class="m-mono m-cut m-sub">domains.tuapp.com</span><CheckCircleIcon class="m-ok" /></div>
-          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">TXT</span><span class="m-mono m-cut">_moodkit.reservas</span><span class="m-mono m-cut m-sub">mk-3f9a1c</span><CheckCircleIcon class="m-ok" /></div>
+        <div class="m-float m-float--br m-recs">
+          <div class="m-head"><b class="t-h">{{ m("records") }}</b></div>
+          <div class="m-row m-rec">
+            <Badge size="xsmall" variant="outline" class="m-mono">CNAME</Badge><span class="t-m m-mono m-cut">reservas</span><CheckIcon class="m-ico" />
+          </div>
+          <div class="m-row m-rec">
+            <Badge size="xsmall" variant="outline" class="m-mono">TXT</Badge><span class="t-m m-mono m-cut">_moodkit.reservas</span><CheckIcon class="m-ico" />
+          </div>
+          <p class="m-foot t-m"><LockClosedIcon class="m-ico" />{{ m("cert") }}</p>
         </div>
-        <p class="m-cert"><LockClosedIcon class="m-lock" />{{ m("cert") }}</p>
       </template>
 
-      <!-- Platform admin: every workspace and the sign-in as a member -->
+      <!-- Platform admin: every workspace, and the note of signing in as one of its members -->
       <template v-else-if="id === 'admin'">
-        <div class="m-card m-table">
-          <div class="m-head"><strong>{{ m("title") }}</strong></div>
-          <div class="m-trow m-th"><span>{{ m("workspace") }}</span><span>{{ m("plan") }}</span><span>{{ m("status") }}</span></div>
-          <div class="m-trow"><b>Northwind Dental</b><span>Growth</span><span class="m-chip m-chip--ok">{{ m("active") }}</span></div>
-          <div class="m-trow"><b>Harbor Fitness</b><span>Starter</span><span class="m-chip m-chip--muted">{{ m("trial") }}</span></div>
-          <div class="m-trow"><b>Lumen Studio</b><span>Growth</span><span class="m-chip m-chip--ok">{{ m("active") }}</span></div>
-          <div class="m-trow m-soft"><b>Cedar Clinic</b><span>Starter</span><span class="m-chip m-chip--bad">{{ m("pastDue") }}</span></div>
+        <div class="m-main">
+          <div class="m-head"><b class="t-h">{{ m("title") }}</b></div>
+          <div class="m-row m-trow m-th t-m"><span>{{ m("workspace") }}</span><span>{{ m("plan") }}</span><span>{{ m("status") }}</span></div>
+          <div class="m-row m-trow t-b"><b>Northwind Dental</b><span>Growth</span><Badge size="xsmall">{{ m("active") }}</Badge></div>
+          <div class="m-row m-trow t-b"><b>Harbor Fitness</b><span>Starter</span><Badge size="xsmall" variant="outline">{{ m("trial") }}</Badge></div>
+          <div class="m-row m-trow t-b"><b>Lumen Studio</b><span>Growth</span><Badge size="xsmall">{{ m("active") }}</Badge></div>
+          <div class="m-row m-trow t-b"><b>Cedar Clinic</b><span>Starter</span><Badge size="xsmall" variant="outline">{{ m("pastDue") }}</Badge></div>
+          <div class="m-row m-trow m-ghost"><i style="--w: 70%" /><i style="--w: 60%" /><i style="--w: 80%" /></div>
         </div>
-        <div class="m-card m-signed"><span class="m-av">NW</span><span>{{ m("signedIn") }}</span><b>{{ m("leave") }}</b></div>
+        <div class="m-float m-float--br m-pad m-signed m-acc-surface">
+          <Avatar initials="ND" size="small" color="primary" />
+          <span class="t-b">{{ m("signedIn") }}</span>
+          <Button size="xs" variant="outline">{{ m("leave") }}</Button>
+        </div>
       </template>
 
+      <!-- Roles: the team, and one permission turned on for one role -->
+      <template v-else-if="id === 'roles'">
+        <div class="m-main m-perms">
+          <div class="m-row m-prow m-th t-m"><span>{{ m("permission") }}</span><span>{{ m("owner") }}</span><span>{{ m("manager") }}</span><span>{{ m("staff") }}</span></div>
+          <div v-for="(r, i) in [['seeClients', 1, 1, 1], ['changeClients', 1, 1, 0], ['invite', 1, 2, 0], ['billing', 1, 0, 0]]" :key="i" class="m-row m-prow">
+            <span class="t-b">{{ m(r[0] as string) }}</span>
+            <span v-for="k in [1, 2, 3]" :key="k" :class="['m-sw', r[k] === 2 && 'm-acc-pill']">
+              <Switch :model-value="r[k] !== 0" size="small" :color="r[k] === 2 ? 'primary' : 'default'" :aria-label="m(r[0] as string)" />
+            </span>
+          </div>
+          <div class="m-row m-prow m-ghost"><i style="--w: 60%" /><i style="--w: 2.25rem" /><i style="--w: 2.25rem" /><i style="--w: 2.25rem" /></div>
+        </div>
+        <div class="m-float m-float--br m-team">
+          <div v-for="p in [{ i: 'AG', n: 'Ana García', r: 'owner' }, { i: 'MR', n: 'Mario Ruiz', r: 'manager' }, { i: 'LS', n: 'Lucía Soto', r: 'staff' }]" :key="p.i" class="m-row m-person">
+            <Avatar :initials="p.i" size="xsmall" /><b class="t-b m-cut">{{ p.n }}</b><Badge size="xsmall">{{ m(p.r) }}</Badge>
+          </div>
+        </div>
+      </template>
+
+      <!-- Public page: the page a business builds, and the pickers that change it -->
+      <template v-else-if="id === 'public'">
+        <div class="m-main m-win">
+          <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">{{ m("domain") }}</span></div>
+          <div class="m-pad m-hero">
+            <Avatar initials="ND" size="small" />
+            <b class="t-big">Northwind Dental</b>
+            <span class="t-b m-soft-text">{{ m("tagline") }}</span>
+            <Button size="small" color="primary" class="m-acc">{{ m("book") }}</Button>
+          </div>
+          <div class="m-tiles"><i /><i /><i /></div>
+        </div>
+        <div class="m-float m-float--br m-pad m-picker">
+          <div class="m-pick"><span class="t-m">{{ m("color") }}</span><i class="m-sat is-on" /><i class="m-sat" style="--h: 160" /><i class="m-sat" style="--h: 330" /><i class="m-sat" style="--h: 50" /></div>
+          <div class="m-pick"><span class="t-m">{{ m("corners") }}</span><i class="m-cor" style="--c: 0" /><i class="m-cor is-on" style="--c: .35rem" /><i class="m-cor" style="--c: 999px" /></div>
+        </div>
+      </template>
+
+      <!-- Branches: the map with the branches, and the list with their hours -->
+      <template v-else-if="id === 'branches'">
+        <div class="m-main m-map">
+          <svg class="m-roads" viewBox="0 0 368 176" preserveAspectRatio="none">
+            <path d="M0 52 C 90 40, 170 70, 368 44" /><path d="M0 128 C 120 118, 220 150, 368 120" />
+            <path d="M96 0 C 104 60, 84 120, 102 176" /><path d="M250 0 C 236 70, 262 120, 244 176" />
+          </svg>
+          <span class="m-pin m-pin--on" style="left: 14%; top: 16%"><MapPinIcon class="m-ico" />{{ m("downtown") }}</span>
+          <span class="m-pin" style="left: 54%; top: 34%"><MapPinIcon class="m-ico" />{{ m("airport") }}</span>
+          <span class="m-pin" style="left: 8%; top: 58%"><MapPinIcon class="m-ico" />{{ m("north") }}</span>
+        </div>
+        <div class="m-float m-float--br m-places">
+          <div v-for="b in [['downtown', 'hoursDowntown', 6], ['airport', 'hoursAirport', 4], ['north', 'hoursNorth', 3]]" :key="b[0]" class="m-row m-place">
+            <div class="m-two"><b class="t-b">{{ m(b[0] as string) }}</b><span class="t-m">{{ m(b[1] as string) }}</span></div>
+            <Badge size="xsmall" class="m-none">{{ mp("people", b[2] as number) }}</Badge>
+          </div>
+        </div>
+      </template>
+
+      <!-- AI add-on: a question, the answer with bars, and an action waiting for the person's yes -->
+      <template v-else-if="id === 'ai'">
+        <div class="m-main m-pad m-chat">
+          <p class="m-bubble t-b">{{ m("question") }}</p>
+          <p class="m-says t-b"><SparklesIcon class="m-ico" />{{ m("answer") }}</p>
+          <div class="m-bars t-m">
+            <span>{{ m("downtown") }}</span><i style="--p: 100%" /><b>92</b>
+            <span>{{ m("airport") }}</span><i style="--p: 77%" /><b>71</b>
+            <span>{{ m("north") }}</span><i style="--p: 52%" /><b>48</b>
+          </div>
+          <i class="m-input" />
+        </div>
+        <div class="m-float m-float--br m-pad m-ask">
+          <b class="t-b">{{ m("confirmText") }}</b>
+          <div class="m-ask-foot">
+            <Button size="xs" variant="ghost">{{ m("later") }}</Button>
+            <Button size="xs" color="primary" class="m-acc">{{ m("confirm") }}</Button>
+          </div>
+        </div>
+      </template>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* The stage: it is the container, so `cqw` is the card's own width. Its pattern fades toward the bottom. */
+/* ── Stage: the container, the same dot field and glow on every card ── */
 .kit-stage {
   container-type: inline-size;
   position: relative;
@@ -223,187 +305,256 @@ const INVOICES = [
   flex: 1 1 auto;
   display: grid;
   place-items: center;
-  padding: 1.75rem 0;
   overflow: hidden;
-  --k-line: color-mix(in oklab, var(--border) 75%, transparent);
+  --k-dot: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --k-glow: color-mix(in oklab, var(--primary) 7%, transparent);
+  --k-halo: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
+  --ov: 2.25rem;
+  --out: 2rem;
 }
-.kit-stage::before {
+.kit-stage::before,
+.kit-stage::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  mask-image: linear-gradient(to bottom, black 20%, transparent 95%);
+  pointer-events: none;
 }
-.kit-stage--commands::before { background: radial-gradient(circle, var(--k-line) 1.5px, transparent 1.7px) 0 0 / 22px 22px; }
-.kit-stage--payments::before { background: repeating-linear-gradient(135deg, var(--k-line) 0 1.5px, transparent 1.5px 16px); }
-.kit-stage--roles::before { background: repeating-linear-gradient(135deg, var(--k-line) 0 1.5px, transparent 1.5px 14px); }
-.kit-stage--branches::before { background: linear-gradient(var(--k-line) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--k-line) 1px, transparent 1px) 0 0 / 28px 28px; }
-.kit-stage--public::before { background: linear-gradient(var(--k-line) 1.5px, transparent 1.5px) 0 0 / 36px 36px, linear-gradient(90deg, var(--k-line) 1.5px, transparent 1.5px) 0 0 / 36px 36px; }
-.kit-stage--ai::before { background: radial-gradient(circle, var(--k-line) 1.5px, transparent 1.7px) 0 0 / 20px 20px; }
-.kit-stage--tenancy::before { background: repeating-linear-gradient(45deg, var(--k-line) 0 1px, transparent 1px 14px), repeating-linear-gradient(135deg, var(--k-line) 0 1px, transparent 1px 14px); }
-.kit-stage--admin::before { background: repeating-linear-gradient(0deg, var(--k-line) 0 2px, transparent 2px 14px); }
-.kit-stage--domains::before { background: radial-gradient(circle, var(--k-line) 1.5px, transparent 1.7px) 0 0 / 18px 18px; }
+.kit-stage::before {
+  background: radial-gradient(circle, var(--k-dot) 1px, transparent 1.4px) 50% 50% / 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 46%, #000 35%, transparent 88%);
+  mask-image: radial-gradient(ellipse 70% 72% at 50% 46%, #000 35%, transparent 88%);
+}
+.kit-stage::after {
+  background: radial-gradient(ellipse 48% 50% at 50% 48%, var(--k-glow), transparent 80%);
+}
 
-/* The content: --w ems wide inside --n ems of card, so there is always (n - w) / 2 em of margin at each side. */
+/* ── Canvas: drawn at --dw and zoomed to the card; the stepped zooms are for browsers without the trig ── */
 .kit-in {
-  --n: 28;
-  --w: 25;
-  width: calc(var(--w) * 1em);
-  max-width: 100%;
-  font-size: min(calc(100cqw / var(--n)), 1.0625rem);
-  line-height: 1.35;
-  color: var(--foreground);
+  --dw: 28rem;
+  --zmax: 1.125;
+  box-sizing: border-box;
+  width: var(--dw);
+  flex: none;
+  padding: 2.5rem 2.5rem 2.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1em;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--foreground);
+  zoom: .78;
 }
-.kit-in--commands, .kit-in--tenancy { --n: 66; --w: 62; display: grid; grid-template-columns: 1.12fr 1fr; align-items: start; }
-.kit-in--payments { --n: 30; --w: 27; }
-.kit-in--roles { --n: 28; --w: 25; }
-.kit-in--branches { --n: 28; --w: 25; gap: 0; }
-.kit-in--public { --n: 30; --w: 27; }
-.kit-in--ai { --n: 30; --w: 27; }
-.kit-in--domains { --n: 28; --w: 25; }
-.kit-in--admin { --n: 28; --w: 25; }
-@container (max-width: 640px) {
-  .kit-in--commands, .kit-in--tenancy { --n: 29; --w: 26; grid-template-columns: 1fr; }
+@container (min-width: 400px) { .kit-in { zoom: .9; } }
+@container (min-width: 460px) { .kit-in { zoom: 1; } }
+@container (min-width: 520px) { .kit-in { zoom: 1.125; } }
+.kit-in--wide { --dw: 50rem; padding-inline: 3rem; }
+@container (max-width: 720px) { .kit-in--wide { --dw: 28rem; padding-inline: 2.5rem; } }
+@supports (zoom: tan(atan2(1px, 2px))) {
+  .kit-stage .kit-in { zoom: min(tan(atan2(100cqw, var(--dw))), var(--zmax)); }
 }
+.kit-in p { margin: 0; }
+.kit-in :deep(*) { box-sizing: border-box; }
 
-/* Shared pieces */
-.m-card { background: var(--background); border: 1px solid var(--border); border-radius: var(--k-r); overflow: hidden; }
+/* ── Type scale ── */
+.t-h { font-size: .9375rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.t-b { font-size: .8125rem; line-height: 1.4; }
+.t-m { font-size: .6875rem; line-height: 1.35; color: var(--muted-foreground); }
+.t-fig { font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.t-big { font-size: 1.375rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 .m-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.m-soft { opacity: .55; }
-.m-softer { opacity: .3; }
-.m-sub, .m-note { color: var(--muted-foreground); }
-.m-bar { display: flex; align-items: center; gap: .4em; padding: .7em .9em; border-bottom: 1px solid var(--border); font-size: .85em; color: var(--muted-foreground); }
-.m-dot { width: .7em; height: .7em; border-radius: 50%; background: var(--muted); border: 1px solid var(--border); flex: none; }
-.m-bar .m-mono { margin-left: .4em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-body { padding: 1em; }
-.m-chip { display: inline-flex; align-items: center; padding: .12em .6em; border-radius: var(--k-s); font-size: .8em; font-weight: 500; white-space: nowrap; }
-.m-chip--ok { background: var(--success-subtle); color: var(--success); }
-.m-chip--bad { background: var(--destructive-subtle); color: var(--destructive); }
-.m-chip--muted { background: var(--muted); color: var(--foreground); }
-.m-chip--primary { background: var(--primary-subtle); color: var(--primary); }
-.m-btn { display: inline-flex; align-items: center; justify-content: center; padding: .5em 1em; border-radius: var(--k-s); background: var(--primary); color: var(--primary-foreground); font-size: .8em; font-weight: 600; text-align: center; }
-.m-av { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.2em; height: 2.2em; border-radius: var(--k-s); background: var(--primary-subtle); color: var(--primary); font-size: .8em; font-weight: 500; }
-.m-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.6em; height: 2.6em; border-radius: var(--k-s); color: #fff; font-size: .85em; font-weight: 600; }
-.m-logo--s { width: 1.9em; height: 1.9em; font-size: .7em; }
-.m-ok { width: 1.15em; height: 1.15em; flex: none; color: var(--success); }
-.m-tick { width: 1em; height: 1em; flex: none; color: var(--primary); }
+.m-soft-text { color: var(--muted-foreground); }
 .m-cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-r { text-align: right; }
-.m-head { display: flex; align-items: center; justify-content: space-between; gap: .5em; padding: .9em 1em; border-bottom: 1px solid var(--border); }
-.m-th { color: var(--muted-foreground); font-size: .85em; }
-.m-big { font-size: 1.5em; line-height: 1.15; }
+.m-two { display: flex; flex-direction: column; min-width: 0; }
+.m-ico { width: 1rem; height: 1rem; flex: none; }
+.m-end { margin-left: auto; }
 
-/* Commands */
-.m-term .m-body { display: flex; flex-direction: column; gap: .7em; font-size: .85em; }
-.m-term p { margin: 0; overflow-wrap: anywhere; }
-.m-cmd b { color: var(--primary); font-weight: 400; margin-right: .5em; }
-.m-line { display: flex; align-items: center; gap: .55em; color: var(--muted-foreground); }
-.m-line span { color: var(--muted-foreground); opacity: .75; }
-.m-inv { font-size: .95em; }
-.m-inv .m-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.6em auto; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--border); }
-.m-inv .m-row:last-child { border-bottom: 0; }
-.m-inv .m-th { border-top: 0; }
+/* ── Depth: the main surface and the floating accents ── */
+.m-main {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--k-r);
+  box-shadow: var(--shadow-sm);
+}
+.m-float {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  width: 15.5rem;
+  max-width: calc(100% - var(--out));
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--k-f);
+  box-shadow: var(--shadow-lg);
+}
+.m-float--br { align-self: flex-end; margin-top: calc(-1 * var(--ov)); margin-right: calc(-1 * var(--out)); }
+.m-float--tl { align-self: flex-start; margin-bottom: calc(-1 * var(--ov)); margin-left: calc(-1 * var(--out)); }
+
+/* ── Accent: the one primary element and its halo ── */
+.m-acc { box-shadow: var(--k-halo); }
+.m-acc-surface { border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); box-shadow: var(--k-halo), var(--shadow-lg); }
+.m-acc-line {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-inline: -.5rem !important;
+  padding: .4rem .5rem;
+  border-radius: var(--k-s);
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--k-halo);
+}
+.m-acc-line .m-ico { margin-top: .05rem; }
+.m-acc-pill { border-radius: 999px; box-shadow: var(--k-halo); }
+
+/* ── Shared pieces ── */
+.m-pad { padding: .875rem; }
+.m-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem .875rem; border-bottom: 1px solid var(--border); }
+.m-row { display: flex; align-items: center; gap: .625rem; padding: .625rem .875rem; border-bottom: 1px solid var(--border); }
+.m-row:last-child { border-bottom: 0; }
+.m-th { padding-block: .5rem; }
+.m-chrome { display: flex; align-items: center; gap: .375rem; padding: .5rem .75rem; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.m-chrome > i { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--border); }
+.m-chrome > .m-mono { margin-left: .375rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-who { display: flex; align-items: center; gap: .75rem; }
+.m-skel { display: flex; flex-direction: column; gap: .5rem; padding: 0 .875rem 1rem; }
+.m-skel i, .m-ghost i { display: block; height: .5rem; width: var(--w); border-radius: var(--k-s); background: var(--muted); }
+.m-ghost { padding-block: 1rem; }
+.m-none { flex: none; }
+
+/* Terminal lines */
+.m-lines { display: flex; flex-direction: column; gap: .5rem; font-size: .75rem; line-height: 1.45; }
+.m-lines p { overflow-wrap: anywhere; }
+.m-cmd b { margin-right: .4rem; color: var(--muted-foreground); font-weight: 400; }
+.m-cmd > span { display: block; padding-left: 1.5rem; }
+.m-caret { display: inline-block; width: .45rem; height: .9rem; vertical-align: -.15rem; background: var(--muted-foreground); opacity: .6; }
+.m-out { display: flex; align-items: flex-start; gap: .5rem; color: var(--muted-foreground); }
+.m-out .m-ico { margin-top: .05rem; }
+.m-out span { opacity: .7; margin-left: .25rem; }
+
+/* Tenancy */
+.m-ws { width: 17.5rem; }
+.m-switcher { padding: .5rem; width: 15rem; }
+.m-cap { padding: .125rem .375rem .375rem; }
+.m-opt { display: flex; align-items: center; gap: .625rem; padding: .375rem; border-radius: var(--k-s); }
+.m-opt.is-on { background: var(--muted); }
+.m-opt .m-two { flex: 1; }
+@container (min-width: 721px) {
+  .kit-in--tenancy { align-items: center; }
+  .kit-in--tenancy .m-main { width: 33rem; }
+  .kit-in--tenancy .m-float--tl { align-self: auto; transform: translateX(calc(-16.5rem + 8.75rem - var(--out))); }
+  .kit-in--tenancy .m-float--br { align-self: auto; transform: translateX(calc(16.5rem - 7.5rem + var(--out))); }
+}
 
 /* Billing */
-.m-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; align-items: start; -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%); mask-image: linear-gradient(to bottom, black 62%, transparent 100%); }
-.m-plan { display: flex; flex-direction: column; align-items: flex-start; gap: .35em; padding: 1.1em; }
-.m-plan strong { font-size: 1.05em; }
-.m-plan .m-sub { font-size: .8em; }
-.m-price { margin: .5em 0 .3em; color: var(--muted-foreground); font-size: .8em; }
-.m-price b { color: var(--foreground); font-size: 2.1em; line-height: 1; }
-.m-plan .m-btn { align-self: stretch; }
-.m-note { font-size: .65em; text-align: center; align-self: stretch; }
-.m-feat { display: flex; align-items: center; gap: .45em; margin: 0; color: var(--muted-foreground); font-size: .85em; }
-.m-tilt-l { transform: rotate(-1.5deg); }
-.m-tilt-r { transform: rotate(1.2deg) translateY(1.1em); }
-.m-status { display: flex; align-items: center; gap: .7em; align-self: flex-start; padding: .55em .9em .55em .6em; border-radius: var(--k-r); font-size: .9em; }
+.m-plans { display: grid; grid-template-columns: 1fr 1fr; }
+.m-plan { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; padding: .875rem .875rem calc(var(--ov) + .75rem); }
+.m-plan + .m-plan { border-left: 1px solid var(--border); }
+.m-price { display: flex; align-items: baseline; gap: .25rem; margin: .5rem 0 .625rem !important; }
+.m-plan :deep(button) { align-self: stretch; margin-bottom: .5rem; }
+.m-feat { display: flex; align-items: center; gap: .375rem; color: var(--muted-foreground); }
+.m-subs { display: flex; flex-direction: column; gap: .5rem; width: 19.5rem; }
+.m-row-in { display: flex; align-items: center; gap: .625rem; }
 
-/* Roles */
-.m-person { display: flex; align-items: center; gap: .8em; padding: .7em 1em; border-bottom: 1px solid var(--border); }
-.m-person:last-child { border-bottom: 0; }
-.m-person b { flex: 1; min-width: 0; }
-.m-perms { -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 55%, transparent 100%); }
-.m-prow { display: grid; grid-template-columns: minmax(0, 1fr) 4.4em 4.4em 4.4em; align-items: center; gap: .4em; padding: .75em 1em; border-bottom: 1px solid var(--border); font-size: .9em; }
-.m-prow > span:not(:first-child) { text-align: center; }
-.m-prow:not(.m-th) > span:first-child { color: var(--muted-foreground); }
-.m-sw { justify-self: center; position: relative; width: 2.1em; height: 1.2em; border-radius: 999px; background: var(--muted-hover); }
-.m-sw::after { content: ""; position: absolute; top: .15em; left: .15em; width: .9em; height: .9em; border-radius: 50%; background: #fff; }
-.m-sw.is-on { background: var(--primary); }
-.m-sw.is-on::after { left: 1.05em; }
+/* Commands */
+.m-inv { width: 19.5rem; }
+.m-inv-row { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) auto auto; gap: .5rem; }
+.m-num { font-variant-numeric: tabular-nums; text-align: right; }
 
-/* Branches */
-.m-map { position: relative; height: 9.5em; }
-.m-pin { position: absolute; display: inline-flex; align-items: center; gap: .35em; padding: .3em .8em .3em .4em; border: 1px solid var(--border); border-radius: var(--k-s); background: var(--background); font-size: .9em; font-weight: 500; white-space: nowrap; }
-.m-pinic { width: 1.1em; height: 1.1em; color: var(--primary); }
-.m-over { margin-top: -1.2em; margin-left: 2em; position: relative; -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%); mask-image: linear-gradient(to bottom, black 70%, transparent 100%); }
-.m-place { display: flex; align-items: center; justify-content: space-between; gap: .6em; padding: .8em 1em; border-bottom: 1px solid var(--border); }
-.m-place:last-child { border-bottom: 0; }
-.m-place div { display: flex; flex-direction: column; min-width: 0; }
-.m-place div span { color: var(--muted-foreground); font-size: .8em; }
+/* Tours */
+.m-comp--tours { position: relative; }
+.m-app-body { display: flex; }
+.m-side { display: none; flex-direction: column; gap: .125rem; width: 11rem; flex: none; padding: .75rem .5rem; border-right: 1px solid var(--border); }
+.m-side > span { padding: .375rem .5rem; border-radius: var(--k-s); color: var(--muted-foreground); }
+.m-side > span.is-on { background: var(--muted); color: var(--foreground); font-weight: 500; }
+.m-side-ws { display: flex; align-items: center; gap: .5rem; padding: .25rem .375rem .625rem; }
+.m-page { flex: 1; min-width: 0; padding-bottom: .5rem; }
+.m-page-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .875rem .875rem .75rem; }
+.m-actions { display: flex; align-items: center; gap: .5rem; }
+.m-only-wide { display: none !important; }
+.m-client { display: grid; grid-template-columns: auto minmax(0, 7rem) minmax(0, 1fr); }
+.m-client:first-of-type { border-top: 1px solid var(--border); }
+.m-scrim { position: absolute; inset: 0; z-index: 2; background: var(--modo-scrim-solid, rgba(9, 9, 11, .45)); pointer-events: none; }
+/* the cut-out: the target sits over the scrim inside its ring */
+.m-cutout { position: relative; z-index: 3; display: inline-flex; padding: .25rem; margin: -.25rem; border-radius: var(--k-s); background: var(--card); outline: 2px solid var(--primary); outline-offset: 0; box-shadow: var(--k-halo); }
+.m-tour { position: absolute; z-index: 4; top: 6.25rem; right: calc(-1 * var(--out)); width: 15.5rem; padding: .875rem; display: flex; flex-direction: column; gap: .375rem; }
+.m-tour-top { display: flex; align-items: center; justify-content: space-between; }
+.m-steps { display: inline-flex; gap: .25rem; }
+.m-steps i { width: .375rem; height: .375rem; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
+.m-steps i.is-on { width: 1rem; background: var(--foreground); }
+.m-tour-foot { display: flex; justify-content: flex-end; gap: .375rem; margin-top: .375rem; }
 
-/* Public page */
-.m-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; align-self: flex-start; padding: .65em 1em; border-radius: var(--k-r); font-size: .9em; color: var(--muted-foreground); }
-.m-picker > span:nth-of-type(2) { margin-left: .6em; }
-.m-sat { width: 1.5em; height: 1.5em; border-radius: 50%; }
-.m-sat.is-on { outline: 2px solid var(--foreground); outline-offset: 2px; }
-.m-cor { width: 1.4em; height: 1.4em; border: 2px solid var(--muted-foreground); opacity: .6; }
-.m-cor--0 { border-radius: 0; }
-.m-cor--1 { border-radius: .4em; }
-.m-cor--2 { border-radius: 50%; }
-.m-cor.is-on { opacity: 1; border-color: var(--foreground); }
-.m-win .m-body { display: flex; flex-direction: column; align-items: flex-start; gap: .6em; padding: 1.2em; }
-.m-btn--brand { padding: .6em 1.3em; font-size: .9em; }
-.m-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; align-self: stretch; margin-top: .6em; -webkit-mask-image: linear-gradient(to bottom, black, transparent); mask-image: linear-gradient(to bottom, black, transparent); }
-.m-tiles i { height: 3.4em; border-radius: var(--k-s); background: var(--muted); }
+@container (min-width: 721px) {
+  .m-comp--tours .m-app { width: 44rem; margin-inline: auto; }
+  .m-side { display: flex; }
+  .m-only-wide { display: inline-flex !important; }
+  .m-client { grid-template-columns: auto minmax(0, 10rem) minmax(0, 1fr); }
+  .m-tour { right: calc(50% - 22rem - var(--out)); top: 6.5rem; }
+}
 
-/* AI add-on */
-.m-bubble { align-self: flex-end; max-width: 82%; margin: 0; padding: .7em 1.1em; border-radius: var(--k-r); background: var(--primary); color: var(--primary-foreground); font-size: .95em; }
-.m-answer { display: flex; flex-direction: column; gap: .6em; width: 88%; padding: 1em; }
-.m-says { display: flex; align-items: center; gap: .5em; margin: 0 0 .2em; font-size: .95em; }
-.m-spark { width: 1.2em; height: 1.2em; flex: none; color: var(--primary); }
-.m-bar-row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) 1.8em; align-items: center; gap: .6em; font-size: .85em; }
-.m-bar-row span { color: var(--muted-foreground); }
-.m-bar-row i { display: block; height: .7em; width: var(--p); border-radius: var(--k-s); background: var(--primary); }
-.m-ask { width: 88%; padding: 1em; -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 55%, transparent 100%); }
-.m-ask p { margin: 0 0 .8em; font-size: .9em; font-weight: 600; }
-.m-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1em; font-size: .9em; color: var(--muted-foreground); }
-
-/* Multi-tenancy and domains */
-.m-col { display: flex; flex-direction: column; gap: 1em; min-width: 0; }
-.m-col--ws { gap: .6em; }
-.m-lock { width: 1em; height: 1em; flex: none; color: var(--success); }
-.m-end { margin-left: auto; }
-.m-recs .m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: .5em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .74em; }
-.m-recs .m-rec:last-child { border-bottom: 0; }
-.m-cert { display: flex; align-items: center; gap: .5em; margin: 0; color: var(--muted-foreground); font-size: .85em; }
-.m-ws { width: 100%; }
-.m-in1 { width: calc(100% - 1.2em); margin-left: 1.2em; }
-.m-in2 { width: calc(100% - 2.4em); margin-left: 2.4em; }
-.m-ws .m-body { padding: .8em 1em; }
-.m-win .m-body.m-wsrow { flex-direction: row; align-items: center; gap: .8em; padding: .8em 1em; }
-.m-wsrow div { display: flex; flex-direction: column; min-width: 0; }
-.m-wsrow div span { color: var(--muted-foreground); font-size: .85em; }
-.m-switch { align-self: flex-end; width: 80%; margin-top: -2.2em; padding: .8em; position: relative; }
-.m-switch > .m-sub { display: block; margin: 0 0 .4em .2em; font-size: .85em; }
-.m-opt { display: flex; align-items: center; gap: .7em; padding: .45em .5em; border-radius: var(--k-s); font-size: .9em; }
-.m-opt.is-on { background: var(--muted); }
-.m-opt b { flex: 1; min-width: 0; }
-.m-check { color: var(--primary); font-style: normal; }
+/* Domains */
+.m-lock { width: .875rem; height: .875rem; color: var(--muted-foreground); }
+.m-url { margin-left: .125rem !important; }
+.m-recs { width: 16rem; }
+.m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.m-rec .m-ico, .m-foot .m-ico { width: .875rem; height: .875rem; color: var(--muted-foreground); }
+.m-foot { display: flex; align-items: center; gap: .375rem; padding: .5rem .875rem .625rem; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
 
 /* Admin */
-.m-trow { display: grid; grid-template-columns: minmax(0, 1fr) 4.2em 5em; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .9em; }
+.m-trow { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 4.5rem; gap: .5rem; }
 .m-trow > span:nth-child(2) { color: var(--muted-foreground); }
-.m-table .m-trow:last-child { border-bottom: 0; }
-.m-signed { display: flex; align-items: center; gap: .7em; padding: .6em .9em .6em .6em; font-size: .9em; }
-.m-signed > span:nth-child(2) { flex: 1; min-width: 0; }
-.m-signed b { color: var(--primary); font-weight: 600; }
+.m-trow > b { font-weight: 500; }
+.m-signed { display: flex; align-items: center; gap: .625rem; width: 19.5rem; }
+.m-signed > span { flex: 1; min-width: 0; }
 
-/* Quality */
-.m-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 100%); }
-.m-stat { display: flex; flex-direction: column; gap: .2em; padding: 1em; }
-.m-stat b { font-size: 1.8em; line-height: 1.1; }
-.m-stat span { color: var(--muted-foreground); font-size: .8em; }
+/* Roles */
+.m-team { width: 16rem; }
+.m-person { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding-block: .5rem; }
+.m-prow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 3.75rem); gap: .25rem; }
+.m-prow > span:not(:first-child) { justify-self: center; }
+.m-th.m-prow { border-top: 1px solid var(--border); }
+.m-sw { display: inline-flex; line-height: 0; }
+.m-sw :deep(.modo-switch-track) { margin-top: 0; }
+
+/* Public page */
+.m-hero { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding: 1.125rem 1rem 1rem; }
+.m-hero :deep(button) { margin-top: .25rem; }
+.m-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; padding: 0 1rem 1.25rem; }
+.m-tiles i { height: 3rem; border-radius: var(--k-s); background: var(--muted); }
+.m-picker { display: flex; flex-direction: column; gap: .625rem; width: 15rem; }
+.m-pick { display: flex; align-items: center; gap: .5rem; }
+.m-pick > span { width: 3.75rem; flex: none; }
+.m-sat { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: oklch(.78 .06 var(--h)); }
+.m-sat.is-on { background: var(--primary); box-shadow: 0 0 0 2px var(--popover), 0 0 0 4px var(--foreground); }
+.m-cor { width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--muted-foreground); border-radius: min(var(--c), 50%); opacity: .5; }
+.m-cor.is-on { border-color: var(--foreground); opacity: 1; }
+
+/* Branches */
+.m-map { height: 11rem; background: color-mix(in oklab, var(--muted) 60%, var(--card)); }
+.m-roads { position: absolute; inset: 0; width: 100%; height: 100%; }
+.m-roads path { fill: none; stroke: var(--card); stroke-width: 7; }
+.m-pin { position: absolute; display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem .25rem .375rem; border: 1px solid var(--border); border-radius: var(--k-s); background: var(--card); font-size: .8125rem; font-weight: 500; white-space: nowrap; box-shadow: var(--shadow-sm); }
+.m-pin .m-ico { color: var(--muted-foreground); }
+.m-pin--on { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); box-shadow: var(--k-halo); }
+.m-pin--on .m-ico { color: inherit; }
+.m-places { width: 18rem; }
+.m-place { justify-content: space-between; }
+
+/* AI add-on */
+.m-chat { display: flex; flex-direction: column; gap: .625rem; }
+.m-bubble { align-self: flex-end; max-width: 85%; padding: .5rem .75rem; border-radius: var(--k-f); background: var(--muted); }
+.m-says { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.m-says .m-ico { color: var(--foreground); }
+.m-bars { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 1.5rem; align-items: center; gap: .5rem .625rem; }
+.m-bars i { display: block; height: .5rem; width: var(--p); border-radius: var(--k-s); background: color-mix(in oklab, var(--foreground) 22%, transparent); }
+.m-bars i:first-of-type { background: var(--foreground); }
+.m-bars b { color: var(--foreground); text-align: right; font-variant-numeric: tabular-nums; }
+.m-input { display: block; height: 2.25rem; margin-top: .375rem; border: 1px solid var(--border); border-radius: var(--k-s); background: var(--background); }
+.m-ask { display: flex; flex-direction: column; gap: .75rem; width: 16.5rem; }
+.m-ask-foot { display: flex; justify-content: flex-end; gap: .375rem; }
 </style>

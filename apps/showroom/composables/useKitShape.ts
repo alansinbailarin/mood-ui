@@ -48,13 +48,16 @@ const PILL: Record<ModoRadius, string> = {
   large: "rounded-xl",
   full: "rounded-full",
 };
-/** The same shapes in em, for the mockups that scale with their card: [container, small piece]. */
-const EM: Record<ModoRadius, [string, string]> = {
-  none: ["0", "0"],
-  small: [".35em", ".2em"],
-  medium: [".7em", ".4em"],
-  large: [".95em", ".6em"],
-  full: ["1.3em", "999px"],
+/**
+ * The landing mockups' corners in rem (they are zoomed with their card), mirroring mood-ui: [Card's, PopoverPanel's, Badge's],
+ * for the main surface, a floating accent and a small piece.
+ */
+const MOCK: Record<ModoRadius, [string, string, string]> = {
+  none: ["0", "0", "0"],
+  small: [".25rem", ".25rem", ".25rem"],
+  medium: [".5rem", ".375rem", ".375rem"],
+  large: [".75rem", ".75rem", ".5rem"],
+  full: ["1.5rem", "1rem", "999px"],
 };
 
 export function useKitShape() {
@@ -66,6 +69,9 @@ export function useKitShape() {
     card: computed(() => CARD[radius.value]),
     tile: computed(() => TILE[radius.value]),
     pill: computed(() => PILL[radius.value]),
-    mockVars: computed(() => ({ "--k-r": EM[radius.value][0], "--k-s": EM[radius.value][1] })),
+    mockVars: computed(() => {
+      const [r, f, sm] = MOCK[radius.value];
+      return { "--k-r": r, "--k-f": f, "--k-s": sm };
+    }),
   };
 }

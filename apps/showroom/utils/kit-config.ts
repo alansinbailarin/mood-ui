@@ -25,6 +25,7 @@ export const KIT_CARDS: KitCard[] = [
   { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
   { id: "payments", size: "large", slug: "packages/billing" },
   { id: "commands", size: "small", slug: "guides/build-a-module" },
+  { id: "tours", size: "wide", slug: "guides/add-a-tour" },
   { id: "domains", size: "small", slug: "configuration/custom-domains" },
   { id: "admin", size: "large", slug: "packages/platform" },
   { id: "roles", size: "large", slug: "packages/rbac" },
@@ -34,7 +35,6 @@ export const KIT_CARDS: KitCard[] = [
 ];
 /** The "and also" list under the cards, in display order: words under `kit.landing.extras.<id>`. */
 export const KIT_EXTRA_IDS = [
-  "tours",
   "mobile",
   "dashboard",
   "notifications",

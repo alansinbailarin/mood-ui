@@ -97,63 +97,65 @@
         "commands": {
           "title": "Comandos hechos para tu agente de IA",
           "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, relaciones, exportar, importar y límite por plan, y con sus pruebas. kit:make-block suma un bloque a la página pública, kit:add-locale un idioma nuevo, y con kit:make-field o kit:remove-module cambias un módulo después",
-          "alt": "Una terminal que genera el módulo de facturas y la tabla del módulo ya funcionando",
+          "alt": "Una terminal que genera el módulo de facturas, con la línea de módulo listo resaltada, y la tabla del módulo ya funcionando",
           "link": "Ver cómo se arma un módulo"
+        },
+        "tours": {
+          "title": "Recorridos guiados",
+          "text": "Las páginas principales traen un recorrido que cada persona vuelve a ver desde su menú. Los add-ons suman sus propios pasos y kit:make-module genera el recorrido de cada módulo nuevo",
+          "alt": "Una página con el fondo oscurecido, un recorte que resalta el botón Nuevo cliente y la tarjeta del recorrido en el paso 2 de 4",
+          "link": "Ver cómo se agrega un recorrido"
         },
         "payments": {
           "title": "Cobros y planes con Stripe",
           "text": "Checkout, cambio de plan, días de prueba y portal del cliente ya conectados, y el admin puede dar un plan sin cobro. Los límites de cada plan se editan desde el admin",
-          "alt": "Dos planes con su precio mensual y una suscripción activa",
+          "alt": "Dos planes con su precio mensual y la suscripción activa, resaltada",
           "link": "Ver los cobros"
         },
         "roles": {
           "title": "Equipo, roles y permisos",
           "text": "Invitas por correo con un rol y ajustas cada permiso por rol, y cada persona tiene su perfil con foto, idioma y sesiones abiertas. Todo cambio queda en la auditoría",
-          "alt": "El equipo con su rol y una tabla de permisos por rol",
+          "alt": "El equipo con su rol y la tabla de permisos por rol, con un permiso recién prendido resaltado",
           "link": "Ver los roles"
         },
         "branches": {
           "title": "Sucursales y clientes",
           "text": "Cada sucursal con su dirección en un mapa y su horario, y tus clientes con un portal donde corrigen sus propios datos",
-          "alt": "Un mapa con tres sucursales y la lista con sus horarios",
+          "alt": "Un mapa con tres sucursales, una resaltada, y la lista con sus horarios",
           "link": "Ver las sucursales"
         },
         "public": {
           "title": "Una página pública por negocio",
           "text": "Cada workspace arma la suya en un editor de bloques, con su logo, su color y su dirección, y un formulario de contacto cuyos mensajes llegan a una bandeja. Los archivos viven en un almacenamiento privado con enlaces que vencen, y Google lee la página completa",
-          "alt": "La página pública de un negocio con los selectores de color y esquinas",
+          "alt": "La página pública de un negocio con su botón resaltado y los selectores de color y esquinas",
           "link": "Ver la página pública"
         },
         "ai": {
           "title": "Asistente de IA como add-on",
           "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49 USD",
           "link": "Ver el add-on",
-          "alt": "Una pregunta al asistente, su respuesta con barras y una acción por confirmar"
+          "alt": "Una pregunta al asistente, su respuesta con barras y una acción con el botón de confirmar resaltado"
         },
         "admin": {
           "title": "Un admin para toda tu plataforma",
           "text": "Ves cada workspace con su plan, prendes o apagas funciones por negocio, entras como uno de sus miembros para darle soporte, y lees la auditoría y el historial de cada ajuste",
-          "alt": "La lista de workspaces con su plan y estado, y el aviso de que entraste como miembro",
+          "alt": "La lista de workspaces con su plan y estado, y el aviso resaltado de que entraste como miembro",
           "link": "Ver el admin"
         },
         "tenancy": {
           "title": "Multi-tenancy con datos aislados",
           "text": "Cada negocio tiene su workspace en su propio subdominio, con su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic. La seguridad por filas de Postgres hace que cada workspace solo vea las suyas, y miles de pruebas cuidan que siga así",
-          "alt": "Tres negocios, cada uno en su propio subdominio, el selector de workspace y el comando que verifica el aislamiento con las cifras de pruebas",
+          "alt": "Un negocio en su propio subdominio, el selector entre workspaces y el comando que verifica el aislamiento, resaltado",
           "link": "Ver cómo funciona"
         },
         "domains": {
           "title": "Dominios propios",
           "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
           "link": "Ver los dominios propios",
-          "alt": "El dominio propio de un negocio, verificado, con sus registros DNS y su certificado"
+          "alt": "El dominio propio de un negocio con la marca de verificado resaltada, sus registros DNS y su certificado"
         }
       },
       "extras": {
-        "tours": {
-          "title": "Recorridos guiados",
-          "text": "Un recorrido por cada página que se puede repetir, los add-ons suman sus pasos y make-module genera el recorrido de su módulo"
-        },
         "mobile": {
           "title": "Hecho para el teléfono",
           "text": "Botón de acción flotante, filtros en una hoja y paginación compacta"
@@ -211,7 +213,6 @@
       "mock": {
         "commands": {
           "files": "{n} archivos",
-          "made": "Agregado al formulario, la tabla, los filtros y la exportación",
           "tests": "Pruebas escritas",
           "testsCount": "48 Pest, 13 Vitest",
           "title": "Facturas",
@@ -222,20 +223,39 @@
           "status": "Estado",
           "paid": "Pagada",
           "sent": "Enviada",
-          "overdue": "Vencida"
+          "overdue": "Vencida",
+          "done": "Módulo listo: 53 archivos y 61 pruebas"
+        },
+        "tours": {
+          "domain": "northwind.tuapp.com/clientes",
+          "navHome": "Inicio",
+          "navClients": "Clientes",
+          "navTeam": "Equipo",
+          "navSettings": "Ajustes",
+          "title": "Clientes",
+          "count": "248 clientes",
+          "import": "Importar",
+          "new": "Nuevo cliente",
+          "step": "2 de 4",
+          "cardTitle": "Agrega un cliente",
+          "cardText": "Lo das de alta con sus datos y desde aquí lo encuentras después.",
+          "back": "Atrás",
+          "next": "Siguiente"
         },
         "payments": {
           "starterTag": "Para un equipo chico",
           "growthTag": "Para un equipo que crece",
           "month": "/ mes",
-          "start": "Prueba 14 días gratis",
+          "trial": "14 días gratis",
           "stripe": "Cobro y facturas con Stripe",
           "members": "{n} miembros",
           "branches": "{n} sucursales",
           "branch": "1 sucursal",
           "unlimited": "Clientes sin límite",
           "active": "Activa",
-          "renews": "Growth, se renueva el 24 de dic"
+          "renews": "Growth, se renueva el 24 de dic",
+          "plans": "Planes",
+          "subscription": "Tu suscripción"
         },
         "roles": {
           "owner": "Dueño",
@@ -280,10 +300,7 @@
           "domainHarbor": "harbor.tuapp.com",
           "domainLumen": "lumen.tuapp.com",
           "verified": "Cada tabla de un workspace queda forzada a sus propias filas",
-          "rls": "Tablas de workspace con seguridad por filas",
-          "backend": "Pruebas de backend",
-          "frontend": "Pruebas de frontend",
-          "coverage": "Cobertura"
+          "passed": "{n} pruebas de backend pasan"
         },
         "admin": {
           "title": "Workspaces",
