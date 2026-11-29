@@ -226,6 +226,8 @@ export interface ModoLocale {
       last: string;
       /** `Page {current} of {total}` when both numbers are known. */
       page: string;
+      /** Compact page readout (narrow containers): `{current} / {total}`. */
+      pageCompact: string;
       rowsPerPage: string;
       /** Range readout: `{from}-{to} of {total}`. */
       range: string;
@@ -419,6 +421,7 @@ export const defaultLocale: ModoLocale = {
       first: "First page",
       last: "Last page",
       page: "Page {current} of {total}",
+      pageCompact: "{current} / {total}",
       rowsPerPage: "Rows per page",
       range: "{from}-{to} of {total}",
       rangeUnknown: "{from}-{to}",

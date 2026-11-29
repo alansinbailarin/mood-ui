@@ -79,6 +79,16 @@ const pageText = computed(() =>
     }), 
 ); 
  
+// Compact readout for narrow containers ("1 / 3"). Both texts are rendered and
+// CSS (a container query on the nav) picks one, so SSR and the first paint
+// already match the final layout: no JS measuring, no jump.
+const pageTextCompact = computed(() =>
+    interpolate(loc.value.table.pagination.pageCompact, {
+        current: props.pagination.page,
+        total: pageCount.value,
+    }),
+);
+
 const isFirst = computed(() => props.pagination.page <= 1); 
 const isLast = computed(() => props.pagination.page >= pageCount.value); 
  
@@ -122,78 +132,89 @@ const controlSize = computed<'xsmall' | 'small' | 'medium'>(() => {
 </script> 
  
 <template> 
+    <!-- The nav is the container (`@container`): below 520px of ITS OWN width the
+         layout goes compact, whatever the viewport. Everything stays on one line. -->
     <nav 
         :aria-label="ariaLabel ?? 'Pagination'" 
         :class="[ 
-            'flex flex-wrap items-center gap-3', 
-            embedded ? 'px-3 py-2 bg-transparent' : 'px-3 py-2 bg-card border-t border-border', 
+            '@container w-full', 
+            embedded ? 'bg-transparent' : 'bg-card border-t border-border', 
             textSizeClass, 
         ]" 
     > 
-        <!-- Rows per page --> 
-        <div v-if="!hidePageSize" class="flex items-center gap-2"> 
-            <span class="text-muted-foreground">{{ loc.table.pagination.rowsPerPage }}</span> 
-            <Select 
-                :model-value="pageSize" 
-                :options="pageSizeSelectOptions" 
-                :disabled="disabled" 
-                :size="controlSize" 
-                :radius="resolvedRadius" 
-                aria-label="Rows per page" 
-                @update:model-value="(v: any) => onPageSizeChange(Number(v))" 
-            /> 
-        </div> 
- 
-        <!-- Range readout (push to right) --> 
-        <div class="ml-auto flex items-center gap-3"> 
-            <span class="text-muted-foreground tabular-nums">{{ rangeText }}</span> 
- 
-            <!-- Buttons --> 
-            <div class="flex items-center gap-1.5"> 
-                <Button 
-                    v-if="!hideEdgeButtons" 
-                    variant="outline" 
+        <div 
+            :class="[ 
+                'flex flex-wrap items-center gap-3 px-3 py-2', 
+                '@max-[520px]:flex-nowrap @max-[520px]:gap-2 @max-[520px]:px-2', 
+            ]" 
+        > 
+            <!-- Rows per page -->
+            <div v-if="!hidePageSize" class="flex items-center gap-2 min-w-0"> 
+                <span class="text-muted-foreground whitespace-nowrap @max-[520px]:hidden">{{ loc.table.pagination.rowsPerPage }}</span> 
+                <Select 
+                    :model-value="pageSize" 
+                    :options="pageSizeSelectOptions" 
+                    :disabled="disabled" 
                     :size="controlSize" 
                     :radius="resolvedRadius" 
-                    :icon="ChevronDoubleLeftIcon" 
-                    :ariaLabel="loc.table.pagination.first" 
-                    :disabled="disabled || isFirst" 
-                    @click="go(1)" 
+                    :aria-label="loc.table.pagination.rowsPerPage" 
+                    @update:model-value="(v: any) => onPageSizeChange(Number(v))" 
                 /> 
-                <Button 
-                    variant="outline" 
-                    :size="controlSize" 
-                    :radius="resolvedRadius" 
-                    :icon="ChevronLeftIcon" 
-                    :ariaLabel="loc.table.pagination.previous" 
-                    :disabled="disabled || isFirst" 
-                    @click="go(pagination.page - 1)" 
-                /> 
+            </div> 
  
-                <span 
-                    class="px-1.5 text-muted-foreground tabular-nums" 
-                    aria-current="page" 
-                >{{ pageText }}</span> 
+            <!-- Range readout + buttons (pushed to the right) --> 
+            <div class="ml-auto flex items-center gap-3 shrink-0 @max-[520px]:gap-0"> 
+                <span class="text-muted-foreground tabular-nums whitespace-nowrap @max-[520px]:hidden">{{ rangeText }}</span> 
  
-                <Button 
-                    variant="outline" 
-                    :size="controlSize" 
-                    :radius="resolvedRadius" 
-                    :icon="ChevronRightIcon" 
-                    :ariaLabel="loc.table.pagination.next" 
-                    :disabled="disabled || isLast" 
-                    @click="go(pagination.page + 1)" 
-                /> 
-                <Button 
-                    v-if="!hideEdgeButtons" 
-                    variant="outline" 
-                    :size="controlSize" 
-                    :radius="resolvedRadius" 
-                    :icon="ChevronDoubleRightIcon" 
-                    :ariaLabel="loc.table.pagination.last" 
-                    :disabled="disabled || isLast" 
-                    @click="go(pageCount)" 
-                /> 
+                <div class="flex items-center gap-1.5 @max-[520px]:gap-1"> 
+                    <Button 
+                        v-if="!hideEdgeButtons" 
+                        variant="outline" 
+                        :size="controlSize" 
+                        :radius="resolvedRadius" 
+                        :icon="ChevronDoubleLeftIcon" 
+                        :ariaLabel="loc.table.pagination.first" 
+                        :disabled="disabled || isFirst" 
+                        @click="go(1)" 
+                    /> 
+                    <Button 
+                        variant="outline" 
+                        :size="controlSize" 
+                        :radius="resolvedRadius" 
+                        :icon="ChevronLeftIcon" 
+                        :ariaLabel="loc.table.pagination.previous" 
+                        :disabled="disabled || isFirst" 
+                        @click="go(pagination.page - 1)" 
+                    /> 
+ 
+                    <span 
+                        class="px-1.5 text-muted-foreground tabular-nums whitespace-nowrap @max-[520px]:px-1" 
+                        aria-current="page" 
+                    > 
+                        <span class="@max-[520px]:hidden">{{ pageText }}</span> 
+                        <span class="hidden @max-[520px]:inline">{{ pageTextCompact }}</span> 
+                    </span> 
+ 
+                    <Button 
+                        variant="outline" 
+                        :size="controlSize" 
+                        :radius="resolvedRadius" 
+                        :icon="ChevronRightIcon" 
+                        :ariaLabel="loc.table.pagination.next" 
+                        :disabled="disabled || isLast" 
+                        @click="go(pagination.page + 1)" 
+                    /> 
+                    <Button 
+                        v-if="!hideEdgeButtons" 
+                        variant="outline" 
+                        :size="controlSize" 
+                        :radius="resolvedRadius" 
+                        :icon="ChevronDoubleRightIcon" 
+                        :ariaLabel="loc.table.pagination.last" 
+                        :disabled="disabled || isLast" 
+                        @click="go(pageCount)" 
+                    /> 
+                </div> 
             </div> 
         </div> 
     </nav> 

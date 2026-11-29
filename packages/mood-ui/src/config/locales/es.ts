@@ -165,6 +165,7 @@ export const es: ModoLocale = {
       first: "Primera página",
       last: "Última página",
       page: "Página {current} de {total}",
+      pageCompact: "{current} / {total}",
       rowsPerPage: "Filas por página",
       range: "{from}-{to} de {total}",
       rangeUnknown: "{from}-{to}",

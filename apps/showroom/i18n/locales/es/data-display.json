@@ -984,6 +984,10 @@
             "title": "Paginación",
             "desc": "Pasa un objeto de paginación con page, pageSize y total para dividir los datos en páginas."
           },
+          "paginationCompact": {
+            "title": "Paginación compacta",
+            "desc": "Cuando su propio ancho baja de 520px (container query, no el viewport) el pie se compacta en una línea: sin el texto \"Filas por página\", sin rango y la página se lee \"1 / 3\". Aquí a 343px, el ancho de un teléfono de 375px, en cada tamaño."
+          },
           "loading": {
             "title": "Estado de carga",
             "desc": "Establece :loading=\"true\" para mostrar filas skeleton mientras se obtienen los datos. Usa loading-rows para controlar cuántas aparecen."

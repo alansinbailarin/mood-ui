@@ -984,6 +984,10 @@
             "title": "Pagination",
             "desc": "Pass a pagination object with page, pageSize and total to split the data across pages."
           },
+          "paginationCompact": {
+            "title": "Compact pagination",
+            "desc": "When its own width drops below 520px (a container query, not the viewport) the footer goes compact on one line: no \"Rows per page\" text, no range, and the page reads \"1 / 3\". Shown here at 343px, the width of a 375px phone, for every size."
+          },
           "loading": {
             "title": "Loading state",
             "desc": "Set :loading=\"true\" to show skeleton rows while data is being fetched. Use loading-rows to control how many appear."
