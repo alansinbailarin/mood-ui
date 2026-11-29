@@ -427,13 +427,13 @@ function navigateToGithub() {
 
         <div
           v-if="KIT_LAUNCH_ANNOUNCEMENT"
-          class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 -mt-2 text-sm"
+          class="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-1 -mt-2 text-sm"
         >
           <Button
             as="a"
             :href="localePath(KIT_BASE)"
             variant="text"
-            color="primary"
+            color="default"
             size="small"
             :label="t('pages.welcome.kitLaunch.docs')"
           />

@@ -3,8 +3,8 @@
     "welcome": {
       "badge": "v0.9.3 · MIT · Open source",
       "kitLaunch": {
-        "pill": "Nuevo: Mood Kit, el kit SaaS multi-tenant para Nuxt y Laravel",
-        "docs": "Ver la documentación",
+        "pill": "Nuevo: Mood Kit, el kit SaaS para Nuxt y Laravel",
+        "docs": "Documentación de Mood Kit",
         "landing": "Conocer Mood Kit"
       },
       "headline1": "La librería Vue 3",
