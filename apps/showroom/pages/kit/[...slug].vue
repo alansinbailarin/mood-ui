@@ -161,7 +161,7 @@ function onBodyClick(e: MouseEvent) {
         <NuxtLinkLocale
           v-if="prev"
           :to="prev.route"
-          class="group flex-1 flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-muted/40 hover:border-primary/30 transition-all no-underline"
+          class="group flex-1 basis-0 min-w-0 flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-muted/40 hover:border-primary/30 transition-all no-underline"
         >
           <ChevronLeftIcon class="size-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
           <span class="flex flex-col gap-0.5 min-w-0">
@@ -173,7 +173,7 @@ function onBodyClick(e: MouseEvent) {
         <NuxtLinkLocale
           v-if="next"
           :to="next.route"
-          class="group flex-1 flex items-center justify-end gap-3 rounded-xl border border-border px-4 py-3 text-right hover:bg-muted/40 hover:border-primary/30 transition-all no-underline"
+          class="group flex-1 basis-0 min-w-0 flex items-center justify-end gap-3 rounded-xl border border-border px-4 py-3 text-right hover:bg-muted/40 hover:border-primary/30 transition-all no-underline"
         >
           <span class="flex flex-col gap-0.5 min-w-0">
             <span class="text-[11px] text-muted-foreground uppercase tracking-wide">{{ t("doc.next") }}</span>
