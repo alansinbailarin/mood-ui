@@ -7,6 +7,19 @@ works is in [PublicPage](../packages/public-page.md).
 
 A block starts off. It is in the admin's catalog (`/platform/public-page`) but no workspace can use it until an admin turns it on.
 
+## A section or a block of your own?
+
+Before you write a block, ask whether a section does the job. A **section** (the kit's `composed` block) is a row of columns with titles,
+texts, images, buttons, lists with icons, videos, dividers, numbers and space, and it is built in the editor with no code: a business
+saves it in its library, and a super admin publishes it as a ready-made block (see [Sections](../packages/public-page.md#sections)).
+Use one for anything that is a layout of those pieces: a hero, a price list, testimonials, a row of numbers, a call to action.
+
+Write a block of your own with `kit:make-block` when it needs something a section cannot hold: **data from another module** (the branches
+block reads the branches; yours may read products or events), **an input of its own** (a field type, a picker), **behaviour in the
+browser** (a map, a form, a calendar), or **a shape the owner fills in as a form** rather than composes. If all you want is to ship
+sections already written for your product, do not write a block: implement `Contracts\ComposedTemplate` and tag it
+`public-page.templates` (see [Ready-made sections](../packages/public-page.md#ready-made-sections)).
+
 ## Before you start
 
 - You have a backend package of your own, here `backend/packages/Showcase` with the namespace `MoodKit\Showcase\` and a
@@ -128,6 +141,37 @@ It gets two props: `data` (what `resolve()` answered) and `locale` (`{ current, 
 - Do not center the block: the page sets its width and position, so a block starts at the left edge.
 - Declare the type of `data` inside the `.vue` file, as the generated component does: the dead-code check does not read what a
   `.vue` imports from another file in a layer.
+
+## Let the owner type your block's texts on the page (optional)
+
+The editor lets the owner double click a title or a text of the preview and type it where it is shown. The six blocks of the kit do it.
+A block of yours can too, with `PublicPageEditable`; without it the block is edited in the panel, as always, and nothing breaks. For a
+visitor the component draws its slot with the text and adds no element and no attribute: the HTML of the page is byte for byte the one
+you had.
+
+Its props are `field` (which text of the block's data), `source` (the text by language, or a plain string), `locale` (the one your
+component got), `kind` (`plain`, the default, or `rich`), `max` (the longest text the field takes) and `elementId` (only for the
+elements of a section). The slot gets `text` (what a visitor reads, or a placeholder on the canvas when the language being edited has
+none) and `attrs`, which go on the element that holds the text and on nothing else:
+
+```vue
+<PublicPageEditable v-slot="{ text, attrs }" field="title" :source="data.title" :locale="locale" :max="120">
+  <h2 v-if="text" v-bind="attrs" class="…">{{ text }}</h2>
+</PublicPageEditable>
+<PublicPageEditable v-slot="{ text, attrs }" field="body" kind="rich" :source="data.body" :locale="locale">
+  <PublicPageMarkdown v-if="text" v-bind="attrs" :source="text" />
+</PublicPageEditable>
+```
+
+The rules:
+
+- The `field` must be a `text` or a `richText` of your `fields()`, or `<list>.<n>.<sub>` of a `repeater` (`items.0.question`). The
+  editor checks it against your definition before it writes anything, so a name that is not a text is refused.
+- Put `v-if="text"` on the element when it has a margin or a border: an empty text is drawn on the canvas as a placeholder and not
+  for a visitor.
+- The element that gets `attrs` holds the text and only the text: while it is typed the browser edits it, so nothing inside it may
+  be markup that Vue redraws (a `rich` text goes through `PublicPageMarkdown`, which is the one that knows how).
+- A click on the canvas selects and goes no further, so a link or a button of your block does not fire while editing.
 
 ## 7. Its tests
 
@@ -464,9 +508,23 @@ it('draws its sample with no workspace and reads nothing', function (): void {
 
 ## When you take a new version of the kit
 
+Contact form (the version the changelog names): nothing changes for a block of your own. A block that wants to know whether it is on a visitor's page asks `usePublicForms()`.
+
 The component and its test live in the kit's public-page layer, but they are yours. When you update the kit, keep
 `components/blocks/PublicBlock<Name>.vue` and `tests/blocks/publicBlock<Name>.test.ts` of each block of yours: they are not part
 of the kit, and the contract test names any that goes missing.
+
+Several pages (v0.15): nothing changes for a block of your own. It can be on any page. A block that must be once on a page says so in
+`ValidateDocument::ONE_PER_PAGE` (the branches block's rule), which now counts per page.
+
+Sections (v0.16): nothing changes for a block of your own. If its images live where its fields do not say, implement `Contracts\NamesMedia`; if
+its rules depend on its data, `Contracts\RulesByData`. To ship ready-made sections, implement `Contracts\ComposedTemplate` and tag it
+`public-page.templates`. `BlockContext` takes an optional `$pagePaths`; a block built before it keeps working.
+
+Theme (v0.17): nothing changes for a block of your own. It inherits the page's typeface through `font-family` and `--font-sans` (a
+Tailwind `font-sans` class keeps Poppins: leave it out). An owner may give it a background: draw its text with mood-ui's tokens
+(`Typography`, `text-foreground`, `text-muted-foreground`, `bg-card`, `border-border`) and it reads on every surface; fixed colors
+(`text-ink-*`, a hex) do not switch.
 
 ## A prompt for an agent
 

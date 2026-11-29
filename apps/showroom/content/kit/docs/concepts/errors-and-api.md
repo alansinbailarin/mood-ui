@@ -387,4 +387,5 @@ show the failure:
 A 401 from any request also fires the `kit:api:unauthenticated` hook in the browser. The auth layer ends
 the session only when the code is `auth.unauthenticated` or `auth.session_deactivated` (the member's access was turned off:
 the person lands on the sign-in page with a notice that says so); a refused sign-in or a spent handoff code is a 401
-too, and leaves the session alone. A failed captcha is not a 401: it is 422 `auth.captcha_failed`. See [Frontend](../frontend.md#calling-the-api).
+too, and leaves the session alone. So does a 401 of a request that carried another token than the session's (the hook's
+second argument, `{ token }`): one that left before a new sign-in began proves nothing about it. A failed captcha is not a 401: it is 422 `auth.captcha_failed`. See [Frontend](../frontend.md#calling-the-api).

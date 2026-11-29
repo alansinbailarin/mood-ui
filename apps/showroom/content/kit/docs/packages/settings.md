@@ -70,6 +70,9 @@ request that uses settings. A group nobody declared answers 404 `settings.group_
 | `localization.locale` | one of `support.locales` | `SETTINGS_DEFAULT_LOCALE` |
 | `localization.currency` | one of `settings.currencies` | `SETTINGS_DEFAULT_CURRENCY` |
 
+Packages add groups of their own. Domains declares `domains`, with one key, `includeWww` (whether the Add domain dialog offers `www` with
+a main domain; see [Domains](domains.md#settings)).
+
 `default` as a color means the monochrome palette, black and white, which every new workspace starts with; any
 `#rrggbb` gives the workspace a palette made from that color.
 
@@ -307,6 +310,26 @@ the same theme follows them into every workspace. Until they choose, it is `syst
 Both need only a signed-in member, no permission, and `/me` carries the same as `theme`. The brand color is not part
 of it: that is the workspace's, `identity.primaryColor`. It is kept in `user_theme_preferences`, one row per user, with
 no `tenant_id` and no row-level security, like `users`.
+
+## The person's preferences
+
+What a person chooses about the screens of one workspace, by key. Today there are three kinds: the columns a table shows,
+under `table.<module>.columns` with the value `{"visible": ["number", "amount"]}`; the dashboard's period, `dashboard.period` with
+`{"period": "30d"}`; and the guided tours the person saw, `tours.seen` with `{"seen": {"clients.list": 2}}` (tour ids as
+`^[a-z][a-z0-9_.-]{1,63}$`, versions from 1 to 1000000, at most 300; `MoodKit\Support\Tours\SeenTours` checks it, see
+[Add a guided tour](../guides/add-a-tour.md)). It lives in `user_preferences`
+(`tenant_id`, `user_id`, `key`, `value` jsonb), with two walls: the workspace's `tenant_isolation` policy and a
+restrictive `user_own_rows` policy, so a person sees and writes only their own rows. `tenancy:verify-rls` accepts it
+because restrictive policies only narrow access.
+
+| Method | Path | Answers |
+| ------ | ---- | ------- |
+| GET | `/me/preferences/{key}` | `{key, value}`; `value` is `null` until the person saves. |
+| PUT | `/me/preferences/{key}` | saves `{value}`; an empty `visible` or `seen` list deletes the row and answers `value: null` ("Reset columns", "Show the tours again"). Refused during a support session. |
+
+A key must match a pattern of `MoodKit\Settings\Preferences\UserPreferenceKeys`, or the route is a 404; the same class
+holds the rules of each pattern's value (422 when they fail). To add a kind of preference, add its pattern to
+`ROUTE_PATTERN` and its rules to `rulesFor()`. A value is at most 4 KB.
 
 ## Reading and writing settings from a module
 

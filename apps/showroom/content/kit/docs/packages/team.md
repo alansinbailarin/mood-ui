@@ -488,12 +488,18 @@ asked, so nobody without `team.view` sees a member's name or email in the palett
 Each hit is the member's name (their email when they have none), their email under it, and their page,
 `/dashboard/team/{id}`.
 
+## Relation target
+
+Team declares its members as the relation target `team` (`TeamRelationTarget`, tagged `relation.targets`), so a generated module may keep
+a `belongsTo(Team)` field: the key is the member's `user_id` in `memberships`. A member's page hosts the panels other modules add under it
+(`RecordRelatedPanels`, hook `kit:record:related`). See [Build a module](../guides/build-a-module.md#relations).
+
 ## Dataset
 
 Team declares the dataset `team.members` to [Data](data.md), through `TeamData` (tagged `data.datasets`): the workspace's people,
 for whoever has `team.view`. It needs no flag and no feature of the plan.
 
-- **The rows:** a membership (the `id` is the membership's, not the account's) joined to the account for the name. Someone invited
+- **The rows:** a membership (the `id` is the person's user id, the one a relation and the activity use) joined to the account for the name. Someone invited
   who has not joined, and an account that was deleted, are not in it. Team reads the `memberships` table through its own read-only
   model, `Models\TeamMember`, since Auth's model is Auth's.
 - **Columns:** `id`, `name`, `role` (the name the workspace stored for the role the person holds), `status`, `last_login_at` and
@@ -512,10 +518,18 @@ Team brings the widget `team.members` to the home ([Dashboard](dashboard.md)), t
 | --- | ---------- |
 | `active` | the active members the person sees: the list's own rule (`ListTeamMembers::filters`), so the branch they work at narrows it (nobody while working at no branch, everyone with "All branches" or while the workspace does not work by branch); inactive members never count, whoever asks |
 | `pending` | the workspace's open invitations (not accepted, not revoked, not expired) for whoever has `team.invite`; `null` for anyone else. The invitations' list is the whole workspace's, so it does not follow the branch |
+| `recentDays`, `recentPreset` | over a period only: the days the series counts and the preset (`null` for days of the widget's own), which the card names ("Joined in the last 30 days") |
 
 The list reads the branch bar from the current request, so the widget answers only for the person signed in
 (`Search\Contracts\RequestingPerson`, as the global search's finder does): a call for someone else's id, or with nobody signed
 in, throws instead of answering the whole workspace.
+
+## Pending and activity on the home
+
+`Team\Invitations\InvitationsPending` is a `PendingSource` tagged `dashboard.pending` (`team.invitations`): the open invitations,
+for whoever holds `team.invite`, linking to `/dashboard/team`. `Team\TeamActivityProvider` is an `ActivityProvider` tagged
+`dashboard.activity`: Team's audit names members by user id while its dataset (`team.members`) is keyed by membership id, so its
+`ActivityKind` names the column, `user_id`, that an entry's resource id is.
 
 ## Notifications
 

@@ -10,12 +10,12 @@ This page explains what they are, how they reach each other, and where your own 
 backend/                 Laravel 13 API
   app/                   thin shell: one middleware (your providers go in bootstrap/providers.php)
   config/                framework config, and the env overrides of each package
-  packages/<Name>/       kernel packages (Audit, Auth, Billing, Branches, Clients, Dashboard, Data, Geocoding,
+  packages/<Name>/       kernel packages (Audit, Auth, Billing, Branches, Clients, Dashboard, Data, Domains, Geocoding,
                          Notifications, Onboarding, Plans, Platform, PublicPage, Rbac, Search, Settings, Signup, Support, Team, Tenancy)
   tests/                 app tests and the architecture tests
 frontend/                Nuxt 4 app on mood-ui
   app/                   shell: app.vue, the home page, main.css with the color tokens
-  layers/<name>/         Nuxt layers (auth, billing, branches, clients, core, dashboard, marketing, notifications,
+  layers/<name>/         Nuxt layers (auth, billing, branches, clients, core, dashboard, domains, marketing, notifications,
                          onboarding, plans, platform, public-page, rbac, search, settings, signup, team, tenancy)
   tests/e2e/             Playwright visual tests
 scripts/postgres-init/   creates the app role and the test database on the first Postgres boot
@@ -46,6 +46,7 @@ bindings. `backend/routes/api.php` and `backend/routes/console.php` are empty on
 | [PublicPage](../packages/public-page.md) | the public page at the root of each workspace: blocks, the document, `GET /public-page` |
 | [Dashboard](../packages/dashboard.md) | the home's cards: a registry of the widgets each package declares |
 | [Team](../packages/team.md) | a workspace's people: invitations, the members list, working hours and skills |
+| [Domains](../packages/domains.md) | a workspace's own domain: its DNS checks, the certificate question Caddy asks and the host lookup of the frontend; it uses Auth, Plans, Notifications, Settings, Platform, Rbac and Audit through their contracts |
 | [Platform](../packages/platform.md) | the platform's own administration: super admins, the admin host, the waitlist, flags and the plans' catalog; no package depends on it |
 | [Onboarding](../packages/onboarding.md) | the steps of a new workspace, its checklist and the workspace template it starts from |
 | [Billing](../packages/billing.md) | paying for a workspace's plan through Stripe Billing: checkout, plan changes, the portal, the webhook |

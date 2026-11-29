@@ -335,6 +335,9 @@ Each release is one commit on `main` of the repository you were invited to, tagg
 4. Run what it lists. Usually that is `pnpm install`, then in `backend/` `composer install` and `php artisan migrate`, and
    sometimes `php artisan rbac:sync`, `plans:sync` or `notifications:sync`, or a new variable in your `.env`.
 
+A paid add-on you installed with `kit:add-on` is not touched by the merge, and is updated with the same command: see
+[Install the AI add-on](guides/install-the-ai-add-on.md#update-the-kit-with-the-add-on-installed) for the lockfiles.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

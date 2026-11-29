@@ -14,7 +14,7 @@ and the browser asks for the unread count every minute (`notifications.inbox_pol
 | `REVERB_CLIENT_TIMEOUT`, `REVERB_CLIENT_CONNECT_TIMEOUT` | seconds the app waits for Reverb to answer and to connect when it publishes (2 each) |
 | `REVERB_PUBLIC_HOST`, `REVERB_PUBLIC_PORT`, `REVERB_PUBLIC_SCHEME` | where the browser reaches Reverb, when it is not the above (a proxy in front, wss on 443). Empty: the same |
 | `REVERB_SERVER_HOST`, `REVERB_SERVER_PORT` | where `reverb:start` listens (`0.0.0.0:8080`) |
-| `REVERB_ALLOWED_ORIGINS` | the frontend's hosts, comma separated, `*` a wildcard: `example.com,*.example.com` for the root domain and every workspace (`*` in development) |
+| `REVERB_ALLOWED_ORIGINS` | the frontend's hosts, comma separated, `*` a wildcard. Not set: the root domain and every workspace, `example.com,*.example.com`, built from `TENANCY_ROOT_DOMAIN`, and the host of `APP_FRONTEND_URL` when it is elsewhere. `.env.example` sets `*` (any) for development |
 | `REVERB_APP_RATE_LIMITING_ENABLED`, `REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS`, `REVERB_APP_RATE_LIMIT_DECAY_SECONDS`, `REVERB_APP_RATE_LIMIT_TERMINATE` | Reverb's own limit on the messages one connection sends (off by default) |
 | `NUXT_SECURITY_REALTIME_URL` | the websocket's address for the pages' Content Security Policy (`wss://ws.example.com`) |
 
@@ -49,8 +49,12 @@ Without it the frontend falls back to asking every minute, and the queued publis
 3. Put it behind your proxy over TLS: a host such as `ws.example.com` that forwards to port 8080 with the `Upgrade` and
    `Connection` headers. Set `REVERB_PUBLIC_HOST=ws.example.com`, `REVERB_PUBLIC_PORT=443`, `REVERB_PUBLIC_SCHEME=https`,
    and `NUXT_SECURITY_REALTIME_URL=wss://ws.example.com`.
-4. Set `REVERB_ALLOWED_ORIGINS` to your root domain and its workspaces, `example.com,*.example.com` (Reverb compares the
-   host of the page's origin with each, `*` a wildcard), never `*` alone: it is how Reverb refuses a page of another site.
+4. Leave `REVERB_ALLOWED_ORIGINS` unset, which accepts your root domain and its workspaces, `example.com,*.example.com`, or
+   set your own list (Reverb compares the host of the page's origin with each, `*` a wildcard), never `*` alone: it is how Reverb
+   refuses a page of another site. Copy `.env.example` and delete its `REVERB_ALLOWED_ORIGINS=*` line, or it stays on `*`.
+   A workspace's own domain (see [Custom domains](custom-domains.md)) needs nothing here: Reverb accepts the origin of every
+   active custom host per connection (`DomainsApplicationProvider`), within a minute of the change and with no restart.
+   `REVERB_ALLOWED_ORIGINS` still names the root domain.
 5. Turn on Reverb's own rate limiting, which the app's limiters do not cover: they see `POST /realtime/auth`, not the
    socket. A browser of the kit subscribes to one channel and pings about once a minute, so
    `REVERB_APP_RATE_LIMITING_ENABLED=true` with the defaults, 60 messages a connection per 60 seconds, leaves it plenty;

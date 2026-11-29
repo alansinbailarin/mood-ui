@@ -215,6 +215,11 @@ No body.
 Postponing twice, or resuming what is not postponed, changes nothing. Once the onboarding is completed, all three are
 409 `onboarding.already_completed`.
 
+## Pending on the home
+
+`Onboarding\Progress\StepsPending` is a `PendingSource` tagged `dashboard.pending` (`onboarding.steps`), for whoever holds
+`onboarding.manage`: the steps left, linking to `/onboarding`, with tone `warning` while a required step is left.
+
 ## The `onboarding` layer
 
 - **The summary:** `onboarding-session.ts` reads `onboarding` from `GET /me` into the layer's `useOnboardingSummary()`,

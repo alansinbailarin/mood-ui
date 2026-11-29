@@ -1,7 +1,7 @@
 # Edit the landing
 
 The home page of the root domain (`example.com/`, `localhost:3000/` locally) is the product's landing: a hero, a row of
-customer logos, the features, what it does by area, one feature at length, the prices, the questions and a closing call.
+customer logos, the features (with the client portal among them), the list of everything else it does, what it does by area, one feature at length, the prices, the questions and a closing call.
 It lives in the `marketing` layer, and almost everything you will want to change is in two kinds of file: one config file
 and two locale files. This guide shows where each thing lives and how to make the usual edits.
 
@@ -11,6 +11,9 @@ and two locale files. This guide shows where each thing lives and how to make th
 | ---- | ----- |
 | Which sections show, and in which order | `frontend/layers/marketing/app/app.config.ts`, `marketing.sections` |
 | The header's links and the footer's columns and legal links | the same file, `site.nav` and `site.footer` |
+| The line above the header for news or an offer | the same file, `site.announcement` (off by default) |
+| The hero's picture and the initials beside its social proof | the same file, `marketing.hero`; the picture is a capture of the kit's own dashboard, and `pnpm --filter ./frontend run hero:refresh` takes it again after the dashboard changes (it shows a made-up business and person, from the e2e stub) |
+| The feature cards and the "Day to day" list | the same file, `marketing.capabilities`; the pictures under `frontend/public/marketing/features/` |
 | The customer logos | the same file, `marketing.logos`; the images under `frontend/public/` |
 | Which questions the FAQ asks, and in which order | the same file, `marketing.faq` |
 | The plan raised among the others | the same file, `marketing.pricing.highlight` (a plan's slug) |
@@ -42,19 +45,20 @@ The words around the prices (the title, "per month", "Free", the button) are in 
 
 ```ts
 marketing: {
-  sections: ["hero", "logos", "features", "areas", "highlight", "pricing", "faq", "cta"],
+  sections: ["hero", "capabilities", "pricing", "faq", "cta"],
   // ...
 },
 ```
 
-Take a name out of the list to hide that section, or move it to change the order. The names are `hero`, `logos`,
-`features`, `areas`, `highlight`, `pricing`, `faq` and `cta`. Keep `cta` while the platform lets people in by waitlist:
+Take a name out of the list to hide that section, or add or move one to change the order. The names are `hero`,
+`capabilities`, `preview`, `logos`, `features`, `areas`, `highlight`, `pricing`, `faq` and `cta`; the kit shows `hero`,
+`capabilities`, `pricing`, `faq` and `cta`. Keep `cta` while the platform lets people in by waitlist:
 it holds the waitlist form (see [The access mode](#the-access-mode)). When `pricing` is gone, the page does not ask the
-API for the plans at all. Hiding a section does not remove its words from the locale files; delete them if you want the
+API for the plans at all; when it stays and the catalog has no plan for sale, the section draws nothing. Hiding a section does not remove its words from the locale files; delete them if you want the
 files tidy.
 
-The header's links point at sections by their anchor (`/#features`, `/#pricing`, `/#faq`): if you hide one, take its
-link out too.
+The header's links point at sections by their anchor: `/#features` and `/#everyday` (both in `capabilities`: the cards, and the "Day to day" list under
+them), `/#pricing` and `/#faq`. If you hide a section, take its link out of `site.nav` and `site.footer` too.
 
 ## Add a link to the header or the footer
 
@@ -80,7 +84,7 @@ Then add the key to both locale files:
 "nav": { "features": "Features", "pricing": "Pricing", "faq": "FAQ", "blog": "Blog" }
 ```
 
-The header always shows the brand, the language, **Sign in** (to `/find-workspace`) and the main call; on a phone the links
+The kit ships four: Features, Day to day, Pricing and FAQ. The header always shows the brand, the language, **Sign in** (to `/find-workspace`) and the main call; on a phone the links
 move into the menu panel under the bar. With `site.nav` empty, the header shows no links.
 
 ## Add customer logos
@@ -128,10 +132,14 @@ A key in the locale files that is not in `marketing.faq` does not show. The firs
 
 ## Change the hero
 
-The hero's words are `marketing.hero.title`, `marketing.hero.subtitle` (where `{platform}` is the platform's name),
-`marketing.hero.see_pricing` (the second button) and `marketing.hero.note` (the small line under the buttons). The first
-button is the main call, which follows the access mode (below). Under the buttons is a drawing of the product
-(`MarketingPreview`), made of mood-ui pieces in the primary color; its sample texts are under `marketing.preview`.
+The hero takes the first screen. Its words are under `marketing.hero`: `proof` (the line of social proof at the top),
+`title` and `title_accent` (the second half of the title, in the primary color), `subtitle`, `see_features` (the button
+that scrolls to the cards) and `note` (the small line under the buttons). The other button is the main call, which
+follows the access mode (below).
+
+Under the buttons is a picture of your product, `marketing.hero.image` in the app config: a path under
+`frontend/public/` or a whole address, about 2000 by 1112 pixels, cut at the bottom. Leave it empty for no picture. The
+initials in the social proof are `marketing.hero.proof`, two or three letters each.
 
 The page's title and description for search engines and link previews are `marketing.seo.title` and
 `marketing.seo.description`.
@@ -139,6 +147,47 @@ The page's title and description for search engines and link previews are `marke
 The colors are the platform's: the primary color a super admin sets on the admin host (**Settings**), or
 `PLATFORM_PRIMARY_COLOR` (see [Brand the platform](brand-the-platform.md)). The logo in the header and the footer is the
 platform's logo; with none uploaded, a dashed "Your logo here" box shows in its place.
+
+## Change the feature cards
+
+`marketing.capabilities.cards` lists the cards after the hero, in order:
+
+```ts
+cards: [
+  { id: "clients", size: "wide", image: "/marketing/features/clients.webp", width: 2400, height: 940 },
+  { id: "payments", size: "large", image: "/marketing/features/payments.webp", width: 1520, height: 1040, to: "/signup" },
+  // ...
+],
+```
+
+`size` is how much of a row the card takes from tablets up: `wide` the whole row, `large` 7 of its 12 columns and
+`small` the other 5, so pair a `large` with a `small` in each row and swap their sides from one row to the next. Give
+`width` and `height` of the picture so the page does not jump while it loads. `to` is optional: with it the card gets a
+button, a path of this app or a whole address.
+
+A card with `mock: "portal"` instead of an `image` is the client portal's: it draws a sample portal with mood-ui (`MarketingPortalCard`),
+so it takes the platform's color and never goes out of date, and its words (the title, the text, four points, a note and the
+sample's lines) are under `marketing.capabilities.cards.portal`. Take its entry out of `cards` to hide it.
+
+A card's words are under `marketing.capabilities.cards.<id>` in the locale files: `title`, `text`, `alt` (what the
+picture shows, for screen readers) and `link` (the button's label). The list under the cards (its title is `extras_title`, its anchor `#everyday`) is
+`marketing.capabilities.extras`, each an `id` and an `icon`, with its `title` and `text` under
+`marketing.capabilities.extras.<id>`.
+
+## Show an announcement
+
+A line in the primary color can sit above the header on every page of the site, for news or an offer. It is off until
+you set `site.announcement` in the app config:
+
+```ts
+site: {
+  announcement: { text: "marketing.announcement.text", cta: "marketing.announcement.cta", to: "/signup" },
+  // ...
+},
+```
+
+`text` and `cta` are i18n keys and `to` is a path of this app or a whole address, which opens in a new tab. Set it back
+to `null` to hide it.
 
 ## The access mode
 

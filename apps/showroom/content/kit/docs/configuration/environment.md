@@ -73,6 +73,12 @@ into, so two clones never share data. Two clones in folders with the same name n
 | Variable | Default | Read by | Page |
 | -------- | ------- | ------- | ---- |
 | `TENANCY_ROOT_DOMAIN` | `localhost` | backend | [Domains](domains.md) |
+| `DOMAINS_SERVER_IP` | empty: only subdomains can be connected | backend: this server's public IPv4 address, where a customer's main domain points (an `A` record) | [Custom domains](custom-domains.md) |
+| `DOMAINS_SERVER_IPV6` | empty | backend: the server's IPv6 address, for an `AAAA` record | [Custom domains](custom-domains.md) |
+| `DOMAINS_CNAME_TARGET` | empty: `domains.<TENANCY_ROOT_DOMAIN>` | backend: what a customer's subdomain points to | [Custom domains](custom-domains.md) |
+| `DOMAINS_TXT_PREFIX` | `_moodkit` | backend: the ownership record of a domain is `<prefix>.<domain>` | [Custom domains](custom-domains.md) |
+| `DOMAINS_DNS_AUTHORITATIVE` | `true` | backend: the DNS checks ask the domain's own name servers; `false` uses the server's resolver only | [Custom domains](custom-domains.md) |
+| `DOMAINS_INTERNAL_HOSTS` | `backend,backend:8080,localhost,127.0.0.1` | backend: the hosts Caddy's certificate question is answered at; any other host gets a 404 | [Custom domains](custom-domains.md) |
 | `NUXT_PUBLIC_TENANCY_ROOT_DOMAIN` | `localhost` | frontend | [Domains](domains.md) |
 | `APP_FRONTEND_URL` | `http://localhost:3000` | backend: links in emails, workspace switches | [Domains](domains.md#the-frontend-url) |
 | `TENANCY_CACHE_TTL` | `60` | backend | [Tenancy](../packages/tenancy.md) |
@@ -107,7 +113,7 @@ into, so two clones never share data. Two clones in folders with the same name n
 | `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | empty, `443`, `https` (`.env.example`: `localhost`, `8080`, `http`) | backend: where the app publishes to Reverb | [Realtime](realtime.md) |
 | `REVERB_CLIENT_TIMEOUT`, `REVERB_CLIENT_CONNECT_TIMEOUT` | `2`, `2` | backend: seconds the queue worker waits for Reverb to answer and to connect when it publishes a change | [Realtime](realtime.md) |
 | `REVERB_PUBLIC_HOST`, `REVERB_PUBLIC_PORT`, `REVERB_PUBLIC_SCHEME` | empty: `REVERB_HOST`, `PORT` and `SCHEME` | backend: where the browser reaches Reverb, behind a proxy, sent to it in `GET /me` | [Realtime](realtime.md) |
-| `REVERB_ALLOWED_ORIGINS` | `*` | `reverb:start`: the hosts of the origins it accepts, comma separated, `*` a wildcard (`example.com,*.example.com` for the root domain and every workspace) | [Realtime](realtime.md) |
+| `REVERB_ALLOWED_ORIGINS` | the root domain and its workspaces | `reverb:start`: the hosts of the origins it accepts, comma separated, `*` a wildcard. Unset: `<root domain>,*.<root domain>` from `TENANCY_ROOT_DOMAIN`, and the host of `APP_FRONTEND_URL` when it is elsewhere; the hosts of the workspaces' active custom domains are added to either at run time; `.env.example` sets `*` for development | [Realtime](realtime.md) |
 | `REVERB_APP_RATE_LIMITING_ENABLED`, `REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS`, `REVERB_APP_RATE_LIMIT_DECAY_SECONDS`, `REVERB_APP_RATE_LIMIT_TERMINATE` | `false`, `60`, `60`, `false` | `reverb:start`: its own limit on the messages one connection sends, and whether it closes a connection over it (on in production) | [Realtime](realtime.md) |
 | `ONBOARDING_TEMPLATE` | empty: none | backend: the workspace template every new workspace starts from (the slug of one a package declares) | [Onboarding](../packages/onboarding.md#configuration) |
 | `BRANCHES_CREATE_MAIN_BRANCH` | `true` | backend: every new workspace starts with its main branch, and the onboarding's step confirms where it is; `false` makes none, and the step adds the first branch | [Branches](../packages/branches.md#the-main-branch) |
@@ -139,7 +145,11 @@ into, so two clones never share data. Two clones in folders with the same name n
 | `NUXT_SECURITY_REALTIME_URL` | empty: no realtime (`.env.example`: `ws://localhost:8080`) | frontend server: where the browser opens Reverb's websocket (`connect-src` of the Content Security Policy) | [Realtime](realtime.md) |
 | `NUXT_PUBLIC_MAP_STYLE_URL` | empty: raster tiles | frontend: the location picker's vector style, with a provider's public key in it if it needs one | [Maps](maps.md#the-map) |
 | `NUXT_PUBLIC_MAP_TILES_URL`, `NUXT_PUBLIC_MAP_ATTRIBUTION` | OpenStreetMap's tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`), `© OpenStreetMap contributors` | frontend: the raster tiles the map draws without a style, and the credit it shows | [Maps](maps.md#the-map) |
+| `NUXT_PUBLIC_TOURS_AUTO_START` | `true` | frontend: whether a page's guided tour starts by itself the first time; `false` keeps them for "Tour of this page" | [Add a guided tour](../guides/add-a-tour.md) |
 | `NUXT_SECURITY_MAP_ORIGINS` | empty | frontend server: more origins a vector style loads from (glyphs, sprites), comma-separated, for `connect-src` and `img-src` | [Maps](maps.md#the-map) |
+| `NUXT_TENANT_ANSWER_TTL_MS` | `5000` | frontend server: how long it remembers what `GET /tenant` says of a workspace, in milliseconds, so rendering a page is not an API call; `0` asks the API on every page view | [Tenancy](../packages/tenancy.md#the-tenancy-layer) |
+| `NUXT_PUBLIC_TENANCY_NON_TENANT_SUBDOMAINS` | the backend's reserved slugs | frontend: the labels under the root domain that are never a workspace's host (a JSON list); leave it unset to follow `reserved_slugs.php` | [Tenancy](../packages/tenancy.md#the-tenancy-layer) |
+| `NUXT_BRAND_SHELL_TTL_MS` | `30000` | frontend server: how long the first paint of a page the browser draws (sign-in, dashboards, admin) remembers a host's brand color, in milliseconds; `0` asks the API on every page view | [Frontend](../frontend.md) |
 
 `APP_NAME` names the platform in emails (the sender name, through `MAIL_FROM_NAME`, and the verification
 email's header).

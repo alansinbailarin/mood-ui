@@ -14,7 +14,7 @@ buyer-visible behaviour, config key, env variable, command, route, error code or
 - `docs/concepts/`: architecture, multi-tenancy, the API envelope and error codes.
 - `docs/packages/<name>.md`: one page per backend package, with its frontend layer; `docs/frontend.md` for
   core, layers, hooks, design rules and i18n.
-- `docs/configuration/`: the `.env` file, domains, mail, captcha, Sentry, queues and the scheduler, the
+- `docs/configuration/`: the `.env` file, domains, custom domains, mail, captcha, Sentry, queues and the scheduler, the
   production checklist.
 - `docs/guides/`: how-to guides (permissions and menu entries, role templates, secret fields, locales,
   testing).
@@ -32,6 +32,8 @@ program in `docker/backend/supervisor/programs/` behind a value of `APP_ROLE` in
 in the Caddyfile if it has one. `deploy/make-env` and `deploy/server-setup.sh` are what `docs/guides/deploy-to-a-vps.md` tells a
 buyer to run: change them with that guide; `backend/tests/Architecture/DeployToolsTest.php` covers them. Config files in `docker/`
 and `deploy/` explain why, in plain English, and are not edited with a secret in them: `deploy/.env` is ignored by git.
+`deploy/Caddyfile` has a catch-all site for customers' own domains with on-demand TLS; its `ask` is the backend's internal route
+(`backend/tests/Architecture/CaddyfileTest.php`).
 
 ## Quick reference
 
@@ -71,12 +73,18 @@ frontend/tests/e2e/       Playwright visual tests
 docs/                     the buyer documentation (see Buyer documentation)
 ```
 
+A platform action (what an assistant may do for a super admin, declared in `data.platform_actions`) never charges, refunds, deletes,
+closes, suspends, impersonates, touches admins or secrets: the registry refuses those words in a key and in every field *(enforced by
+`data:verify`)*. The permissions of the platform (`platformOnly`) are given to super admins only from the console
+(`platform:grant-permission`), never by a request *(convention)*.
+
 A feature of your own is a package in `backend/packages/` plus a layer in `frontend/layers/`, and kit code never
 references it *(convention)*.
 `backend/packages/Projects` and `frontend/layers/projects` are the **reference module**: the one small module that follows every
 standard below, with a short comment on why each piece is there ([docs/packages/projects.md](docs/packages/projects.md)). A module
-of your own starts with `php artisan kit:make-module`, which writes it from stubs derived from this one
-([docs/guides/build-a-module.md](docs/guides/build-a-module.md)). It is off until the platform flag
+of your own starts with `php artisan kit:make-module`, which writes it with your fields from stubs derived from this one
+([docs/guides/build-a-module.md](docs/guides/build-a-module.md)): an AI agent describes the module in a JSON spec and runs
+`kit:make-module --from`, and never copies this module by hand. It is off until the platform flag
 `projects.enabled` is on, and [it can be removed whole](docs/guides/remove-the-projects-module.md).
 
 Every new module goes through this checklist, and says in its commit which line does not apply *(convention: nothing fails
@@ -98,6 +106,11 @@ when a module is left out of these)*; the guide is [docs/guides/build-a-module.m
   `data:verify` that passes (guides: `add-a-dataset`, `add-an-action`). They are declarations only. `kit:make-module` writes them, with their declaration tests.
 - [ ] **Isolation test**: a test that uses `AssertsIsolation` and proves a record never crosses a workspace (list, detail and
   search). It is mandatory in a new module and `kit:make-module` writes it (`<Name>IsolationTest`).
+- [ ] **Relations**, if it points at another module's records: a field, never a foreign key written by hand. In the spec it is
+  `belongsTo(Module)`, `belongsTo(self)` or `belongsToMany(Module)` (a field `client` is stored as `client_id`, `spares` as
+  `spares_ids`), and the targets are Clients, Team, Branches and the modules made with fields. Never edit a kit page to add a list of a
+  module's records under a record: push a panel with the `kit:record:related` hook. Never call `DB::table()` on another module's table:
+  ask its `RelationTarget` (guide: `add-a-relation-target`).
 
 ## Before you write code
 
@@ -176,6 +189,26 @@ is wrong, change it in its own commit and say why.
   its failures (no network, a refused key) block nothing. A test calls Polar through `Http::fake`, never the network.
   *(convention)*
 
+### Paid add-ons (`packages/Support`, `kit:add-on`)
+
+- A paid add-on (today Mood Kit AI) is installed with `php artisan kit:add-on ai`, in development only. It asks for the add-on's license
+  key (hidden). Never ask the person to paste a key into the chat, never put it in an argument, a commit or a file, and never print it:
+  a script passes it with `--stdin` or `KIT_ADDON_KEY_INPUT`, set by the person. It is not the key of the kit, and it is never stored.
+- It adds `backend/packages/Ai`, `frontend/layers/ai` and `add-ons/ai/`. They come from a signed release (an ed25519 signature over a
+  SHA-256 for every file; only files the manifest lists are installed): never edit `backend/packages/Ai`, `frontend/layers/ai` or
+  `add-ons/ai` (an update replaces them and refuses to when they changed, naming the files). To change behaviour, use the add-on's
+  settings and the kit's extension points, or ask support.
+- If `add-ons/<name>/AGENTS.md` exists, read it before touching anything that add-on reads or does (datasets, actions, flags, quotas).
+- Update with the same command (`--install-version=` picks a version; a downgrade is refused). Remove with
+  `php artisan kit:add-on ai --remove`: the kit is left as it was and the data stays in the database; `--purge` only writes a migration
+  that drops it, so read it and let the person run it. Never delete the folders by hand, and never run `kit:add-on` in production.
+- The old folders are kept in `backend/storage/app/add-on-backups/`; a failure in composer or pnpm puts everything back and rebuilds
+  `vendor` and `node_modules`. A run that dies half way (a closed terminal, a second Ctrl-C) leaves a journal in
+  `backend/storage/app/add-on-journal/`: until the person runs `php artisan kit:add-on ai --restore`, the command refuses everything
+  else. Never delete the journal or a backup by hand to get past it.
+- After an install or update: restart the Nuxt dev server, commit the three folders and the lockfiles, run `php artisan platform:verify`.
+  Guide: [docs/guides/install-the-ai-add-on.md](docs/guides/install-the-ai-add-on.md). *(tested by `AgentDocsTest`, `AddOnCommandTest`)*
+
 ### Public demo (`packages/Support`, `DEMO_MODE`)
 
 What it does and how to run one: [docs/guides/run-a-public-demo.md](docs/guides/run-a-public-demo.md). The rules:
@@ -211,8 +244,10 @@ A class's layer comes from the namespace segment right after the package root, a
 
 | Layer     | Classes                                                | May depend on                |
 | --------- | ------------------------------------------------------ | ---------------------------- |
-| Http      | `<Package>\Http\...`                                   | Domain, Dto, Models, Shared  |
-| Domain    | every other `MoodKit\` class: Actions, Services, Jobs  | Dto, Models, Shared, Database |
+| Http      | `<Package>\Http\...`                                   | Domain, Dto, Models, Shared, Exports, ListRequests |
+| Domain    | every other `MoodKit\` class: Actions, Services, Jobs  | Dto, Models, Shared, Database, Exports |
+| Exports   | `<Package>\<Plural>Exports`, a module's export        | ListRequests, Domain, Dto, Models, Shared, Database |
+| ListRequests | `<Package>\Http\Requests\List<Plural>Request`      | Http, Domain, Dto, Models, Shared |
 | Models    | `<Package>\Models\...`                                 | Shared, Database, Factories  |
 | Factories | `<Package>\Database\Factories\`                        | Models, Shared, Database     |
 | Seeders   | `<Package>\Database\Seeders\`                          | Domain, Dto, Models, Shared, Database, Factories |
@@ -229,6 +264,10 @@ Other framework and vendor classes belong to no layer and are never reported. In
 - Shared depends only on Shared, so contracts, events and enums never reference a model. Events carry IDs or a value
   object of `Contracts\`. A `Dto\` never leaves its package (the boundary test), so it may carry the package's models: an
   action returns a readonly result there (`CreatedRole`, `SavedRole`), never an array or a tuple *(convention)*.
+- `<Plural>Exports` (written by `kit:make-module --with=export`) is the one Domain class that names an Http class, and only the
+  module's own `List<Plural>Request`: a queued export has no request, so it validates the list's filters with that request's rules and
+  reads its query, which keeps one definition of both instead of a copy of the rules in Domain. Its layer (`Exports`) and the
+  request's (`ListRequests`) are kept apart from Domain and Http, so nothing else reaches a controller or another request this way.
 - Models cannot use Actions or Services, and service providers cannot use the Database classes. A model may name
   its factory (`newFactory()`); nothing else uses factories or seeders.
 
@@ -259,6 +298,12 @@ What the package does: [docs/packages/tenancy.md](docs/packages/tenancy.md) and
   *(convention)*.
 - `GET /tenant` gets keys from a `TenantPayloadContributor` tagged `tenancy.public`, which says only what anyone who knows
   the workspace's address may see and cannot replace `slug` or `name`. *(tested by `CurrentTenantPayloadTest`)*
+- A link to a workspace is built with `Tenancy\Urls\WorkspaceUrl::to($slug, ...)` and a host's origin with `WorkspaceUrl::origin($host)`,
+  never `"{$slug}.{$root}"` by hand: a workspace may have a primary host of its own (Domains), and `WorkspaceUrl` asks
+  `Tenancy\Contracts\WorkspaceHosts` for it, falling back to the subdomain. `SignupVerificationMail` shows the candidate subdomain of a
+  workspace that does not exist yet and is the one exception. Links that carry a credential use `onPlatform()` (see Auth). Frontend:
+  `workspaceUrl()` takes the primary origin (`useWorkspacePrimaryState()`) as its last argument. *(convention; tested by
+  `PrimaryLinksTest`, `workspaceUrl.test.ts`)*
 - Reserved slugs live in `packages/Tenancy/config/reserved_slugs.php`, one per line, sorted; never reserve `demo`.
   *(tested by `ReservedSlugsTest`)*
 - Code with no request or job (a command, a seeder, a worker that has just made the workspace) runs as one with
@@ -387,9 +432,16 @@ What the package does: [docs/packages/auth.md](docs/packages/auth.md). The rules
   `impersonation-allowed` (a middleware that does nothing) itself. Never build a session from an impersonation
   token. *(tested by `ImpersonationGuardTest` and `ImpersonationRoutesTest`, which lists both and fails on a write route
   in neither)*
-- A token or a reset secret never travels in a query string: a switch hands a one-time code, a reset link carries its token
-  and email in the fragment (Tenancy's `WorkspaceUrl::to(..., fragment:)`). `next` must pass `InternalPath`. *(tested by
-  `HandoffTest`, `ForgotPasswordTest`)*
+- A token or a reset secret never travels in a query string: a switch hands a one-time code and a reset link its token and
+  email, both in the fragment (Tenancy's `WorkspaceUrl::to(..., fragment:)`; the handoff page still takes a `?code=` of a link
+  made before). `next` must pass `InternalPath`. *(tested by `HandoffTest`, `ForgotPasswordTest`)*
+- A link that carries a credential (a reset token, an invitation token, a preference token) is built with
+  `WorkspaceUrl::onPlatform()`, never `to()`: `to()` follows the workspace's primary custom host, which its owner controls and
+  could read the fragment at. Links with nothing secret and handoff codes (single use, scoped to the workspace) may use `to()`.
+  *(tested by `PrimaryLinksTest`)*
+- The root domain and the hosts of the kit are read through `MoodKit\Tenancy\Hosts\RootDomain` (`workspaceHost`, `slugOf`,
+  `ownsHost`, `trustedHostPattern`, `corsPattern`), never trimmed, lower-cased or matched by hand, so `TENANCY_ROOT_DOMAIN` means the
+  same in the trusted hosts, CORS, links and the admin's host. *(tested by `RootDomainTest`; convention for new code)*
 - `GET /me` gets keys from a `MePayloadContributor` tagged `auth.me`, which receives ids and cannot replace the base keys.
   *(tested by `SessionTest`)*
 - Deactivating a member keeps a hash of each token it deletes in `revoked_tokens` (`RevokedToken`, RLS, tied to the
@@ -478,6 +530,12 @@ What the package does: [docs/packages/settings.md](docs/packages/settings.md). T
 - Nothing but saving `identity.name` writes `tenants.name` once the workspace exists. *(tested by `UpdateSettingsTest`)*
 - A workspace's timezone, language and currency are the `localization` group, read through
   `Contracts\ReadsWorkspaceSettings`, never columns of `tenants`. *(tested by `WorkspaceSettingsContractsTest`)*
+- What a person chooses about a screen of one workspace (today the columns a table shows) is a row of `user_preferences`,
+  read and written only through `Preferences\UserPreferences`, under a key that matches a pattern of
+  `Preferences\UserPreferenceKeys`; a new kind of key adds its pattern and its value rules there. The table has two walls:
+  `tenant_isolation` and the restrictive `user_own_rows`. *(tested by `UserPreferencesTest`, `UserPreferencesRlsTest`)*
+- `dashboard.period` is a key of `user_preferences` (`UserPreferenceKeys`), read by other packages through
+  `Contracts\ReadsUserPreferences`. *(tested by `UserPreferencesTest`)*
 - The logo is a file, not a key: checked by its bytes and written again by GD through Support's `RasterImage`, and
   stored with `AssetDisk`; a presigned upload goes to `uploads/`, never to a key a file is served from. `ext-gd` is
   required. *(tested by `LogoUploadTest`,
@@ -1021,8 +1079,59 @@ What the package does: [docs/packages/dashboard.md](docs/packages/dashboard.md);
   widget is made), reports one that fails as `WidgetFailed` through `FailureText` (never its message, which for a database
   error holds values) and sends it as `failed`, and leaves out one whose data is `null`. *(tested by `DashboardApiTest`;
   failing closed is a convention)*
-- The route takes `workspace`, `KeepOutOfCachesAndReferrers` ahead of `throttle:dashboard` (a named limiter by workspace and
-  member) and no permission; it changes nothing, so an impersonation may load it. *(tested by `DashboardRoutesTest`)*
+- The reads (`GET /dashboard`, `/catalog`, `/widgets/{key}`) take `workspace`, `KeepOutOfCachesAndReferrers` ahead of
+  `throttle:dashboard` (a named limiter by workspace and member) and no permission; they change nothing, so an impersonation may
+  load them. *(tested by `DashboardRoutesTest`)*
+- A widget's sizes on the home's grid come from its `size` unless it declares `widths`, `width`, `heights`, `height` (1 to 4
+  columns, 1 or 2 rows, each once, the start among them); new parameters of `DashboardWidget` are always added last with a
+  default, so a v0.12 declaration keeps its meaning. *(tested by `DashboardWidgetSizesTest`, `WidgetRegistryTest`)*
+- A home is the person's layout, else their role's, else the kit's. A layout is never an error when drawn (gone, hidden or
+  repeated widgets are skipped, sizes are fitted), and a role's keeps what its editor cannot see; each person sees only what
+  they may. *(tested by `ResolveLayoutTest`, `DashboardLayoutApiTest`)*
+- Saving takes the version loaded and answers 409 `dashboard.layout_changed` over an older one; a person's layout holds only
+  widgets they may see, a role's only what the plan allows; a role's needs `dashboard.manage_layouts` (route and action); a PUT
+  refuses an impersonation; writes take `throttle:dashboard-layouts`. *(tested by `LayoutWritesTest`, `DashboardRoutesTest`,
+  `ImpersonationRoutesTest`)*
+- `dashboard_layouts` has forced RLS: the workspace's wall and a restrictive policy that keeps a personal row to its person.
+  *(tested by `DashboardLayoutsTableTest`)*
+- Every installed widget, the kit's, a buyer's or one `kit:make-module` wrote, is offered, saved and worked out only for whoever
+  may see it. Do not add a widget that fails this. *(tested by `InstalledWidgetsContractTest`, run with generated modules in
+  CI's `generated-module` job)*
+- GET /dashboard keeps the keys of v0.12 first in every widget; new keys are only added after them. *(tested by
+  `DashboardPayloadCompatibilityTest`)*
+- The home's grid hands a widget component `width` and `height` only if the component declares those props; never rely on them
+  being there. *(tested by `dashboardLayoutGrid.test.ts`, `dashboardLayoutUtils.test.ts`)*
+- A widget's views are of `WidgetView::ALL` (no gauge, no stacked bars), the start among them; a widget with views sends
+  `data.series`, else it is sent `failed`; a rangeable widget's data implements `WidgetDataInRange`; no widget declares filters
+  before `ConfigurableWidgetData`. New `DashboardWidget` parameters are added last with a default. *(tested by
+  `DashboardWidgetViewsTest`, `WidgetRegistryTest`, `DashboardPeriodTest`)*
+- The period is a preset (`7d`, `30d`, `90d`, `12m`), the person's `dashboard.period` unless asked, counted in UTC days with
+  weeks from Monday; Settings' list of periods equals `WidgetRange::PRESETS`. *(tested by `WidgetRangeTest`,
+  `DashboardPeriodTest`, `BucketCountsTest`)*
+- An item's settings are validated in shape by `ItemSettingsRules` and in meaning by `ItemRules`, the same for a save and a
+  preview; every malformed body is a 422 at its exact field; drawing never fails on settings that no longer hold (they are
+  dropped and listed in `review`). *(tested by `WidgetSettingsApiTest`, `WidgetPreviewApiTest`, `ResolveLayoutSettingsTest`)*
+- Charts on the home pass `stacked` false; a preview's answer goes through `useAsyncState`, so only the latest is shown.
+  *(tested by `dashboardSeriesWidget.test.ts`, `dashboardWidgetSettings.test.ts`)*
+- No SQL from a request: in `Dashboard\Custom`, only `ColumnSql` writes SQL text, from declarations and closed lists; values are
+  bound. *(tested by `CustomSettingsPropertyTest`, `ColumnSqlTest`)*
+- A dataset is read only with its permission, flag, feature, scope, the branch bar and its sensitive columns' permissions.
+  *(tested by `CustomWidgetMatrixTest`, `InstalledDatasetsAggregatorTest`)*
+- Filters only on declared fields, checked by type at their exact path. *(tested by `FieldFiltersApiTest`)*
+- A configurable widget may repeat and is never in the kit's layout; a role's layout is checked as the workspace and drawn per
+  member. *(tested by `ConfigurableLayoutTest`)*
+- A layout never reaches the table's size check. *(tested by `CustomLayoutSizeTest`)*
+- The custom chart's settings (`schema` 1) are a public format: a later kit keeps reading `1`. At most 8 custom charts per layout,
+  1.5 s for a chart's reads, 4 s for the home's.
+
+- A configurable widget that has a default and reads nothing per item declares `showsUnset`; the registry refuses it without
+  `configurable`. *(tested by `ShowsUnsetWidgetTest`)*
+- Recent activity reads a record only through its dataset, as the person, and never sends `before`, `after`, an email or who acted
+  for them. *(tested by `ActivityWidgetTest`, `ActivityMatrixTest`, `InstalledActivityTest`)*
+- A pending source is Support's contract (`PendingSource`), never a dependency on Dashboard; one that fails does not hide the
+  others. *(tested by `PendingWidgetTest`)*
+- A count on the branches' map is a `BranchTally` tagged `branches.tallies`, never a reach into another package. *(tested by
+  `BranchesMapWidgetTest`)*
 
 ### PublicPage (`packages/PublicPage`)
 
@@ -1053,9 +1162,32 @@ What the package does: [docs/packages/public-page.md](docs/packages/public-page.
   language. Formatted text is limited Markdown checked by `SafeMarkdown`; a link is `https:`, `mailto:` or `tel:`
   (`SafeLink`); an image is the id of one of the workspace's own `public_page_media`, never an address. *(tested by
   `BlockRulesTest`, `ValidateDocumentTest`)*
+- `public_page_submissions` is written only by `Inbox\MessageRows` (and the daily cleanup and the client's erasure, named there).
+  *(tested by `InboxIsolationTest`, `PruneMessagesTest`, `MessageClientDataTest`)*
+- A visitor's message never reaches an audit trail, a log or a notice: ids only. The notice's variables stay `workspace.name` and
+  `action.url`. *(tested by `PublicFormSubmitTest`, `MessageNoticeTest`)*
+- The contact form takes messages only on a visitor's page. *(tested by `contactFormBlock.test.ts`, `public-page-form.spec.ts`)*
+- PublicPage asks for Clients' `CreatesClients` (and `KnowsClients`) only when bound; a new check on clients goes in a new contract, never
+  in one already published. *(tested by `ConvertMessageTest`)*
+- Stored text of a message is drawn by interpolation only, never `v-html`; a read-only person sees the inbox's controls disabled, not
+  hidden. *(tested by `messageDrawer.test.ts`, `inboxPage.test.ts`)*
+- Rbac's `ListsPermissionHolders` answers active members only. *(tested by `PermissionHoldersTest`)* Clients' `CreatesClients` never gives
+  marketing consent. *(tested by `CreatesClientsTest`)*
 - Only `Media\MediaFiles` writes `public_page_media` and its files, on `AssetDisk` under `AssetPath::forTenant($id,
   'public-page', ...)`. *(tested by `PageMediaTest`)*
-- `GET /public-page` is public (`tenant`, `throttle:public-page` by workspace and address) and answers only what was published,
+- The document is a v2 site, `{schema: 2, tagline, pages}`. Only `Pages\PageRows` writes `public_pages`, and in the same transaction
+  `public_page_versions` (through `Pages\VersionRows`) and `former_slugs`; a version is made only by a publish, under the row lock.
+  *(tested by `PageRowsTest`, `VersionRowsTest`, `PageVersionsTest`)*
+- A reader of a stored document goes through `Document\DocumentSchema::upgrade()`, never `['blocks']` or `['seo']` of what was
+  stored: a v1 document is the home page of a site, and a v1 save never drops a page. *(tested by `SiteReadersTest`,
+  `SiteDocumentTest`, `UpgradeMigrationTest`)*
+- A page's address is checked by `Document\PageSlugs`, and `public_page.reserved_slugs` must hold the first part of every route at
+  the root of the app (a module that adds one adds it there). *(tested by `ReservedSlugsTest`)*
+- `GET /public-page/pages` and `GET /public-page/pages/{slug}` are public like `GET /public-page` (`tenant`, `throttle:public-page`). `data.moved` lists the old addresses that redirect (robots.txt allows them, the sitemap does not).
+  answer only what was published and never a hidden page; an old address answers `moved` with where it went. The history's routes
+  (`/public-page/versions...`) are the editor's, read with `public_page.view`, restore with `public_page.manage`. *(tested by
+  `PublicPageApiTest`, `SiteIsolationTest`, `VersionsApiTest`)*
+- `GET /public-page` is public (`tenant`, `throttle:public-page` by workspace) and answers only what was published,
   never the draft, with `Cache-Control: public, max-age=60` and `Vary: X-Tenant-Slug, Accept-Language`: a public answer of a
   workspace always varies by the header that names it. *(tested by `PublicPageApiTest`)*
 - What the platform lets a workspace show goes through `Catalog\Availability`, bound to `Catalog\PlatformCatalog`: a block is
@@ -1097,21 +1229,139 @@ What the package does: [docs/packages/public-page.md](docs/packages/public-page.
   of the bucket first and its stored type checked against its bytes; the upload is deleted whatever the answer. A draft never
   names an image of another workspace. *(tested by `MediaUploadTest`, `PresignedMediaTest`, `EditorAccessTest`)*
 - `public-page:prune-media` runs every night as each workspace, and deletes only an image older than
-  `public_page.media.orphan_hours` whose id appears nowhere in the draft or the published page (any uuid counts, whatever the
+  `public_page.media.orphan_hours` whose id appears nowhere in the draft, the published page or a kept version (any uuid counts, whatever the
   block). *(tested by `PruneMediaTest`)*
 - The editor's answers keep the shape of `docs/packages/public-page.md`, "The API": the frontend's fixtures and the e2e stub are
   built from it. *(tested by `EditorContractTest`)*
+- A section (the `composed` block) is data checked by `Composed\ComposedRules` through `Contracts\RulesByData`, never HTML, a style or a
+  script, and only `PublicBlockComposed` and `ComposedElement<Type>` draw it. A new kind of element needs its rules, its resolver branch,
+  its component and its words, in English and Spanish. *(tested by `ComposedRulesTest`, `composedBlock.test.ts`, `ComposedElementsContractTest`)*
+- Every link of a section is resolved by `Composed\ComposedResolver` and checked again by `composedHref` before the page draws it: `https`,
+  `http`, `mailto` and `tel` only, no user and password, no backslash, a page link by id. *(tested by `ComposedResolverTest`, `composedLink.test.ts`)*
+- A site's theme and a block's appearance are checked only by `Theme\ThemeRules` and cleaned only by `Theme\ThemeShape`, inside
+  `ValidateDocument`; an appearance sits beside a block's `data`, never inside it, and a template or a saved block carries none.
+  *(tested by `ThemeDocumentTest`, `ThemeShapeTest`)*
+- A typeface is never loaded from another host and a page loads only its own: the families are `@fontsource-variable` packages
+  imported as same-origin build assets (latin and latin-ext), and the server's `<head>` carries one family's `@font-face` rules and one
+  `preload`. *(tested by `pageFonts.test.ts`, `tests/e2e/public-page-theme.spec.ts`)*
+- A new surface, or a change to a surface's tokens, keeps text AA (4.5:1) in both tones and for every brand color; a brand surface
+  falls back to a darker shade of the brand before it lets text fail. *(tested by `surfaceContrast.test.ts`)*
+- The frontend's lists of typefaces, corners, widths, spacings, backgrounds and paddings match the backend's `Theme\ThemeShape`.
+  *(tested by `ThemeContractTest`)*
+- Only `Library\SavedBlockRows` writes `public_page_saved_blocks`, only `Catalog\TemplateRows` writes `public_page_templates` and only
+  `Media\PlatformMediaFiles` writes `public_page_platform_media`; a template or a saved block is copied with new ids when it is used, and an
+  admin's template brings its images into the workspace, so a document never names a file of the platform. *(tested by `LibraryApiTest`,
+  `PlatformTemplatesApiTest`, `TemplatesApiTest`)*
 - The branch: nothing of the public page follows a branch (it is the workspace's, and public). The branches block lists active
   branches through `Branches\Contracts\ListsPublicBranches`, which never carries a branch's email or notes. *(tested by
   `PublicBranchesTest`, `BranchesBlockTest`)*
 
+### Domains (`packages/Domains`)
+
+What the package does: [docs/packages/domains.md](docs/packages/domains.md) and
+[docs/configuration/custom-domains.md](docs/configuration/custom-domains.md). The rules:
+
+- `tenant_domains` is global on purpose (a host is turned into a workspace before any workspace is known): it has a `tenant_id` and no
+  row-level security, and the package lists it in `Support\Database\GlobalTables`. Every query of a workspace's own filters by
+  `tenant_id`, and only `Hosts\HostRows` and `Hosts\HostStates` write it, each inside the workspace's advisory lock. *(tested by
+  `DomainsIsolationTest`, `DomainsArchitectureTest`)*
+- Hosts are read through `Hosts\HostDirectory` (cached; the writers forget its keys after the commit), never straight from the table, by
+  the routes the proxy and the frontend hit on every request. `GET /domains/lookup` and `GET /internal/domains/allowed` answer from the
+  stored status, which the plan reconciler (`Plan\PlanReconciler`) keeps in step with the plan. *(tested by `HostLookupTest`,
+  `CertificateQuestionTest`, `PlanReconcilerTest`)*
+- DNS goes through `Contracts\DnsResolver`; a test uses the fake (`fakeDns()`), never the network, and a resolver that is down changes
+  nothing about a host. *(tested by `DomainCheckerTest`, `DomainStatesTest`)*
+- A host is normalised by `Hosts\HostName` and refused by `Hosts\HostRules` (the root domain and anything under it, reserved suffixes,
+  addresses). Never accept a host from a request any other way. *(tested by `HostNameTest`, `HostRulesTest`)*
+- A host is held only while it is active, failing or paused, or pending inside its window of checks; `Actions\AddDomains` releases the
+  rest to whoever asks next, so a name cannot be squatted. *(tested by `HostClaimsTest`)*
+- Only an `active` host is served, linked to or allowed a certificate; a primary that is not `active` is not used, so the subdomain
+  serves by itself. The platform's flag `domains.enabled` hides every host at once without taking one away. *(tested by
+  `PrimaryLinksTest`)*
+- The origin of an active host is allowed for CORS (`Http\Middleware\AllowCustomDomainOrigin`, one origin for one request) and for
+  Reverb (`Reverb\DomainsApplicationProvider`, per connection); `*` is never added. *(tested by `CustomOriginsTest`,
+  `ReverbOriginsTest`)*
+- `deploy/Caddyfile` asks `/internal/domains/allowed` (at the container's name, one of `domains.internal_hosts`) before it issues a
+  certificate for any other host, and answers 404 to `/internal` on every public site block. *(tested by `CaddyfileTest`)*
+
 ### Modules
 
 The reference module is `packages/Projects` ([docs/packages/projects.md](docs/packages/projects.md)): the example a module of your
-own copies, so what it does is the standard, and a change to a standard changes it too. The rules of a module:
+own is generated from, so what it does is the standard, and a change to a standard changes it too. The rules of a module:
 
-- A module is made with `php artisan kit:make-module <Plural> --es="singular,plural,gender"` (`Support\Console\MakeModuleCommand`,
-  with `--singular=`, `--en=` and `--no-install`), never by hand: it writes the package, the layer, the e2e spec and stub, a
+- **An AI coding agent makes a module with `php artisan kit:make-module --from=<file>.json`, and nothing else.** Never copy
+  `packages/Projects` or `layers/projects` into a new module and never hand-edit the template into one. Describe the module in the
+  JSON spec (the schema is `backend/packages/Support/resources/module-spec.schema.json`; `php artisan kit:make-module --help`
+  lists the field types and the grammar): the module's `name` (plural, StudlyCase), `words` for **every locale in
+  `support.locales`** (what each language's phrase file asks for, in `backend/packages/Support/resources/module-phrases/<locale>.php`
+  or the app's copy in `backend/resources/module-phrases/`), the `fields` (name, type, a label in every locale, `optional`, enum
+  `values` with a label each in every locale), `title`, `groups` for sections, `icon` and `with` for the extras, `tour` for the list page's guided tour. **Always run it with
+  `--no-interaction`**: an agent's shell can look like a terminal, and then the command stops to ask a question nobody answers. With
+  that flag it never asks: a missing word or label is a refusal that names the path (`fields[2].values[0].label.fr`), so add it and
+  run again. The same
+  spec can be said with options (`--fields`, `--words`, `--enum-labels`, `--list`, `--title`, `--icon`, `--no-branch`) or the guided flow.
+  The "Ask your agent" prompt in [docs/guides/build-a-module.md](docs/guides/build-a-module.md#ask-your-agent) turns a plain
+  description into that JSON. *(tested by `AgentDocsTest`, `ModuleGuideTest`)*
+- **Every installed locale must be translated.** A module has its words, every field label, every enum label and every section
+  title in each language of `support.locales`, and the phrase file of each language is translated, not a copy of English.
+  `i18n:check` passes on a copy, so it does not catch this: the command refuses an untranslated phrase file, and
+  `--allow-untranslated-phrases` is for a person to use, never an agent. `pnpm lint:dup` flags a phrase file that is still a copy;
+  translate it, never add it to `.jscpd.json` (see [docs/guides/add-a-locale.md](docs/guides/add-a-locale.md#the-module-phrase-file)).
+- **Never edit the anchors.** A module made **with fields** has `// kit:fields:<slot>` (and `<!-- kit:fields:<slot> -->`) in its
+  generated files, after each list of fields; a module made with no fields, and the template modules (Projects and the kit's own),
+  have none. They are how `kit:make-field` finds its place: do not edit, move or delete an anchor line, and do not add fields by
+  hand around them (see the next rule). The frontend of such a module says each field in one line of `app/utils/<singular>-fields.ts`,
+  which the form, the detail, the table and the draft read through core (`KitFormField`, `KitFieldValue`, `utils/kit-field.ts`), and each
+  filter in one line of `<Plural>Filters.vue` with its `control`, which `KitListToolbar` draws: a module has no maximum of fields under
+  the lint's 300 lines (`MakeModuleManyFieldsTest`, and CI lints a module of sixty). To draw one field another way, fill the form's slot
+  `field-<name>` (or the toolbar's `field-<key>`), never a control written into the loop.
+- **Add fields to a generated module with `kit:make-field`, never by hand.** Describe them in a JSON file
+  (`{"fields": [...], "groups": [...]}`, the same field objects as `kit:make-module --from`, a label in every locale in
+  `support.locales`, **a `default` for every required field**: a required column needs one whatever the local table holds, and a unique
+  field is added optional first) and run
+  `php artisan kit:make-field <Module> --from=<file>.json --yes --no-interaction`. It writes a new migration
+  `add_<fields>_to_<table>` (the first migration is never edited), inserts each field at the anchors, merges the words, and prints the
+  whole diff. It refuses a module with uncommitted changes (commit first, or pass `--force` only if the person said so), a module of the
+  kit and a template module that was edited. A new section becomes the last card of the form. A module made by v0.12.x with the
+  template's fields and never edited is made again first (it lists the files it rewrites; `--force` skips the question). If the output
+  says "manual" (**Paste by hand**), an anchor was missing: paste the printed fragment into the printed file and never edit an anchor
+  line to make it work. Then run `php artisan migrate`, the module's tests and `php artisan i18n:check`. Guide:
+  [docs/guides/add-fields-to-a-module.md](docs/guides/add-fields-to-a-module.md). *(tested by `AgentDocsTest`, `ModuleGuideTest`)*
+- **A new list page uses `KitListToolbar`** (and `ColumnPicker` with `useColumnPreference` for the columns); Clients, Team,
+  Branches and the admin's lists use it; the Projects module, the template of `kit:make-module`, keeps its own toolbar until
+  the stubs move, so do not copy it: search and the page's primary action always in view, at most two chips, the rest in
+  the "Filters" popover one filter per row (`DateRangeField` for a date range). A list page never builds its own filter bar.
+  The column choice is saved per person in `user_preferences`.
+- **After generating, run, in this order, and read each output:** `php artisan migrate`, `php artisan rbac:sync`,
+  `php vendor/bin/pest packages/<Name>`, `php artisan data:verify`, `php artisan tenancy:verify-rls`, and in the repo root
+  `pnpm --filter ./frontend exec vitest run layers/<name>`; then turn the flag `<name>.enabled` on in the admin. Say what you ran and what
+  happened.
+- **An AI coding agent removes a generated module with `php artisan kit:remove-module <Name> --no-interaction --force`, and never delete a module by hand.**
+  The command removes a module with the generator's mark and a module made with the template's fields (no mark: it knows it by its
+  files, rendered again and compared). It refuses a package of the kit, one it does not know, an edited template module (it lists the
+  edited files; `--force` removes it anyway, and with a terminal it still asks for the name) and a module another one points at (it
+  names it: remove that one first). It shows what goes (and warns about changes git does not have), moves the files to `backend/storage/app/removed-modules/`, runs `composer update` and writes
+  `backend/database/migrations/<date>_drop_<table>_table.php`. It does not run the drop: read it, say what it deletes (tables, the
+  export and import runs, files in the bucket, permissions, the flag, the plan quotas), and only run `php artisan migrate` if the person
+  said so. Then `php artisan rbac:sync`, `pnpm install` and restart `pnpm dev`. Guide:
+  [docs/guides/remove-a-module.md](docs/guides/remove-a-module.md). *(tested by `AgentDocsTest`, `ModuleGuideTest`)*
+- **Files**: a module holds files with the types `file`, `image`, `files` and `images` in the JSON spec (`"type": "file"`,
+  `"args": {"types": ["pdf"], "maxMb": 10}`, and always `"optional": true`: a file field is never required). Never write the upload
+  code by hand: the browser uploads to the bucket and the save of the record takes the file, which is private and read only through a
+  signed address that the API issues for the record. Never `kit:make-field` a **first** file field into a module that has none (the
+  files service, the routes and the cleanup job are not there yet).
+- **Extras: say them with `"with"` in the JSON spec.** `"with": ["export", "import", "limit"]` (any of the three) makes the CSV
+  export, the CSV import and the per-plan limit of records, with their permissions `<name>.export` and `<name>.import`, their tests and
+  their e2e. Never write an export, an import or a quota by hand into a module: the engine is `MoodKit\Support\Transfer`, and a module
+  has only thin classes on it (`<Plural>Columns`, `<Plural>Exports`, `<Plural>Imports`). `import` is refused when a **required** field
+  is a file: make the field optional. Choose an extra when the person asks for it, never by default. To add a field to a module that has
+  extras, run `kit:make-field`: it writes the column in `<Plural>Columns` and its two arms (the cell written, the cell read) at the
+  anchors `kit:fields:transfer.columns`, `kit:fields:transfer.export` and `kit:fields:transfer.import`. Never
+  edit `Support\Transfer` for one module. *(tested by `AgentDocsTest`, `MakeModuleExtrasStubsTest`)*
+- `kit:make-field` adds fields, not extras: adding an extra (`export`, `import`, `limit`) to a module that exists is not covered yet.
+  Tell the person, and do not write it by hand.
+- A module is made with `php artisan kit:make-module` (`Support\Console\MakeModuleCommand`, with `--singular=`, `--words=`,
+  `--es=`, `--en=` and `--no-install`), never by hand: it writes the package, the layer, the e2e spec and stub, a
   docs page and its tests from the stubs in `backend/packages/Support/stubs/module`, adds the package to `backend/composer.json`
   (`require` and `versions`), runs `composer update mood-kit/<name>`, and adds the two folders to the `ignore` list of
   `.jscpd.json` (a copy of the template repeats it on purpose; this is the one sanctioned exclusion, temporary: remove the two lines
@@ -1120,17 +1370,18 @@ own copies, so what it does is the standard, and a change to a standard changes 
   limiter or words namespace that exists, a class that would clash with an import, a file that exists), never overwrites, and
   takes back a failed write. What it writes includes the module's dataset (`<Name>Data`, tagged `data.datasets` and
   `data.actions`), its create and update operations (declarations with handlers) and the isolation test (`<Name>IsolationTest`), with their declaration tests. The module starts off (`<slug>.enabled` is off), and the command edits no file of the kernel.
-  *(tested by `MakeModuleCommandTest`, `ModuleNameTest`, `ModuleWordsTest`, `ModuleFilesEditTest`; the criterion, a generated
+  *(tested by `MakeModuleCommandTest`, `MakeModuleFieldsTest`, `MakeModuleFlowTest`, `MakeModuleGridTest`, `MakeModuleFrontendTest`,
+  `MakeModuleNoBranchTest`, `MakeModuleCompatibilityTest`, `ModuleNameTest`, `PhraseBookTest`, `ModuleFilesEditTest`; the criterion, a generated
   module passing `composer check`, the frontend's checks and its own e2e spec without touching the kernel, is the CI job
   "Generated module", which makes two modules, runs the kit's whole Pest suite and both modules' checks, and fails if any
   tracked file but the four it is meant to change was edited)*
 - **Projects and the stubs never drift.** The stubs are the files of `packages/Projects`, `layers/projects` and its two e2e files
   with their names and words taken out as `%%tokens%%` (`Support\Modules\ModuleTokens` lists them: spellings of the name, the
-  English words, and the Spanish words and the articles and endings of their gender). A change to any of those files is made in
+  English words; the texts of each language are `%%t.<key>%%`, from the per-locale phrase files with their `needs` and variants). A change to any of those files is made in
   its stub in the same commit, and `ModuleStubsDriftTest` fails until it is, by rendering the stubs as `Projects` and comparing
   them with the real files in both directions. Write the text of Projects so that it survives a rename: the words of a screen
-  or a message come from the tokens' words, a Spanish noun's article and ending from the gender tokens (`%%es_el%%`,
-  `%%es_o%%`), never "the example" or a sentence that is true only of projects. The comments stay in the stubs, so a module
+  or a message come from the tokens' words and the phrase files (a Spanish noun's article and ending are variants of its
+  gender: `{{el}}`, `{{o}}`), never "the example" or a sentence that is true only of projects. The comments stay in the stubs, so a module
   explains itself as Projects does. *(tested by `ModuleStubsDriftTest`, which skips itself without Projects)*
 - A module's e2e stub is a file `frontend/tests/e2e/support/modules/stub-<name>.ts` that default-exports a `ModuleStub`
   (`support/modules.ts`: the tokens that sign in, what `GET /me` adds, its sidebar entry, its routes). The stub API and the stub
@@ -1232,7 +1483,7 @@ own copies, so what it does is the standard, and a change to a standard changes 
   *(convention)*
 - Locales: the API answers in the best match of `Accept-Language` among `support.locales`; add one with
   `php artisan kit:add-locale <code> --name=<Name>`, never by hand (it declares the code, copies every package's `lang/en`, and
-  does the frontend and the config of plans too). Every key English has exists in every locale, and nothing else does:
+  does the frontend, the config of plans and the phrase file `backend/resources/module-phrases/<code>.php` too). Every key English has exists in every locale, and nothing else does:
   `php artisan i18n:check` (part of `composer check`) fails otherwise, and so on a blank message, a placeholder (`:name`,
   `{{ name }}`) that differs from English's, fewer plural forms than English's several, a vue-i18n message that cannot compile
   (a bare `@` or brace), or a language no one declared. A test that lists locales reads `config('support.locales')`,
@@ -1296,6 +1547,15 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
 - To add a layer, give it a `nuxt.config.ts` and a `package.json` like `layers/core`'s, run
   `pnpm install` from the repo root, and commit the `frontend/layers/<name>: {}` importer it adds to
   `pnpm-lock.yaml`. pnpm and knip treat each layer as its own workspace package.
+- A custom host is resolved by the `domains` layer: its Nitro middleware (`server/middleware/custom-host.ts`) asks `GET /domains/lookup`
+  for any host that `hostKind()` (core) calls `other`, writes the workspace on the event for `robots.txt` and the sitemap, and answers an
+  alias 301; its plugin (`custom-host`, `enforce: "pre"`) fills core's `useCustomHostState()` before tenancy reads the host. The
+  subdomain of a workspace with a primary host answers 301 for its public routes on the server (`server/middleware/workspace-primary.ts`)
+  and moves its panel in the browser, through a handoff when someone is signed in. A host nobody connected is served as before with
+  `noindex`. `APP_ROUTES` (`app/utils/host-routing.ts`) lists the top-level routes that are not a workspace's pages; a test fails when
+  the app gains one it does not name. The domains section of Settings, the admin's list and a workspace's card live there too.
+  *(tested by `hostRouting.test.ts`, `hostRoutingDrift.test.ts`, `customHostPlugin.test.ts`, `workspacePrimaryPlugin.test.ts`,
+  `tests/e2e/custom-domains.spec.ts`)*
 - A layer that imports from `vue-router` declares it in its own `package.json`, with the version Nuxt
   uses (`pnpm why vue-router`), and runs `pnpm install`. Nuxt ships `vue-router`, but knip treats each
   layer as its own package and `pnpm lint:dead` reports an unlisted dependency without the entry.
@@ -1358,6 +1618,30 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
   same origin and from the one window expected (`fromExpected`), read it without trusting its shape and draw it with Vue's
   interpolation only. *(tested by `previewMessage.test.ts`, `previewReceiver.test.ts`, `previewChannel.test.ts`,
   `tests/e2e/security.spec.ts`)*
+- Editing on the page: the preview's frame never writes, it proposes (`selected`, `text`, `image`, `command`) and the editor checks each
+  proposal against the draft and writes it with pure functions; every message of the protocol has a reader and a sample, and a message
+  without `v` is version 1 (only `ready` and `view` are read from it). *(tested by `previewProtocol.test.ts`, `canvasDispatch.test.ts`)*
+- A text typed on the page is written only through `writeElementText`/`writeBlockText`, with `INLINE_FIELDS` or the block's own
+  definition naming the field. *(tested by `inlineText.test.ts`, `canvasDispatch.test.ts`)*
+- Nothing typed, pasted or dropped on the page is read as markup: paste is the clipboard's `text/plain` only, and the whitelist
+  serializer keeps paragraphs, line breaks, bold and italics. No `v-html`, `innerHTML` or `getData("text/html")` in the layer.
+  *(tested by `inlineMarkdown.test.ts`, `inlineTyping.test.ts`, `tests/e2e/public-page-canvas.spec.ts`)*
+- The editor's clipboard lives in the app (`localStorage`), is never trusted when read, and is cleaned with the keys the PHP contract
+  has: a media that is not the site's becomes none and every id is new. *(tested by `ComposedElementsContractTest`, `canvasClipboard.test.ts`)*
+- `PublicPageEditable` adds nothing outside the canvas: no element, no attribute, and no fragment marker in the server's HTML (it is a
+  render function). A selection made on the page leaves the focus on the page. *(tested by `publicPageEditable.test.ts`,
+  `editableMarks.test.ts`, `composedEditor.test.ts`, and the visitor's captures of `tests/e2e/public-page.spec.ts`)*
+- The server refuses what the canvas must never send: no route, rule or migration was added for the editor on the page.
+  *(tested by `CanvasWritesTest`)*
+- A drop or a stretch on the page writes once, at the end, and never during the gesture; the pointer is captured only once it is a
+  drag. *(tested by `canvasDrag.test.ts`, `canvasDivider.test.ts`, `public-page-canvas-drag.spec.ts`)*
+- The limits a drop checks are the server's: twelve elements per column, 32 KB per section, two twelfths per column on a computer.
+  `sectionBytes` mirrors PHP's default `json_encode`; a backend that encodes otherwise is not noticed by the contract test, which
+  compares the number. *(tested by `canvasMoves.test.ts`, `CanvasWritesTest`, `ComposedElementsContractTest`)*
+- `adjust` changes only its closed list (an element's choice, slider and focal controls, a column's `valign` and hiding, a section's gap
+  and `valign`). *(tested by `canvasAdjust.test.ts`)*
+- Every gesture on the page has a keyboard way (Alt and Alt+Shift arrows, focusable dividers and handles) with a spoken result.
+  *(tested by `canvasKeysFlow.test.ts`, `public-page-canvas-drag.spec.ts`)*
 - A block's thumbnail is `PublicPageBlockThumbnail` (layer public-page): the block's own component drawn through
   `PublicPageBlocks` with the `sample` the API resolved, in a box 1024 px wide shrunk with a CSS transform, inert and
   `aria-hidden`; never an iframe. The admin's catalog (`/platform/public-page`, a page of the public-page layer with the
@@ -1365,6 +1649,11 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
 - The admin's catalog keeps what the admin changes as drafts for `PageActionBar` and sends only what changed, each with the
   version it was read at (`utils/catalog-drafts.ts`); a 409 reads it again and drops the drafts. *(tested by
   `catalogDrafts.test.ts`, `usePublicPageCatalog.test.ts`)*
+- A section draws its columns with container queries on the block's own width, never window breakpoints, so a page, a preview and a
+  thumbnail agree. Its editor is a form of pure functions (`utils/composed-document.ts`) that answer the very section they got when a change
+  would break the grid; images and pages come from the host that mounts it (`provideComposedHost`). A page may frame a video player only
+  through core's `kit:csp:frames`, on a workspace's host, never on the admin's. *(tested by `composedDocument.test.ts`, `composedEditor.test.ts`,
+  `videoFrames.test.ts`)*
 - A module adds to a workspace's page in the admin's panel through core's `kit:platform:workspace-sections`: a section of the
   Summary tab that gets `workspaceId` and `workspaceName`, loads its data through the module's own routes and emits `changed`
   after a change; never by editing the platform layer. A handler that throws is left out and a section that fails to draw shows
@@ -1509,13 +1798,37 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
   Dialog with the icon of its color and two KitButtons; mood-ui's `ConfirmDialog` host (a `Modal` whose buttons have no
   tooltip) and its `Modal` are not used. *(convention; tested in core: `confirmQueueDialog.test.ts`)*
 - Every page of a module in the dashboard has one anatomy, top to bottom, on a `flex flex-col gap-6` root: core's
-  `PageHeader` (breadcrumb, title, subtitle, and the primary action at the right of the title, under it on a phone),
+  `PageHeader` (breadcrumb, title, subtitle, and the `primary` and `secondary` actions at the right of the title, as one floating button at the bottom right of the window on a phone),
   then mood-ui's `Tabs` if the page has tabs (the toolbar and the content go in its panels), then core's `PageToolbar` if
-  the page has a search, filters or secondary actions (search at the left, the rest at the right), then the content. No
+  the page has a search, filters or secondary actions (search at the left, the rest at the right; a page with filters uses
+  core's `KitListToolbar`, below), then the content. No
   page draws its own title, breadcrumb or toolbar row; the dashboard home, roles, role editor, settings and profile pages
   are the model.
-  `PageHeader`'s title is mood-ui's heading at its default size, an `h2` (see "Known gaps in mood-ui"), and its `actions` slot passes the `tooltipPlacement` for where the
+  `PageHeader`'s title is mood-ui's heading at its default size, an `h2` (see "Known gaps in mood-ui"), and its slots pass the `tooltipPlacement` for where the
   button sits (`top-end` beside the title, `top-start` under it). See `docs/frontend.md`, "Page anatomy". *(convention)*
+- Three rules for phones and tables, on every surface (workspace, admin, the modules `kit:make-module` writes). (1) Below `sm` the page header's
+  `primary` and `secondary` actions are ONE floating button at the bottom right (mood-ui's primary button, icon only, large, round per the theme): with one action
+  a tap runs it, with two or more it opens a speed dial (scrim, labelled pills stacked upward, primary closest and in colour); a destructive action goes in the
+  `actions` slot, which stays in the header. (2) Below `sm` `KitListToolbar` is
+  the search and ONE icon button (with the count of active filters) that opens a sheet with the order, the filters and "Actions" (export, columns). (3) A
+  table's actions column is never pinned or sticky, and every row action is an icon-only outline button with a tooltip. *(tested in core: `pageFloatingActions.test.ts`,
+  `listToolbarFold.test.ts`, `toolbarStandard.test.ts`)*
+- Every list that filters uses core's `KitListToolbar` (it wraps `PageToolbar`), so the bar stays on one row at a desktop
+  width whatever the number of filters. Always in view: the search, the order as a chip, and at most two primary filters
+  (a set of values or a yes-or-no) as chips; every other filter (ranges included) is in one **Filters** button
+  (`Filters · 3` counts the ones on), a mood-ui `Popover` (a full-width bottom `Sheet` on a phone) with two actions, Clear
+  and Apply (on a phone the whole bar is the search and one button that opens a sheet). A filter that is on inside it also shows outside as a chip with a remove button and a tooltip, so none narrows a
+  list out of sight. The page's primary action stays in the page header (it floats on a phone) and the search is never in the panel. The column
+  picker (`ColumnPicker`, `useColumnPreference`) sits next to the filters. A new list starts from it; Clients, Team,
+  Branches, the delivery log and the admin's lists use it (the Projects module's list, the template of `kit:make-module`, has yet
+  to move). See `docs/frontend.md`, "The list toolbar".
+  *(convention; tested in core: `listToolbar.test.ts`)*
+- Every control of a page's bar (search, selects, filter and action buttons, in the tenant dashboard and the platform admin) is one
+  size and one look, and a page does not choose them: `PageToolbar` provides `TOOLBAR_CONTEXT`, so a `KitSelect` or `KitButton` in it
+  is mood-ui's medium size and a `KitSelect` is `filled` (its `outline` border differs from the search's and the buttons'). Never pass
+  `size` or `variant` to a bar control; the fields inside `KitListToolbar`'s panel are form controls and keep a form's. Row actions
+  of every table are icon `KitButton`s with `variant="outline"` and a tooltip. See `docs/frontend.md`, "One size and one look for
+  every control of a bar". *(convention; tested in core: `toolbarStandard.test.ts`)*
 - Every tab bar in the kit is mood-ui's `Tabs` with `variant="line"` (the bottom-border indicator), set on each `Tabs`
   even though it is mood-ui's default; never `pill` or `segmented`, and never a tab bar built from other components.
   See `docs/frontend.md`, "Page anatomy". *(convention)*
@@ -1596,6 +1909,11 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
   app uses `hidden`. *(tested: `tailwindSources.test.ts`)*
 - A boolean prop that is left out is `false` in Vue, whatever the code does with `undefined`: give one that should
   start `true` a default in `withDefaults`. *(convention)*
+- **A page whose workflow is not obvious ships a guided tour**: a plugin of its layer pushes `defineTour()` on `kit:tours`, its steps on
+  `data-tour` anchors (the page's own `<tourId>.<anchor>`, or the shared `page.*` and `nav.*`), three to six steps, words in every
+  language. Bump the tour's `version` when its steps change materially, so whoever saw it sees it again; never for a change of words.
+  Core's `registeredTours.test.ts` checks the routes, the words and the count. Guide: `docs/guides/add-a-tour.md` *(convention for
+  shipping one; the checks are tested)*.
 
 ### API errors
 
@@ -1640,7 +1958,8 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
   only, and a reload keeps the content on screen, marked `aria-busy`. Its `#loading`, `#error` (gets
   `{ error, retry }`) and `#empty` slots replace the defaults. Show form-level errors with
   `<FormErrorBanner :message="formError">` (`useFormSubmit` also gives `formMeta`, the `meta` of the failure, for a
-  form that names what a refusal is about). Field errors reach inputs through `useFormSubmit`; one-off
+  form that names what a refusal is about). Every feedback message is mood-ui's `Banner` in its `subtle` variant with no
+  `radius` and no `full-width` (they take the app's corners), never a tinted, rounded `<p>` of your own *(convention)*. Field errors reach inputs through `useFormSubmit`; one-off
   actions (delete, archive) go through `useAction`, which toasts failures, and its success through its `successMessage`,
   never a `toast.success` in its `onSuccess`. Never `catch {}`.
   *(convention)*
@@ -1738,7 +2057,9 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
   component gets `widget` and draws in core's `DashboardWidgetCard`) and `useSidebarTopItems.ts` (`kit:sidebar:top`: a layer pushes
   `{ id, order, component }` for the top of the dashboard's sidebar, above the menu and in the mobile drawer; the component
   gets `collapsed`) and `useSearchShortcuts.ts` (`kit:search:shortcuts`: a layer pushes `{ id, label, icon, to }` for a
-  page the global search's palette offers) and `useTeamMemberSections.ts` (`kit:team:member-sections`: a layer pushes
+  page the global search's palette offers) and `useSearchCommands.ts` (`kit:search:commands`: a layer pushes
+  `{ id, label, icon, keywords?, order?, when?, run }` for an action the palette offers under "Actions" once two
+  characters match, never with the field empty; `run` is called after the palette closed) and `useTeamMemberSections.ts` (`kit:team:member-sections`: a layer pushes
   `{ id, order, component }` for a section of a member's page of the team). A layer answers from a plugin and never names
   a page or component of another layer. `kit:auth:logout` tells that a session ended (see
   Calling the API). The others ask auth to act and are answered by its plugin: `kit:auth:sign-out`,
@@ -1837,7 +2158,7 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
     keyboard stops twice): `ChoiceCard` is an `interactive` card (it lifts and presses) that takes the pointer, and the
     radio is the control.
   - `PageHeader` keeps its `actions` beside the title at every width, with no way to wrap them under it: core's
-    `PageHeader` moves the slot to mood-ui's `hero` slot below `sm` (one or the other is rendered, never both). Needs a
+    `PageHeader` turns its `primary` and `secondary` ones into one floating button below `sm` and moves `actions` to mood-ui's `hero` slot (one or the other is rendered, never both). Needs a
     stacking breakpoint for the actions.
   - `PageHeader` decides whether it has a subtitle when it mounts (a computed over its slots, which are not reactive): a
     `subtitle` slot that appears later is not shown. A page whose subtitle depends on data that loads (the role editor's

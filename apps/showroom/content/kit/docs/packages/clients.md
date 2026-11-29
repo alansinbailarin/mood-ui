@@ -474,6 +474,12 @@ What a source owes:
 | ----- | ---- |
 | 404 `clients.not_found` | no live client the person may see has that id |
 
+## Clients on the branches' map
+
+`Clients\Widgets\ClientsPerBranch` is a `BranchTally` (key `clients`, permission `clients.view`) tagged `branches.tallies`: the
+home's map of the branches says how many clients each branch has, for whoever may see clients, by the clients' list rule (the home
+branch, the person's branches; erased, merged and trashed clients out), in one query.
+
 ## Privacy
 
 What a client may ask of a workspace about their data: everything it keeps about them, and to be forgotten. Both are the
@@ -757,6 +763,14 @@ workspace, name, email and phone in Meilisearch, and the finder runs the same qu
 proposes, in its order: the index suggests, Postgres decides. `search:reindex` sends them again. See
 [Search configuration](../configuration/search.md).
 
+## Relation target
+
+Clients declares itself as the relation target `clients` (`ClientsRelationTarget`, tagged `relation.targets`), so a module made with
+`kit:make-module` may keep a `belongsTo(Clients)` or a `belongsToMany(Clients)` field. A client the person may see by its home branch is
+offered, never one in the trash or erased. A client's page hosts the panels other modules add under it, with core's
+`RecordRelatedPanels` (`kit:record:related`), and draws nothing while there are none. See
+[Build a module](../guides/build-a-module.md#relations) and [Add a relation target](../guides/add-a-relation-target.md).
+
 ## Dataset
 
 Clients declares the dataset `clients.clients` to [Data](data.md), through `ClientsData` (tagged `data.datasets`): the workspace's
@@ -801,6 +815,13 @@ happen, and runs it. Importing takes the permission `clients.import` and a plan 
 [Quota and plan](#quota-and-plan)), and is never done while a super admin acts as the person (`not-impersonating`, 403
 `auth.impersonation_forbidden`): it brings many clients in at once and spends the plan's places.
 The dashboard's screens for it are in [Importing clients](#importing-clients).
+
+The parts of the import and the export that are not about clients are [Support's](support.md#transfer-the-csv-engine-behind---with): the CSV reader
+and writer (`Csv\CsvFile`, `CsvWriter`, `CsvCell`), the encrypted file (`Transfer\SealedFile`) and the guard that names the uploader in the audit
+trail (`Transfer\ActingAs`). Clients' `CsvFile`, `ImportFile` and `ImportActor` wrap them and keep Clients' error codes, its area and its
+limits, and the dashboard's import flow is core's `useImportFlow`: the behavior and the API did not change, and Clients' tests did not either.
+The dedupe, the tags, the consent and the phones stay Clients', which is why its import runner is not the generic one that the generated
+modules use.
 
 ### The file
 
@@ -963,7 +984,8 @@ is skipped, never brought nor filled, with no error of its own (see [Running it]
 {
   "preview": {
     "rows": 6, "new": 1, "fill": 0, "skip": 2, "invalid": 3, "newTags": ["Nueva"],
-    "errors": [{"line": 4, "field": "name", "code": "validation.required", "message": "The name is missing."}]
+    "errors": [{"line": 4, "field": "name", "code": "validation.required", "message": "The name is missing."}],
+    "clients": [{"line": 2, "name": "Ana López", "email": "ana@example.com", "phone": "+526641234567", "tags": ["VIP", "Nueva"], "outcome": "new", "warnings": []}]
   }
 }
 ```
@@ -975,8 +997,11 @@ with its `field` (`null` for the whole line), its `code` (`validation.<rule>` fo
 `clients.import_*`) and its `message` in the request's language: **never a value of the line**. The message names the
 field with its article (`lang/*/imports.php`, `fields`: "El correo no es válido.", "Hay demasiados caracteres en las
 notas."), and is written so no word has to agree with the field's gender or number. A line with errors counts
-once in `invalid`. The import keeps the choice and the counts, and the names in `newTags`; not the errors: `GET` answers
-`preview.errors` empty until the run keeps its own.
+once in `invalid`. `clients` lists the lines that are not errors, by line, for the review's table: `line`, `name`, `email`, `phone`
+(as the client would keep them), `tags` (names), `outcome` (`new`, `fill` or `skip`) and `warnings` (`no_contact`: neither an email
+nor a phone, so a later import cannot find it). It is the uploader's own file, in this answer only, like the upload's `sample`.
+The import keeps the choice and the counts, and the names in `newTags`; not the errors nor the clients: `GET` answers
+`preview.errors` and `preview.clients` empty until the run keeps its own errors.
 
 | Route | Takes | Does |
 | ----- | ----- | ---- |
@@ -1213,7 +1238,7 @@ Allergic to latex.",Centro,yes,2026-11-12T18:00:00Z,"Arrives late, VIP",2026-11-
   `clients-<YYYY-MM-DD>.csv` in `Content-Disposition`, and sent with `Content-Type: text/csv; charset=UTF-8` and
   `Cache-Control: no-store, private`.
 - **No cell is a formula.** A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front
-  (`Export\CsvCell`, OWASP's CSV injection), so a client named `=HYPERLINK(...)` is text when the file is opened. So does a
+  (`Support\Csv\CsvCell`, OWASP's CSV injection), so a client named `=HYPERLINK(...)` is text when the file is opened. So does a
   cell where `;`, `,`, a tab, a carriage return or a line feed, and any spaces after it, come before `=`, `+`, `-` or `@`
   (`x;=HYPERLINK(...)`, `VIP, -10%`): a program that split the line there would start a cell with a formula. An E.164
   phone (`+` and digits) is left as it is: it runs nothing.
@@ -1389,6 +1414,8 @@ package declares (or a list) is 422 on `custom` (`clients::validation.custom_unk
 A workspace's clients can sign in to a portal of their own, on the workspace's address, to see and change their details.
 
 ### Opening it
+
+In the demo workspace (`db:seed`) the portal is already open, with a client to sign in as, `lucia.ramos@example.com`, who has every detail the portal shows. The code arrives by email: with the `log` mailer it is in the application's log.
 
 The portal is closed until all three say so:
 
@@ -1890,6 +1917,8 @@ rows from a client, step by step: [Attach data to clients](../guides/attach-data
 | -- | --- |
 | read a client (who, how to reach them, home branch, trashed or erased) | `Contracts\ReadsClients::find($tenantId, $clientId)`, a `Contracts\ClientSummary` or `null` |
 | know whether a person may see a client by its home branch | `Contracts\ReadsClients::visibleTo($tenantId, $userId, $clientId)` |
+| make a client from a contact another package received (a message, a lead), or find the one the workspace has | `Contracts\CreatesClients::fromContact($tenantId, $name, $email, $phone, $actorId)`, a `Contracts\ClientLink` (`clientId`, `created`); ask the container for it only when it is bound |
+| know whether a link another package kept still points at a live client | `Contracts\KnowsClients::exists($tenantId, $clientId)`, a separate contract so `CreatesClients` stays as it was; bound by Clients, ask only when it is bound |
 | keep a field on every client | a `Contracts\ClientFieldProvider` tagged `clients.fields` (see [Custom fields](#custom-fields)) |
 | add to a client's activity | a `Contracts\ClientActivitySource` tagged `clients.activity` (see [Activity](#activity)) |
 | move its rows when two clients merge | a `Contracts\ClientMergeParticipant` tagged `clients.merge`, inside the merge's transaction (see [Duplicates and merging](#duplicates-and-merging)) |
@@ -1897,6 +1926,12 @@ rows from a client, step by step: [Attach data to clients](../guides/attach-data
 | react to a client's life | the events below, after the commit |
 | add a tab to a client's page | core's `kit:clients:tabs` hook, from a plugin of its layer |
 | add a section to the client portal | a `Contracts\PortalSectionProvider` tagged `clients.portal_sections`, its routes in the `portal` group with `Contracts\CurrentPortalClient`, and core's `kit:portal:sections` hook (see [Sections of modules](#sections-of-modules)) |
+
+`CreatesClients` finds the live client with that email, else that phone (`created: false`) and otherwise makes one through `CreateClient`
+with the source `module` and **no marketing consent**: a contact form's consent is to be answered, not to be written to. The values pass
+`ClientRules` first as a client the team adds, the plan's quota and the duplicate rules apply, the home branch is the one `CreateClient`
+picks, and the trail names `$actorId`. PublicPage's inbox is also a `clients.data` contributor (`public_page_messages`): a message that became a client is
+listed in the client's export and deleted with its erasure.
 
 `ReadsClients` is asked as the workspace (a request's, or a job's through Tenancy's job scope), with ids in any case; it
 answers a client in the trash and an erased one too, since a module's rows keep pointing at them. A module's table points
@@ -2095,7 +2130,7 @@ Two things the API's answers decide:
 anatomy: the header, the tabs, each tab's toolbar and its content.
 
 - **The header** holds **Import** (for whoever has `clients.import`) and **New client** (for whoever has
-  `clients.manage`, `ClientNewButton`). Each stays in view with its tooltip when it cannot be used, disabled
+  `clients.manage`, core's `NewRecordButton`). Each stays in view with its tooltip when it cannot be used, disabled
   (`useClientGate`): Import when the plan leaves out the `clients_import` feature (core's plan tooltip); New client when
   the plan's `clients` are all taken, with a tooltip that names the limit ("Your plan includes 100 clients") and, for
   whoever has `subscription.view`, a **See plans** link beside it, as New branch and Invite do (core's `usePlanGate`
@@ -2115,15 +2150,17 @@ anatomy: the header, the tabs, each tab's toolbar and its content.
   (`ClientRowActions`): **Open** for everyone, **Send to trash** for whoever has `clients.manage`. Sending a client to
   the trash asks first and says it frees up a spot on the plan. Whoever has `clients.manage` can pick rows with their
   checkboxes; the rows picked keep only those the list still shows. A pager (previous, next and the pages already seen) turns the page.
-- **A selection.** While rows are picked, mood-ui's selection bar above the table says how many and holds **Tag**
-  (`ClientsTable`), disabled past 500 picked (`CLIENT_BULK_MAX`, the API's `clients.bulk_max`) with a tooltip that names
-  the limit ("Tag up to 500 clients"). Tag opens a dialog (`ClientBulkTagDialog`) with two lists of the catalog's tags:
-  the ones to add to every client picked and the ones to take away (a tag chosen in one list is off in the other), and
-  Apply, off until a tag is chosen (`POST /clients/tags/apply`). Once it is done the pick empties, and the tab reads the
-  list and the page reads the catalog again (its counts moved). If a client picked is gone or out of sight meanwhile
+- **A selection.** While rows are picked, a bar between the toolbar and the table (`ClientsSelectionBar`, mood-ui's Banner,
+  subtle) says how many and holds **Tag** and **Clear** (the table draws no bar of its own). Tag is disabled past 500 picked
+  (`CLIENT_BULK_MAX`, the API's `clients.bulk_max`) with a tooltip that names the limit ("Tag up to 500 clients"). Tag opens a
+  picker (`ClientBulkTagDialog`): a search over the catalog's tags and, for each, a checkbox that says whether the clients picked
+  carry it (on all, on some, on none); a click adds it to every one or takes it from every one, and a line under the list says
+  what Apply will do ("Adds VIP to all 2 clients."). A name typed that no tag has can be created there (in the default color, and
+  chosen at once), and Apply is off until a tag is changed (`POST /clients/tags/apply`). Once it is done the pick empties, and the
+  tab reads the list and the page reads the catalog again (its counts moved). If a client picked is gone or out of sight meanwhile
   (`clients.selection_changed`), the API's message is a toast, the dialog closes and the list is read again, so the
   person picks again; any other refusal (a tag deleted meanwhile, a client with too many tags) is a toast, the dialog
-  stays open and the list and the catalog are read again (a tag the catalog no longer has leaves both lists). Tagging
+  stays open and the list and the catalog are read again (a tag the catalog no longer has leaves the picker's choices). Tagging
   stays on while a super admin acts as the person (the API audits it).
 - **Export**, for whoever has `clients.export`, is the download button at the right edge of the toolbar
   (`ClientExportButton`). It downloads the list as a CSV file as it is filtered: the search, the filters, the order and
@@ -2154,7 +2191,7 @@ hands to the tab:
 - **The table** (`ClientTagsTable`): each tag as mood-ui's `Badge` draws it in its color (`ClientTagBadge`), and how
   many live clients carry it among those the person sees. It does not follow the top bar's branch.
 - **New tag**, for whoever has `clients.manage`, at the right of the tab's toolbar. It opens the tag's dialog
-  (`ClientTagDialog`): a name of up to 40 characters, a color from mood-ui's `ColorPicker` (one swatch for each color, no custom one: its value is a hex, so `tagColorHex` paints each token's color into a canvas pixel and `tagColorOfHex` maps the pick back), and the tag as it will show. The colors are
+  (`ClientTagDialog`): a name of up to 40 characters, a color from mood-ui's `ColorPicker` (one swatch for each color, no custom one: its value is a hex, so `tagColorHex` paints each token's color into a canvas pixel and `tagColorOfHex` maps the pick back). Nothing else: no preview of the tag. The colors are
   mood-ui's Badge colors as it comes, named for the person: Gray (`default`), Brand (`primary`, which follows the
   workspace's brand), Green (`success`), Amber (`warning`) and Red (`danger`); a new tag starts gray. Save stays off
   while the name is blank. A name the workspace already has (422 `clients.tag_taken`) is shown on the name's field until
@@ -2302,9 +2339,12 @@ pages, for whoever has `clients.import` (see [Import](#import) for what the API 
   start empty). It says that a marketing consent column marks every client whose cell says yes as agreed, and that this
   answer is the business's responsibility. **Check the file** previews every line (`POST .../preview`); a choice the API
   refuses (a mapping, a branch, a tag) shows above the columns, without a toast.
-- **Check** (`ClientImportPreview`): how many clients are new, will be filled in, are skipped and have errors, the tags
-  it will add, and the lines with errors by line, field and problem (`ClientImportErrors`; never the value). The tab
-  keeps those errors, so they stay when the page is opened again in the same tab; after a reload of the browser they are
+- **Check** (`ClientImportPreview`), a review in mood-ui tables: a summary line that counts the lines (new, to fill in, skipped,
+  with errors, new tags); the clients the import would bring or leave (`ClientImportClients`: line, name and email, phone, tags, a
+  status Badge, and a note: "Already a client", "No email or phone"), paged ten at a time (10, 25, 50) in the tab; the tags it
+  would add (`ClientImportNewTags`: the name and how many clients it brings or fills carry it); and the lines with errors by line,
+  field and problem (`ClientImportErrors`; never the value). The tab keeps the clients and the errors (`clients:import:<id>:clients`
+  and `:errors`), so they stay when the page is opened again in the same tab; after a reload of the browser they are
   gone, and the page says to check the file again to list them. **Change the columns** (an outline, at the left) goes back with the choice as
   it was; **Import N clients** (at the right, as every step's main action) runs it (`POST .../run`), off when the file brings nobody, and at the plan's limit of
   clients when it brings new ones (the tooltip names the limit).

@@ -224,6 +224,14 @@ People are written only from a branch's page: one way to write keeps one order o
 one week (Team's): a module that needs who works where and when (Booking) crosses `ReadsWorkingHours`,
 `ReadsBranches::hours()` and `ReadsBranches::members()`.
 
+## The map on the home
+
+`branches.map` is a widget of the dashboard (permission `branches.view`, 2 to 4 columns, 2 rows). It shows the active branches the
+person may see (at most 200) on core's points map, with the city, and says how many have no place on the map. A package adds a count
+per branch with a `MoodKit\Branches\Contracts\BranchTally` tagged `branches.tallies` (`key`, `permission`, `label`,
+`countsFor($tenantId, $userId, $branchIds)`), so Branches never names that package; it is asked once per home, only for a person who
+holds its permission, with their own rule of the list. Clients' tally (`clients`) is the example. The map ignores the top bar's branch.
+
 ## Who sees which branch
 
 A workspace works by branch once it has two active branches or more. Below that, nothing follows a branch: everyone sees
@@ -405,6 +413,12 @@ the palette. It needs no feature of the plan.
 Each hit is the branch's name (its slug when the name is blank), its city under it (nothing while it has none), and its
 page, `/dashboard/branches/{id}`.
 
+## Relation target
+
+Branches declares itself as the relation target `branches` (`BranchesRelationTarget`, tagged `relation.targets`), so a generated module
+may keep a `belongsTo(Branches)` field. A branch's page hosts the panels other modules add under it (`RecordRelatedPanels`, hook
+`kit:record:related`). See [Build a module](../guides/build-a-module.md#relations).
+
 ## Dataset
 
 Branches declares the dataset `branches.branches` to [Data](data.md), through `BranchesData` (tagged `data.datasets`): the workspace's
@@ -464,6 +478,7 @@ All under `/api/v1`, in the `workspace` group. "Impersonation" says whether a su
 | `DELETE /branches/{branch}` | `branches.manage` | `branches` | no (every `DELETE`) |
 | `PUT /branches/{branch}/hours` | `branches.manage` | `branches` | yes, audited with the admin |
 | `PUT /branches/{branch}/members` | `branches.manage` | `branches` | yes, audited with the admin |
+| `PUT /branches/of-member/{user}` | `branches.manage` | `branches` | yes, audited with the admin |
 | `GET /me/branch` | any member | | yes |
 | `PUT /me/branch` | any member | `branch-switch` | yes, kept apart for that impersonation alone |
 | `POST /onboarding/steps/branches.first_branch/complete` (Onboarding's) | `onboarding.manage`, `branches.manage` | `onboarding` | the route yes, a new branch no |
@@ -547,6 +562,12 @@ with the branch. `PATCH /branches/{branch}` takes any of them ([Editing a branch
   … seven days]}` and answers the seven days ([Opening hours](#opening-hours)).
 - `PUT /branches/{branch}/members` takes `{"userIds": ["0193…"]}` and answers the branch's people, `[{id, name, email,
   status}]` ([People](#people)).
+- `PUT /branches/of-member/{user}` is the same change from a member's own page (Team's profile): it takes `{"branchIds":
+  ["0193…"]}`, leaves the member on exactly those branches (an empty list takes them off all) and answers `[{id, name, isActive}]`,
+  by name. Each branch that changes is looked up as the person sees it (404 `branches.not_found`), checked by Team's rule for the
+  member (403), locked and audited like `PUT /branches/{branch}/members`; a branch that has `branches.members_per_branch` people
+  already is 422 `branches.branch_full` on `branchIds`. A workspace with one active branch does not assign people (everyone works
+  there), so the profile says so and still saves the choice.
 - `GET /branches/member-options?search=` answers up to `branches.member_options` members, `[{id, name, email, status}]`.
 
 ### Contracts for modules

@@ -71,6 +71,7 @@ public function operations(): array
             summary: static fn (array $input, Viewer $viewer): string => __('tickets::data.actions.create_summary', ['subject' => $input['subject'] ?? '']),
             flag: 'tickets.enabled',
             duringImpersonation: true,
+            descriptionKey: 'tickets::data.actions.create_description',
         ),
     ];
 }
@@ -96,6 +97,10 @@ Tag the class in the service provider, in both tags if it declares datasets too:
 ```php
 $this->app->tag([TicketsData::class], ['data.datasets', 'data.actions']);
 ```
+
+`descriptionKey` is optional: what the action changes, in a line, in English and Spanish. Whoever sets an assistant up reads it
+next to the switch that allows or refuses the action; without it, only the label is shown. A key with no line in both languages is
+refused when the registry is built.
 
 ## 3. Test it
 

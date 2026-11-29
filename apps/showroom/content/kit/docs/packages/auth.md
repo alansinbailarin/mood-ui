@@ -123,7 +123,7 @@ $impersonatorName, $reason, $returnUrl))`.
 - **The address.** Only for an active member of a workspace that is neither suspended nor deleted (else
   `auth.membership_not_found`). It writes the impersonation in the workspace (`auth_impersonations`, under row-level
   security: who, as whom, why, where Exit goes back to) and its trail (`auth.impersonation.started` on the person, with
-  the admin, never the reason), and answers a `HandoffLink` to `<slug>.<root domain>/handoff?code=...`: the same one-time code
+  the admin, never the reason), and answers a `HandoffLink` to `<slug>.<root domain>/handoff#code=...`: the same one-time code
   as a switch of workspace, which lives `auth-kit.handoff_ttl_seconds` and names the impersonation on the server.
 - **The session.** `POST /auth/handoff` trades it for a token named `impersonation`, marked with the impersonation
   (`personal_access_tokens.impersonation_id`), that lasts `auth-kit.impersonation_minutes` (30) and is never renewed:
@@ -350,7 +350,7 @@ or `testing`.
 | `/login` | workspace | sign in |
 | `/auth/forgot-password` | workspace | ask for a reset link |
 | `/auth/reset-password` | workspace | the link in the email, `/auth/reset-password#token=<token>&email=<email>`; choose a new password. The page reads both from the fragment and takes it off the address at once. |
-| `/handoff` | workspace | exchange a one-time code (from a switch or a finished signup) for a session |
+| `/handoff` | workspace | exchange a one-time code (from a switch or a finished signup) for a session. The code is in the fragment (`/handoff#code=...`), which no server, log or `Referer` sees and which the address loses at once; a link made before that, with `?code=`, still works |
 | `/find-workspace` | root domain | type a workspace name, go to its sign-in page |
 | `/dashboard/me/profile` | workspace | My profile, the person's own account; linked from **My profile** in the profile menu (`plugins/profile-menu.ts`, through core's `kit:profile-menu:links`) |
 
