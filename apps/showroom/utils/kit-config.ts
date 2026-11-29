@@ -38,6 +38,7 @@ export const KIT_CARDS: KitCard[] = [
 export const KIT_EXTRA_IDS = [
   "signup",
   "onboarding",
+  "domains",
   "notifications",
   "search",
   "dashboard",

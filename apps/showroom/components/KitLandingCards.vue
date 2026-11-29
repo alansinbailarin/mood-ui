@@ -13,6 +13,7 @@ import {
   ClockIcon,
   CubeTransparentIcon,
   DocumentMagnifyingGlassIcon,
+  GlobeAltIcon,
   LockClosedIcon,
   MagnifyingGlassIcon,
   MapIcon,
@@ -49,6 +50,7 @@ const ICONS: Record<(typeof KIT_EXTRA_IDS)[number], Component> = {
   security: ShieldCheckIcon,
   design: SwatchIcon,
   docs: BookOpenIcon,
+  domains: GlobeAltIcon,
 };
 
 const pathOf = (card: KitCard) => (card.slug ? routeForSlug(card.slug) : (card.path ?? ""));
@@ -122,7 +124,11 @@ function go(e: MouseEvent, path: string) {
           </Typography>
         </div>
         <ul class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="id in KIT_EXTRA_IDS" :key="id" class="flex flex-col gap-4 rounded-3xl border border-border bg-background p-6">
+          <li
+            v-for="id in KIT_EXTRA_IDS"
+            :key="id"
+            class="flex flex-col gap-4 rounded-3xl border border-border bg-background p-6 lg:[&:last-child:nth-child(3n+1)]:col-start-2"
+          >
             <span class="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden="true">
               <component :is="ICONS[id]" class="size-6" />
             </span>

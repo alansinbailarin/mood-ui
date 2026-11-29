@@ -158,6 +158,10 @@
           "title": "Guided onboarding",
           "text": "Steps to get each workspace ready, with templates to start with data"
         },
+        "domains": {
+          "title": "Custom domains",
+          "text": "Each workspace connects its own domain, with the DNS steps for its registrar and certificates issued automatically"
+        },
         "notifications": {
           "title": "Notifications",
           "text": "By email and inside the app right away, with digests and each person's preferences"
