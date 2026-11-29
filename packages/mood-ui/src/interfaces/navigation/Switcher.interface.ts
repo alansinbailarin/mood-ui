@@ -48,6 +48,11 @@ export interface Switcher {
 
   color?: ModoColor;
   radius?: ModoRadius;
+  /**
+   * Trigger size: `xsmall` | `small` | `medium` | `large`, same heights as
+   * Button / Input / Select (32/36/40/48 px). Unset keeps the original
+   * two-line trigger; set, the trigger is a single-line control (no subtitle).
+   */
   size?: ModoSize;
 
   ariaLabel?: string;

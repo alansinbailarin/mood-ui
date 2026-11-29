@@ -353,6 +353,8 @@
           "profileDesc": "Items with avatars, per-item edit pencil via #item-trailing, panelTitle, and a grouped footer.",
           "compactTitle": "Compact + custom trigger",
           "compactDesc": "Two side-by-side variants: compactTrigger=true (hides subtitle) and a custom #trigger slot (avatar-only pill).",
+          "sizesTitle": "Sizes",
+          "sizesDesc": "xsmall, small, medium and large share the control heights of Button, Input and Select (32, 36, 40, 48 px). A sized trigger is one line, so the subtitle is hidden.",
           "searchableTitle": "Searchable",
           "searchableDesc": "Long list with local filtering by title + subtitle and a no-results state."
         },
