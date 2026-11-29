@@ -76,7 +76,13 @@ onBeforeUnmount(() => {
 });
 
 const WIDE = ["tenancy", "signin", "tours"];
-const PROVIDERS = ["Google", "Microsoft", "Apple", "GitHub"] as const;
+// The provider marks the kit draws on its own sign-in page (Simple Icons, CC0; Microsoft's four squares drawn there).
+const PROVIDERS = [
+  { n: "Google", d: "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" },
+  { n: "Microsoft", d: "M1 1h10v10H1zM13 1h10v10H13zM1 13h10v10H1zM13 13h10v10H13z" },
+  { n: "Apple", d: "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" },
+  { n: "GitHub", d: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" },
+] as const;
 const INVOICES = [
   { n: "INV-1042", c: "Northwind Dental", a: "1,280.00", s: "paid" },
   { n: "INV-1041", c: "Harbor Fitness", a: "640.50", s: "sent" },
@@ -308,10 +314,10 @@ const CLIENTS = [
 
       <!-- Sign-in: the workspace's sign-in with its providers, a passkey, and the two-factor code filling in -->
       <template v-else-if="id === 'signin'">
-        <div class="m-float m-float--tl m-twofa m-acc-surface">
+        <div class="m-float m-float--tl m-twofa">
           <div class="m-two"><b class="t-h">{{ m("twofaTitle") }}</b><span class="t-m">{{ m("twofaSub") }}</span></div>
           <OTPInput :model-value="code" size="small" readonly :aria-label="m('twofaTitle')" />
-          <p class="t-m m-ok"><CheckCircleIcon class="m-ico" />{{ m("verified") }}</p>
+          <p class="t-b m-acc-line m-ok"><CheckCircleIcon class="m-ico" />{{ m("verified") }}</p>
         </div>
         <div class="m-main m-win m-si">
           <div class="m-chrome"><i /><i /><i /><span class="t-m m-mono">{{ m("domain") }}</span></div>
@@ -323,7 +329,9 @@ const CLIENTS = [
           <div class="m-si-body">
             <span class="t-m">{{ m("with") }}</span>
             <div class="m-si-prov">
-              <Button v-for="p in PROVIDERS" :key="p" size="xs" variant="outline" full-width>{{ p }}</Button>
+              <Button v-for="p in PROVIDERS" :key="p.n" size="xs" variant="outline" full-width>
+                <svg class="m-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="p.d" /></svg>{{ p.n }}
+              </Button>
             </div>
             <p class="m-or t-m"><i />{{ m("or") }}<i /></p>
             <div class="m-si-field t-b">ana@northwind.com</div>
@@ -559,7 +567,7 @@ const CLIENTS = [
 .kit-stage[data-play] .m-pass { animation: k-slide 500ms var(--k-ease) 1300ms backwards; }
 .kit-stage[data-play] .m-pass > .m-ico { animation: k-pop 300ms var(--k-ease) 2200ms backwards; }
 .kit-stage[data-play] .m-twofa { animation: k-open 400ms var(--k-ease) 2800ms backwards; }
-.kit-stage[data-play] .m-ok { animation: k-fade 400ms var(--k-ease) 4600ms backwards; }
+.kit-stage[data-play] .m-ok { animation: k-rise 400ms var(--k-ease) 4600ms backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .kit-stage *, .kit-stage *::before, .kit-stage *::after { animation: none !important; }
@@ -760,19 +768,23 @@ const CLIENTS = [
 .m-or { display: flex; align-items: center; gap: .625rem; }
 .m-or i { flex: 1; height: 1px; background: var(--border); }
 .m-si-field { display: flex; align-items: center; height: 2.25rem; padding-inline: .75rem; border: 1px solid var(--border); border-radius: var(--k-s); background: var(--background); }
+.kit-in--signin .m-float--tl { margin-bottom: -.4rem; }
 .m-twofa { display: flex; flex-direction: column; gap: .625rem; width: 17rem; padding: .875rem; }
 .m-twofa :deep(.modo-field-wrapper) { flex: 1 1 0; min-width: 0; }
 .m-twofa :deep(.modo-field-wrapper > div), .m-twofa :deep([role="group"]) { gap: .375rem; }
-.m-ok { display: flex; align-items: center; gap: .375rem; }
+.m-mark { width: 1rem; height: 1rem; flex: none; margin-right: .375rem; }
+.m-twofa .m-acc-line { margin-inline: 0 !important; }
 .m-pass { display: flex; align-items: center; gap: .75rem; width: 18rem; padding: .75rem .875rem; }
 .m-pass .m-two { flex: 1; }
 .m-tile { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border-radius: var(--k-s); background: var(--muted); }
 .m-tile .m-ico { width: 1.25rem; height: 1.25rem; }
 @container (min-width: 721px) {
-  .kit-in--signin { align-items: center; }
-  .kit-in--signin .m-main { width: 22rem; }
-  .kit-in--signin .m-float--tl { align-self: auto; transform: translateX(-12rem); }
-  .kit-in--signin .m-float--br { align-self: auto; transform: translateX(11.5rem); }
+  .kit-in--signin { display: grid; grid-template-columns: 1fr 20rem 1fr; align-items: stretch; }
+  .kit-in--signin .m-main { grid-column: 2; grid-row: 1 / span 2; width: auto; }
+  .kit-in--signin .m-si-body { padding-bottom: 1rem; }
+  .kit-in--signin .m-float { max-width: none; margin: 0; }
+  .kit-in--signin .m-float--tl { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; margin: 4.5rem -.75rem 0 0; width: 15rem; }
+  .kit-in--signin .m-float--br { grid-column: 3; grid-row: 2; justify-self: start; align-self: end; margin: 0 0 3.5rem -.75rem; width: 15.5rem; }
 }
 
 /* Branches */

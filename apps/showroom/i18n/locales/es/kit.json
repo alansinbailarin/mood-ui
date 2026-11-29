@@ -162,7 +162,7 @@
         },
         "signin": {
           "title": "Inicio de sesión",
-          "text": "Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X y cualquier proveedor OpenID Connect, un código de seis dígitos por correo y passkeys, todo incluido. La verificación en dos pasos usa una app de autenticación o una passkey, con 10 códigos de recuperación, y cada workspace elige pedirla a nadie, a sus administradores o a todos. Tú enciendes cada forma desde el admin de la plataforma, y con todo apagado el inicio de sesión funciona como siempre",
+          "text": "Google, Apple, Microsoft y seis proveedores más, código por correo y passkeys, todo incluido. Dos pasos con app o passkey, y cada workspace decide a quién se la pide.",
           "alt": "El inicio de sesión de un workspace con sus proveedores, una passkey y un código de seis dígitos de verificación en dos pasos que se completa, resaltado",
           "link": "Ver cómo se configura"
         },
@@ -339,10 +339,10 @@
           "or": "o",
           "sendCode": "Enviarme un código",
           "passkeyTitle": "Passkey",
-          "passkeySub": "Huella o rostro del dispositivo",
+          "passkeySub": "Huella o rostro",
           "twofaTitle": "Código de dos pasos",
           "twofaSub": "De tu app de autenticación",
-          "verified": "Verificado, 10 códigos de recuperación"
+          "verified": "Verificado"
         },
         "domains": {
           "waiting": "Esperando DNS",

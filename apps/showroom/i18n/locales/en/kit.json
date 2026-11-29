@@ -162,7 +162,7 @@
         },
         "signin": {
           "title": "Sign-in",
-          "text": "Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X and any OpenID Connect provider, a six digit code by email and passkeys, all included. Two-factor uses an authenticator app or a passkey, with 10 recovery codes, and each workspace asks it of nobody, its administrators or everyone. You switch each way on from the platform admin, and with everything off sign-in works as it always did",
+          "text": "Google, Apple, Microsoft and six more providers, a code by email and passkeys, all included. Two-factor with an app or a passkey, and each workspace decides who has to use it.",
           "alt": "A workspace's sign-in with its providers, a passkey prompt, and a six digit two-factor code filling in, highlighted",
           "link": "See how to set it up"
         },
@@ -339,10 +339,10 @@
           "or": "or",
           "sendCode": "Email me a code",
           "passkeyTitle": "Passkey",
-          "passkeySub": "Fingerprint or face on this device",
+          "passkeySub": "Fingerprint or face",
           "twofaTitle": "Two-factor code",
           "twofaSub": "From your authenticator app",
-          "verified": "Verified, 10 recovery codes"
+          "verified": "Verified"
         },
         "domains": {
           "waiting": "Waiting for DNS",
