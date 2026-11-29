@@ -38,7 +38,7 @@ memberships, login tokens, password reset, moving between workspaces, the captch
 | `auth-kit.handoff_attempts_per_minute` | none | `20` | per IP address |
 | `auth-kit.reset_attempts_per_minute` | none | `10` | per IP address |
 | `auth-kit.handoff_ttl_seconds` | none | `60` | lifetime of a workspace-switch code |
-| `auth-kit.sign_in.switches` | none | `['email_code' => false]` | whether each way of signing in is on while no admin has chosen (and without the Platform package); `password` is always on |
+| `auth-kit.sign_in.switches` | none | `['email_code' => false, 'passkey' => false]` | whether each way of signing in is on while no admin has chosen (and without the Platform package); `password` is always on |
 | `auth-kit.two_factor.challenge_minutes` / `challenge_attempts` | none | `5` / `5` | how long a challenge between the two factors lives, and the wrong codes it takes before it is gone |
 | `auth-kit.two_factor.wrong_per_person` / `lockout_minutes` | none | `10` / `15` | wrong second factors one person may give, across challenges, before they are locked out for that long |
 | `auth-kit.two_factor.attempts_per_address_per_minute` | none | `10` | codes asked per address a minute (`auth-two-factor`) |
@@ -263,9 +263,9 @@ email ships with it, off by default; an add-on registers its own without touchin
 - **`GET /tenant`** carries `signIn: {methods: [{key, kind, ...public}]}` only while a method other than the password is offered
   on a workspace's sign-in, so with every new method off the answer, and the sign-in page's requests, are today's.
 - **`SignIn\FinishSignIn`** is the one place a sign-in becomes a session: the password, the code, the link and a handoff all end
-  there. It asks every `SignInStep` tagged `auth.sign_in_steps` (two-factor, from a later delivery) whether one stands in the way: the
+  there. It asks every `SignInStep` tagged `auth.sign_in_steps` (two-factor) whether one stands in the way: the
   answer is then `{step: {kind, ...}}` and nothing is stamped, audited or issued. Otherwise it stamps `last_login_at`, audits
-  `auth.user.signed_in` with `{method}` (`password`, `email_code`, `provider:<slug>`, `switch`, `handoff`) and issues the token. A super admin's
+  `auth.user.signed_in` with `{method}` (`password`, `email_code`, `passkey`, `provider:<slug>`, `switch`, `handoff`) and issues the token. A super admin's
   impersonation code keeps its own path: no step, and no `signed_in` entry.
 - **Ways in.** `SignIn\SignInWays::count($userId)` adds the `SignInWayProvider`s tagged `auth.sign_in_ways` (the password is one) and
   `assertNotLast($userId)` refuses to remove the last (`auth.last_sign_in_way`). The code by email is not one: the platform may
@@ -275,7 +275,7 @@ email ships with it, off by default; an add-on registers its own without touchin
 
 `POST /auth/code` is behind the captcha and answers `202` whoever the email is: it only queues `DeliverSignInCode`, which, as the
 workspace, mails a 6-digit code to an **active member of that workspace who is no super admin** (the platform's account guards the
-platform: it keeps the password and, later, two-factor) and nothing to anyone else. The code lives 10 minutes, takes 5 wrong tries,
+platform: it keeps the password and its two-factor) and nothing to anyone else. The code lives 10 minutes, takes 5 wrong tries,
 is sent at most 3 times, one a minute, and a new code keeps the wrong tries of the one it replaces (the portal's round, now Support's
 `Codes\CodeRound`; the hashing is `Codes\EmailCodes` and the counts `Limits\LimitBuckets`, shared with the [client portal](clients.md)).
 It is kept as an HMAC, bound to the email and a purpose of its own, in `auth_sign_in_codes` (per workspace, under RLS, pruned by
@@ -371,8 +371,8 @@ platform option `provider_signup` says whether a provider may create a business.
   `signup.provider_ticket_invalid` (422), `signup.provider_linked_elsewhere` (422), `auth.identity_not_found` (404).
 
 **Intents.** The callback finishes a round trip by the intent the state names. Auth answers `login` and `link`; any other package
-registers a `ProviderIntentHandler` tagged `auth.provider_intents` and Auth names none of them: Signup (`signup`), Team (`invitation`) and,
-later, Clients (`portal`).
+registers a `ProviderIntentHandler` tagged `auth.provider_intents` and Auth names none of them: Signup (`signup`), Team (`invitation`) and
+Clients (`portal`).
 
 ```php
 final readonly class MyIntent implements ProviderIntentHandler

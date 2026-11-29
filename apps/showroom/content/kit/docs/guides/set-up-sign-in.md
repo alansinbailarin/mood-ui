@@ -1,8 +1,8 @@
 # Set up sign-in
 
 Signing in is a registry of ways that the platform switches on and off. This guide covers what ships today: the password, which is
-always on, the **code by email** and **providers** (Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X, any OpenID Connect
-provider and any community provider). How the registry works, and how an add-on adds a method, is in
+always on, the **code by email**, **providers** (Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X, any OpenID Connect
+provider and any community provider) and **passkeys**, then two-factor, which has no switch. How the registry works, and how an add-on adds a method, is in
 [Auth](../packages/auth.md#sign-in-methods).
 
 ## What the platform offers
@@ -12,6 +12,7 @@ provider and any community provider). How the registry works, and how an add-on 
 | Email and password | everyone, on a workspace and on the admin host | always on |
 | Code by email | the active members of a workspace (never a super admin) | off |
 | A provider | the active members of a workspace, whoever creates a business or accepts an invitation (never a super admin) | off until its keys are in `.env` and the admin switches it on |
+| A passkey | the active members of a workspace who added one (never a super admin as their only step on the admin host) | off until the admin switches it on |
 
 A workspace cannot turn a way off for its team: the platform decides which ways exist.
 
