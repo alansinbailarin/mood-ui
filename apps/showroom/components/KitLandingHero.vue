@@ -4,12 +4,13 @@
  * primary color at its lower corners, with a line of social proof, the promise (its second half in the primary color),
  * the way to buy and to the live demo, a note, and the product rising from the panel's bottom edge.
  */
-import { Avatar, Button, Tooltip, Typography } from "mood-ui";
+import { Avatar, AvatarGroup, Button, Tooltip, Typography } from "mood-ui";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
 import { KIT_BUY_URL, KIT_DEMO_URL } from "~/utils/kit-config";
 
 const { t } = useI18n();
+const shape = useKitShape();
 const PROOF = ["AG", "MR", "LS"] as const;
 </script>
 
@@ -29,7 +30,7 @@ const PROOF = ["AG", "MR", "LS"] as const;
     </p>
 
     <div class="flex min-h-0 flex-1 flex-col px-3 py-3 sm:px-4 sm:py-4 lg:px-6">
-      <div class="relative isolate mx-auto flex min-h-0 w-full max-w-9xl flex-1 flex-col items-center overflow-hidden rounded-[2rem] bg-background px-4 pt-10 sm:px-8 sm:pt-14">
+      <div :class="['relative isolate mx-auto flex min-h-0 w-full max-w-9xl flex-1 flex-col items-center overflow-hidden bg-background px-4 pt-10 sm:px-8 sm:pt-14', shape.panel.value]">
         <div
           aria-hidden="true"
           class="pointer-events-none absolute inset-0 -z-10 bg-primary opacity-15 [mask-image:radial-gradient(circle_at_0%_100%,black,transparent_45%),radial-gradient(circle_at_100%_100%,black,transparent_45%)]"
@@ -37,10 +38,10 @@ const PROOF = ["AG", "MR", "LS"] as const;
         <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-primary/5 to-transparent" />
 
         <div class="flex w-full max-w-5xl flex-col items-center text-center">
-          <div class="flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1 pr-3">
-            <div class="flex -space-x-2" aria-hidden="true">
-              <Avatar v-for="initials in PROOF" :key="initials" :initials="initials" color="primary" size="xsmall" class="p-0.5" />
-            </div>
+          <div :class="['flex items-center gap-2 border border-border bg-background py-1 pl-1 pr-3', shape.pill.value]">
+            <AvatarGroup size="xsmall" aria-hidden="true">
+              <Avatar v-for="initials in PROOF" :key="initials" :initials="initials" color="primary" />
+            </AvatarGroup>
             <Typography as="span" variant="caption" color="muted">{{ t("kit.landing.hero.proof") }}</Typography>
           </div>
 
@@ -53,7 +54,7 @@ const PROOF = ["AG", "MR", "LS"] as const;
           </Typography>
           <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Tooltip :content="t('kit.landing.tooltips.demo')">
-              <Button as="a" :href="KIT_DEMO_URL" variant="outline" size="large" radius="full">
+              <Button as="a" :href="KIT_DEMO_URL" variant="outline" size="large">
                 {{ t("kit.landing.ctaDemo") }}
               </Button>
             </Tooltip>
@@ -64,7 +65,6 @@ const PROOF = ["AG", "MR", "LS"] as const;
                 rel="nofollow noopener"
                 color="primary"
                 size="large"
-                radius="full"
                 :icon="ArrowRightIcon"
                 icon-position="right"
               >
@@ -76,14 +76,14 @@ const PROOF = ["AG", "MR", "LS"] as const;
         </div>
 
         <div class="mt-10 min-h-0 w-full max-w-6xl flex-1 overflow-hidden sm:mt-14">
-          <div class="rounded-t-3xl border border-b-0 border-border bg-background/70 p-2 pb-0 sm:p-3 sm:pb-0">
+          <div :class="['border border-b-0 border-border bg-background/70 p-2 pb-0 sm:p-3 sm:pb-0', shape.panelTop.value]">
             <img
               src="/kit/hero-dashboard.webp"
               :alt="t('kit.landing.hero.imageAlt')"
               width="2000"
               height="1112"
               fetchpriority="high"
-              class="block w-full rounded-t-2xl border border-b-0 border-border"
+              :class="['block w-full border border-b-0 border-border', shape.innerTop.value]"
             >
           </div>
         </div>

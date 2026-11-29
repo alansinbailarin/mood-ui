@@ -96,33 +96,33 @@
       "cards": {
         "commands": {
           "title": "Comandos hechos para tu agente de IA",
-          "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, archivos, relaciones, exportar, importar y límite por plan, y con sus pruebas. Luego agregas campos con kit:make-field o lo quitas con kit:remove-module",
-          "link": "Ver cómo se arma un módulo",
-          "alt": "Una terminal que genera el módulo de facturas y la tabla del módulo ya funcionando"
+          "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, relaciones, exportar, importar y límite por plan, y con sus pruebas. kit:make-block suma un bloque a la página pública, kit:add-locale un idioma nuevo, y con kit:make-field o kit:remove-module cambias un módulo después",
+          "alt": "Una terminal que genera el módulo de facturas y la tabla del módulo ya funcionando",
+          "link": "Ver cómo se arma un módulo"
         },
         "payments": {
           "title": "Cobros y planes con Stripe",
-          "text": "Checkout, cambio de plan, portal del cliente y días de prueba ya conectados, y los límites de cada plan se editan desde el admin",
-          "link": "Ver los cobros",
-          "alt": "Dos planes con su precio mensual y una suscripción activa"
+          "text": "Checkout, cambio de plan, días de prueba y portal del cliente ya conectados, y el admin puede dar un plan sin cobro. Los límites de cada plan se editan desde el admin",
+          "alt": "Dos planes con su precio mensual y una suscripción activa",
+          "link": "Ver los cobros"
         },
         "roles": {
           "title": "Equipo, roles y permisos",
-          "text": "Invitas por correo con un rol, ajustas cada permiso por rol y todo queda en la auditoría",
-          "link": "Ver los roles",
-          "alt": "El equipo con su rol y una tabla de permisos por rol"
+          "text": "Invitas por correo con un rol y ajustas cada permiso por rol, y cada persona tiene su perfil con foto, idioma y sesiones abiertas. Todo cambio queda en la auditoría",
+          "alt": "El equipo con su rol y una tabla de permisos por rol",
+          "link": "Ver los roles"
         },
         "branches": {
           "title": "Sucursales y clientes",
-          "text": "Cada sucursal con su mapa y horario, y tus clientes con un portal donde corrigen sus propios datos",
-          "link": "Ver las sucursales",
-          "alt": "Un mapa con tres sucursales y la lista con sus horarios"
+          "text": "Cada sucursal con su dirección en un mapa y su horario, y tus clientes con un portal donde corrigen sus propios datos",
+          "alt": "Un mapa con tres sucursales y la lista con sus horarios",
+          "link": "Ver las sucursales"
         },
         "public": {
           "title": "Una página pública por negocio",
-          "text": "Cada workspace arma la suya con bloques, con su logo, su color y su dirección propia, y Google la lee completa",
-          "link": "Ver la página pública",
-          "alt": "La página pública de un negocio con los selectores de color y esquinas"
+          "text": "Cada workspace arma la suya en un editor de bloques, con su logo, su color y su dirección, y un formulario de contacto cuyos mensajes llegan a una bandeja. Los archivos viven en un almacenamiento privado con enlaces que vencen, y Google lee la página completa",
+          "alt": "La página pública de un negocio con los selectores de color y esquinas",
+          "link": "Ver la página pública"
         },
         "ai": {
           "title": "Asistente de IA como add-on",
@@ -132,83 +132,70 @@
         },
         "admin": {
           "title": "Un admin para toda tu plataforma",
-          "text": "Ves cada workspace con su plan, prendes funciones por cliente y puedes entrar como uno de sus miembros para darle soporte",
-          "link": "Ver el admin",
-          "alt": "La lista de workspaces con su plan y estado, y el aviso de que entraste como miembro"
+          "text": "Ves cada workspace con su plan, prendes o apagas funciones por negocio, entras como uno de sus miembros para darle soporte, y lees la auditoría y el historial de cada ajuste",
+          "alt": "La lista de workspaces con su plan y estado, y el aviso de que entraste como miembro",
+          "link": "Ver el admin"
         },
         "tenancy": {
-          "title": "Multi-tenancy desde la base",
-          "text": "Cada negocio tiene su workspace con su subdominio, su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic",
-          "link": "Ver cómo funciona",
-          "alt": "Tres negocios, cada uno en su propio subdominio, y el selector para cambiar de workspace"
-        },
-        "quality": {
-          "title": "Datos aislados de verdad",
-          "text": "Cada workspace solo ve sus filas porque Postgres lo exige, y más de 12,000 pruebas cuidan que siga así",
-          "link": "Ver cómo se aíslan",
-          "alt": "El comando que verifica el aislamiento y las cifras de pruebas y cobertura"
-        }
-      },
-      "extras": {
-        "signup": {
-          "title": "Registro protegido",
-          "text": "Verificación de correo, captcha y acceso abierto, por lista de espera o cerrado"
-        },
-        "onboarding": {
-          "title": "Onboarding guiado",
-          "text": "Pasos para dejar listo cada workspace, con plantillas para arrancar con datos"
+          "title": "Multi-tenancy con datos aislados",
+          "text": "Cada negocio tiene su workspace en su propio subdominio, con su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic. La seguridad por filas de Postgres hace que cada workspace solo vea las suyas, y miles de pruebas cuidan que siga así",
+          "alt": "Tres negocios, cada uno en su propio subdominio, el selector de workspace y el comando que verifica el aislamiento con las cifras de pruebas",
+          "link": "Ver cómo funciona"
         },
         "domains": {
           "title": "Dominios propios",
-          "text": "Cada workspace conecta su propio dominio, con los pasos de DNS de su registrador y certificados que se emiten solos"
+          "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
+          "alt": "El dominio propio de un negocio, verificado, con sus registros DNS y su certificado"
+        }
+      },
+      "extras": {
+        "tours": {
+          "title": "Recorridos guiados",
+          "text": "Un recorrido por cada página que se puede repetir, los add-ons suman sus pasos y make-module genera el recorrido de su módulo"
         },
-        "notifications": {
-          "title": "Notificaciones",
-          "text": "Por correo y dentro de la app al momento, con resúmenes y preferencias de cada persona"
-        },
-        "search": {
-          "title": "Búsqueda con Cmd+K",
-          "text": "Encuentra clientes, módulos y páginas desde cualquier pantalla"
+        "mobile": {
+          "title": "Hecho para el teléfono",
+          "text": "Botón de acción flotante, filtros en una hoja y paginación compacta"
         },
         "dashboard": {
           "title": "Inicio con widgets",
           "text": "Cada módulo suma sus cifras al inicio y su acceso al menú de crear"
         },
-        "history": {
-          "title": "Configuración con historial",
-          "text": "Cada cambio queda guardado y avisa si dos personas editan a la vez"
+        "notifications": {
+          "title": "Notificaciones en tiempo real",
+          "text": "Correo y una campana que se actualiza al momento, plantillas editables y un registro de envíos"
         },
-        "files": {
-          "title": "Archivos privados",
-          "text": "En S3 o R2, con enlaces firmados que vencen"
+        "search": {
+          "title": "Búsqueda con Cmd+K",
+          "text": "Encuentra clientes, módulos y páginas desde cualquier pantalla, y ejecuta comandos"
         },
-        "maps": {
-          "title": "Mapas",
-          "text": "Direcciones con su ubicación para cada sucursal"
+        "brand": {
+          "title": "Tu marca por negocio",
+          "text": "Logo, colores y esquinas por workspace, con mood-ui incluido como sistema de diseño"
         },
-        "audit": {
-          "title": "Auditoría",
-          "text": "Quién hizo qué y cuándo, en cada workspace y en el admin"
+        "locales": {
+          "title": "Varios idiomas",
+          "text": "Español e inglés de entrada, y kit:add-locale agrega otro"
         },
-        "profile": {
-          "title": "Perfil de cada persona",
-          "text": "Su foto, su idioma y sus sesiones abiertas"
-        },
-        "datasets": {
-          "title": "Datos que la IA entiende",
-          "text": "Cada módulo declara qué se puede leer y qué acciones existen"
+        "signup": {
+          "title": "Registro protegido y onboarding",
+          "text": "Verificación de correo, captcha, acceso abierto, por lista de espera o cerrado, y pasos guiados con plantillas para arrancar con datos"
         },
         "deploy": {
           "title": "Listo para producción",
-          "text": "Imágenes Docker y una guía para subirlo a un VPS"
+          "text": "Docker, Caddy, una guía para subirlo a un VPS y un modo demo"
         },
         "security": {
           "title": "Seguridad web",
           "text": "Encabezados de seguridad y límites de intentos desde el primer día"
         },
-        "design": {
-          "title": "mood-ui incluido",
-          "text": "Un sistema de diseño completo, con modo oscuro y la marca de cada workspace"
+        "quality": {
+          "title": "Calidad y pruebas",
+          "text": "Miles de pruebas, análisis estático, CI y reglas que mantienen los estándares"
+        },
+        "datasets": {
+          "title": "Datos que la IA entiende",
+          "text": "Cada módulo declara qué se puede leer y qué acciones existen"
         },
         "docs": {
           "title": "Documentación completa",
@@ -219,6 +206,102 @@
         "demo": "Abrir la demo en vivo",
         "buy": "Comprar en Polar",
         "start": "Abrir la guía de inicio"
+      },
+      "mock": {
+        "commands": {
+          "files": "{n} archivos",
+          "made": "Agregado al formulario, la tabla, los filtros y la exportación",
+          "tests": "Pruebas escritas",
+          "testsCount": "48 Pest, 13 Vitest",
+          "title": "Facturas",
+          "new": "Nueva factura",
+          "number": "Número",
+          "client": "Cliente",
+          "amount": "Monto",
+          "status": "Estado",
+          "paid": "Pagada",
+          "sent": "Enviada",
+          "overdue": "Vencida"
+        },
+        "payments": {
+          "starterTag": "Para un equipo chico",
+          "growthTag": "Para un equipo que crece",
+          "month": "/ mes",
+          "start": "Prueba 14 días gratis",
+          "stripe": "Cobro y facturas con Stripe",
+          "members": "{n} miembros",
+          "branches": "{n} sucursales",
+          "branch": "1 sucursal",
+          "unlimited": "Clientes sin límite",
+          "active": "Activa",
+          "renews": "Growth, se renueva el 24 de dic"
+        },
+        "roles": {
+          "owner": "Dueño",
+          "manager": "Gerente",
+          "staff": "Equipo",
+          "permission": "Permiso",
+          "seeClients": "Ver clientes",
+          "changeClients": "Editar clientes",
+          "invite": "Invitar al equipo",
+          "billing": "Cobros"
+        },
+        "branches": {
+          "downtown": "Centro",
+          "airport": "Aeropuerto",
+          "north": "Zona Norte",
+          "hoursDowntown": "Lun a sáb, 9:00 a 19:00",
+          "hoursAirport": "Todos los días, 7:00 a 22:00",
+          "hoursNorth": "Lun a vie, 10:00 a 18:00",
+          "people": "{n} persona | {n} personas"
+        },
+        "public": {
+          "color": "Color",
+          "corners": "Esquinas",
+          "tagline": "Limpiezas, brackets y revisiones en dos sucursales",
+          "book": "Agendar una cita",
+          "domain": "northwind.tuapp.com"
+        },
+        "ai": {
+          "question": "¿Qué sucursal vendió más este mes?",
+          "answer": "Centro, con 92 ventas",
+          "downtown": "Centro",
+          "airport": "Aeropuerto",
+          "north": "Zona Norte",
+          "confirmText": "¿Crear el proyecto \"Promo T1\" en Centro?",
+          "later": "Ahora no",
+          "confirm": "Confirmar"
+        },
+        "tenancy": {
+          "own": "Sus propios datos, marca y equipo",
+          "yours": "Tus workspaces",
+          "domainNorthwind": "northwind.tuapp.com",
+          "domainHarbor": "harbor.tuapp.com",
+          "domainLumen": "lumen.tuapp.com",
+          "verified": "Cada tabla de un workspace queda forzada a sus propias filas",
+          "rls": "Tablas de workspace con seguridad por filas",
+          "backend": "Pruebas de backend",
+          "frontend": "Pruebas de frontend",
+          "coverage": "Cobertura"
+        },
+        "admin": {
+          "title": "Workspaces",
+          "workspace": "Workspace",
+          "plan": "Plan",
+          "status": "Estado",
+          "active": "Activo",
+          "trial": "Prueba",
+          "pastDue": "Vencido",
+          "signedIn": "Entraste como miembro de Northwind Dental",
+          "leave": "Salir"
+        },
+        "domains": {
+          "verified": "Verificado",
+          "site": "Salón Aurora",
+          "siteSub": "Reserva tu cita en línea",
+          "records": "Registros DNS",
+          "cert": "Certificado emitido, se renueva solo"
+        }
       }
     },
     "templatesCard": {

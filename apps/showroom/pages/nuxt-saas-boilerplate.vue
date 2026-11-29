@@ -17,6 +17,7 @@ definePageMeta({ layout: "landing" });
 const { t } = useI18n();
 const localePath = useLocalePath();
 const router = useRouter();
+const shape = useKitShape();
 const site = useSiteConfig();
 
 const title = t("kit.landing.seo.title");
@@ -117,11 +118,11 @@ function go(e: MouseEvent, path: string) {
     <!-- Who -->
     <section class="px-3 py-12 sm:px-4 lg:px-6" aria-labelledby="kit-for">
       <div class="mx-auto grid max-w-7xl gap-4 md:grid-cols-2">
-        <div class="flex flex-col gap-3 rounded-[2rem] border border-border bg-background p-8">
+        <div :class="['flex flex-col gap-3 border border-border bg-background p-8', shape.panel.value]">
           <Typography id="kit-for" as="h2" variant="title" size="large" weight="semibold">{{ t("kit.landing.forTitle") }}</Typography>
           <Typography as="p" variant="body" color="muted" class="text-pretty">{{ t("kit.landing.forBody") }}</Typography>
         </div>
-        <div class="flex flex-col gap-3 rounded-[2rem] border border-border bg-background p-8">
+        <div :class="['flex flex-col gap-3 border border-border bg-background p-8', shape.panel.value]">
           <Typography as="h2" variant="title" size="large" weight="semibold">{{ t("kit.landing.notForTitle") }}</Typography>
           <Typography as="p" variant="body" color="muted" class="text-pretty">{{ t("kit.landing.notForBody") }}</Typography>
         </div>
@@ -133,7 +134,7 @@ function go(e: MouseEvent, path: string) {
       <div class="mx-auto flex max-w-3xl flex-col gap-8">
         <Typography id="kit-faq" as="h2" variant="display" size="small" weight="semibold" align="center">{{ t("kit.landing.faqTitle") }}</Typography>
         <div class="flex flex-col gap-3">
-          <details v-for="f in faq" :key="f.id" class="group rounded-3xl border border-border bg-background px-6 py-4">
+          <details v-for="f in faq" :key="f.id" :class="['group border border-border bg-background px-6 py-4', shape.card.value]">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-medium">
               {{ f.q }}
               <PlusIcon class="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true" />
@@ -153,7 +154,7 @@ function go(e: MouseEvent, path: string) {
 
     <!-- Closing call -->
     <section class="px-3 py-12 sm:px-4 lg:px-6" aria-labelledby="kit-cta">
-      <div class="relative isolate mx-auto flex max-w-7xl flex-col items-center gap-4 overflow-hidden rounded-[2rem] border border-border bg-background px-6 py-16 text-center">
+      <div :class="['relative isolate mx-auto flex max-w-7xl flex-col items-center gap-4 overflow-hidden border border-border bg-background px-6 py-16 text-center', shape.panel.value]">
         <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-primary/10 to-transparent" />
         <Typography id="kit-cta" as="h2" variant="display" size="small" weight="semibold" align="center" class="text-balance">{{ t("kit.landing.ctaTitle") }}</Typography>
         <Typography as="p" variant="body" size="large" color="muted" align="center" class="max-w-2xl text-pretty">{{ t("kit.landing.ctaBody") }}</Typography>
@@ -163,7 +164,6 @@ function go(e: MouseEvent, path: string) {
               as="a"
               variant="outline"
               size="large"
-              radius="full"
               :href="localePath(routeForSlug('getting-started'))"
               @click="go($event, routeForSlug('getting-started'))"
             >
@@ -171,7 +171,7 @@ function go(e: MouseEvent, path: string) {
             </Button>
           </Tooltip>
           <Tooltip :content="t('kit.landing.tooltips.buy')">
-            <Button as="a" color="primary" size="large" radius="full" :href="KIT_BUY_URL" rel="nofollow noopener" :icon="ArrowRightIcon" icon-position="right">
+            <Button as="a" color="primary" size="large" :href="KIT_BUY_URL" rel="nofollow noopener" :icon="ArrowRightIcon" icon-position="right">
               {{ t("kit.landing.ctaBuy") }}
             </Button>
           </Tooltip>

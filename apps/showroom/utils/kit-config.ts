@@ -11,46 +11,41 @@ export const KIT_DEMO_URL = "https://demo.mood-ui.com";
 export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
 
 /**
- * The landing's picture cards, in display order. `size` is how much of a row a card takes from md up: the whole row, 7 of
+ * The landing's cards, in display order. `size` is how much of a row a card takes from md up: the whole row, 7 of
  * its 12 columns or 5, so each row pairs a large and a small one and the next row swaps them. `slug` is the kit docs page
- * its button opens, `path` a page of this site. The words are under `kit.landing.cards.<id>`.
+ * its button opens, `path` a page of this site; a card with neither has no button. The words are under `kit.landing.cards.<id>`.
  */
 export interface KitCard {
   id: string;
   size: "wide" | "large" | "small";
-  width: number;
-  height: number;
   slug?: string;
   path?: string;
 }
 export const KIT_CARDS: KitCard[] = [
-  { id: "commands", size: "wide", width: 2400, height: 940, slug: "guides/build-a-module" },
-  { id: "payments", size: "large", width: 1520, height: 1040, slug: "packages/billing" },
-  { id: "roles", size: "small", width: 1120, height: 1040, slug: "packages/rbac" },
-  { id: "branches", size: "small", width: 1120, height: 1040, slug: "packages/branches" },
-  { id: "public", size: "large", width: 1520, height: 1040, slug: "packages/public-page" },
-  { id: "ai", size: "large", width: 1520, height: 1040, path: "/kit/add-ons/ai" },
-  { id: "tenancy", size: "small", width: 1120, height: 1040, slug: "concepts/multi-tenancy" },
-  { id: "admin", size: "small", width: 1120, height: 1040, slug: "packages/platform" },
-  { id: "quality", size: "large", width: 1520, height: 1040, slug: "packages/tenancy" },
+  { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
+  { id: "payments", size: "large", slug: "packages/billing" },
+  { id: "commands", size: "small", slug: "guides/build-a-module" },
+  { id: "domains", size: "small" },
+  { id: "admin", size: "large", slug: "packages/platform" },
+  { id: "roles", size: "large", slug: "packages/rbac" },
+  { id: "public", size: "small", slug: "packages/public-page" },
+  { id: "branches", size: "small", slug: "packages/branches" },
+  { id: "ai", size: "large", path: "/kit/add-ons/ai" },
 ];
 /** The "and also" list under the cards, in display order: words under `kit.landing.extras.<id>`. */
 export const KIT_EXTRA_IDS = [
-  "signup",
-  "onboarding",
-  "domains",
+  "tours",
+  "mobile",
+  "dashboard",
   "notifications",
   "search",
-  "dashboard",
-  "history",
-  "files",
-  "maps",
-  "audit",
-  "profile",
-  "datasets",
+  "brand",
+  "locales",
+  "signup",
   "deploy",
   "security",
-  "design",
+  "quality",
+  "datasets",
   "docs",
 ] as const;
 /** The band of tools under the hero. Names, never translated. */

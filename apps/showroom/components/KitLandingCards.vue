@@ -1,27 +1,24 @@
 <script setup lang="ts">
 /**
- * What the kit does: a grid of picture cards (one wide, then rows of a large and a small one that swap sides), each with
- * a title, a sentence and a link to its docs, then the "and also" list of everything else. Cards, sizes and links live
+ * What the kit does: a grid of cards (one wide, then rows of a large and a small one that swap sides), each with
+ * a drawn mockup, a title, a sentence and a link to its docs, then the "and also" list of everything else. Cards, sizes and links live
  * in utils/kit-config.ts; the words under `kit.landing.cards` and `kit.landing.extras`.
  */
 import { Button, Tooltip, Typography } from "mood-ui";
 import {
   ArrowUpRightIcon,
+  BeakerIcon,
   BellAlertIcon,
   BookOpenIcon,
   ChartBarSquareIcon,
-  ClockIcon,
   CubeTransparentIcon,
-  DocumentMagnifyingGlassIcon,
-  GlobeAltIcon,
-  LockClosedIcon,
+  DevicePhoneMobileIcon,
+  FlagIcon,
+  LanguageIcon,
   MagnifyingGlassIcon,
-  MapIcon,
-  RocketLaunchIcon,
   ServerStackIcon,
   ShieldCheckIcon,
   SwatchIcon,
-  UserCircleIcon,
   UserPlusIcon,
 } from "@heroicons/vue/24/outline";
 import type { Component } from "vue";
@@ -32,25 +29,23 @@ import { routeForSlug } from "~/utils/kit-docs";
 const { t } = useI18n();
 const localePath = useLocalePath();
 const router = useRouter();
+const shape = useKitShape();
 
 const SPAN = { wide: "md:col-span-12", large: "md:col-span-7", small: "md:col-span-5" } as const;
 const ICONS: Record<(typeof KIT_EXTRA_IDS)[number], Component> = {
-  signup: UserPlusIcon,
-  onboarding: RocketLaunchIcon,
+  tours: FlagIcon,
+  mobile: DevicePhoneMobileIcon,
+  dashboard: ChartBarSquareIcon,
   notifications: BellAlertIcon,
   search: MagnifyingGlassIcon,
-  dashboard: ChartBarSquareIcon,
-  history: ClockIcon,
-  files: LockClosedIcon,
-  maps: MapIcon,
-  audit: DocumentMagnifyingGlassIcon,
-  profile: UserCircleIcon,
-  datasets: CubeTransparentIcon,
+  brand: SwatchIcon,
+  locales: LanguageIcon,
+  signup: UserPlusIcon,
   deploy: ServerStackIcon,
   security: ShieldCheckIcon,
-  design: SwatchIcon,
+  quality: BeakerIcon,
+  datasets: CubeTransparentIcon,
   docs: BookOpenIcon,
-  domains: GlobeAltIcon,
 };
 
 const pathOf = (card: KitCard) => (card.slug ? routeForSlug(card.slug) : (card.path ?? ""));
@@ -78,16 +73,9 @@ function go(e: MouseEvent, path: string) {
         <article
           v-for="card in KIT_CARDS"
           :key="card.id"
-          :class="['flex flex-col overflow-hidden rounded-[2rem] border border-border bg-background', SPAN[card.size]]"
+          :class="['flex flex-col overflow-hidden border border-border bg-background', shape.panel.value, SPAN[card.size]]"
         >
-          <img
-            :src="`/kit/features/${card.id}.webp`"
-            :alt="t(`kit.landing.cards.${card.id}.alt`)"
-            :width="card.width"
-            :height="card.height"
-            loading="lazy"
-            class="block h-auto w-full"
-          >
+          <KitFeatureMockup :id="card.id" :label="t(`kit.landing.cards.${card.id}.alt`)" />
           <div class="flex flex-1 flex-col items-start gap-3 px-6 pb-7 sm:px-8 sm:pb-8">
             <Typography as="h3" variant="title" size="large" weight="semibold" class="text-balance">
               {{ t(`kit.landing.cards.${card.id}.title`) }}
@@ -95,13 +83,12 @@ function go(e: MouseEvent, path: string) {
             <Typography as="p" variant="body" color="muted" class="text-pretty">
               {{ t(`kit.landing.cards.${card.id}.text`) }}
             </Typography>
-            <Tooltip :content="t('kit.landing.cardTooltip')">
+            <Tooltip v-if="pathOf(card)" :content="t('kit.landing.cardTooltip')">
               <Button
                 as="a"
                 :href="localePath(pathOf(card))"
                 color="primary"
                 size="small"
-                radius="full"
                 :icon="ArrowUpRightIcon"
                 icon-position="right"
                 class="mt-auto"
@@ -127,9 +114,9 @@ function go(e: MouseEvent, path: string) {
           <li
             v-for="id in KIT_EXTRA_IDS"
             :key="id"
-            class="flex flex-col gap-4 rounded-3xl border border-border bg-background p-6 lg:[&:last-child:nth-child(3n+1)]:col-start-2"
+            :class="['flex flex-col gap-4 border border-border bg-background p-6 lg:[&:last-child:nth-child(3n+1)]:col-start-2 sm:max-lg:[&:last-child:nth-child(odd)]:col-span-2 sm:max-lg:[&:last-child:nth-child(odd)]:w-[calc(50%-0.5rem)] sm:max-lg:[&:last-child:nth-child(odd)]:justify-self-center', shape.card.value]"
           >
-            <span class="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden="true">
+            <span :class="['flex size-11 items-center justify-center bg-primary/10 text-primary', shape.tile.value]" aria-hidden="true">
               <component :is="ICONS[id]" class="size-6" />
             </span>
             <div>
