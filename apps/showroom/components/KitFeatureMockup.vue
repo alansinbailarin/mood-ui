@@ -191,8 +191,8 @@ const INVOICES = [
         </div>
         <div class="m-card m-recs">
           <div class="m-head"><strong>{{ m("records") }}</strong></div>
-          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">CNAME</span><span class="m-mono m-cut">reservas</span><span class="m-mono m-cut m-sub">cname.tuapp.com</span><CheckCircleIcon class="m-ok" /></div>
-          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">TXT</span><span class="m-mono m-cut">_verify</span><span class="m-mono m-cut m-sub">mk-3f9a1c</span><CheckCircleIcon class="m-ok" /></div>
+          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">CNAME</span><span class="m-mono m-cut">reservas</span><span class="m-mono m-cut m-sub">domains.tuapp.com</span><CheckCircleIcon class="m-ok" /></div>
+          <div class="m-rec"><span class="m-chip m-chip--muted m-mono">TXT</span><span class="m-mono m-cut">_moodkit.reservas</span><span class="m-mono m-cut m-sub">mk-3f9a1c</span><CheckCircleIcon class="m-ok" /></div>
         </div>
         <p class="m-cert"><LockClosedIcon class="m-lock" />{{ m("cert") }}</p>
       </template>
@@ -376,7 +376,7 @@ const INVOICES = [
 .m-col--ws { gap: .6em; }
 .m-lock { width: 1em; height: 1em; flex: none; color: var(--success); }
 .m-end { margin-left: auto; }
-.m-recs .m-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .85em; }
+.m-recs .m-rec { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--border); font-size: .85em; }
 .m-recs .m-rec:last-child { border-bottom: 0; }
 .m-cert { display: flex; align-items: center; gap: .5em; margin: 0; color: var(--muted-foreground); font-size: .85em; }
 .m-ws { width: 100%; }

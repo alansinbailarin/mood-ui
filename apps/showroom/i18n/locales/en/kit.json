@@ -145,6 +145,7 @@
         "domains": {
           "title": "Custom domains",
           "text": "Each business connects its own domain, like reservas.tusalon.com, with the DNS records for its registrar ready to copy and a certificate that is issued by itself",
+          "link": "See custom domains",
           "alt": "A business's own domain, verified, with its DNS records and its certificate"
         }
       },

@@ -145,6 +145,7 @@
         "domains": {
           "title": "Dominios propios",
           "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
+          "link": "Ver los dominios propios",
           "alt": "El dominio propio de un negocio, verificado, con sus registros DNS y su certificado"
         }
       },

@@ -13,7 +13,7 @@ export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
 /**
  * The landing's cards, in display order. `size` is how much of a row a card takes from md up: the whole row, 7 of
  * its 12 columns or 5, so each row pairs a large and a small one and the next row swaps them. `slug` is the kit docs page
- * its button opens, `path` a page of this site; a card with neither has no button. The words are under `kit.landing.cards.<id>`.
+ * its button opens, `path` a page of this site. The words are under `kit.landing.cards.<id>`.
  */
 export interface KitCard {
   id: string;
@@ -25,7 +25,7 @@ export const KIT_CARDS: KitCard[] = [
   { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
   { id: "payments", size: "large", slug: "packages/billing" },
   { id: "commands", size: "small", slug: "guides/build-a-module" },
-  { id: "domains", size: "small" },
+  { id: "domains", size: "small", slug: "configuration/custom-domains" },
   { id: "admin", size: "large", slug: "packages/platform" },
   { id: "roles", size: "large", slug: "packages/rbac" },
   { id: "public", size: "small", slug: "packages/public-page" },
