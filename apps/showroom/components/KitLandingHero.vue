@@ -1,17 +1,16 @@
 <script setup lang="ts">
 /**
  * The kit landing's first screen: the launch price line in the primary color, then a rounded panel that fades to the
- * primary color at its lower corners, with a line of social proof, the promise (its second half in the primary color),
+ * primary color at its lower corners, with the promise (its second half in the primary color),
  * the way to buy and to the live demo, a note, and the product rising from the panel's bottom edge.
  */
-import { Avatar, AvatarGroup, Button, Tooltip, Typography } from "mood-ui";
+import { Button, Tooltip, Typography } from "mood-ui";
 import { ArrowDownIcon, ArrowRightIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
 import { KIT_BUY_URL, KIT_DEMO_URL } from "~/utils/kit-config";
 
 const { t } = useI18n();
 const shape = useKitShape();
-const PROOF = ["AG", "MR", "LS"] as const;
 </script>
 
 <template>
@@ -36,14 +35,7 @@ const PROOF = ["AG", "MR", "LS"] as const;
         <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-primary/5 to-transparent" />
 
         <div class="flex w-full max-w-5xl flex-col items-center text-center">
-          <div :class="['flex items-center gap-2 border border-border bg-background py-1 pl-1 pr-3', shape.pill.value]">
-            <AvatarGroup size="xsmall" aria-hidden="true">
-              <Avatar v-for="initials in PROOF" :key="initials" :initials="initials" color="primary" />
-            </AvatarGroup>
-            <Typography as="span" variant="caption" color="muted">{{ t("kit.landing.hero.proof") }}</Typography>
-          </div>
-
-          <Typography as="h1" variant="display" size="medium" weight="semibold" align="center" class="mt-6 text-balance">
+          <Typography as="h1" variant="display" size="medium" weight="semibold" align="center" class="text-balance">
             {{ t("kit.landing.hero.title") }}
             <span class="text-primary">{{ t("kit.landing.hero.titleAccent") }}</span>
           </Typography>
@@ -75,14 +67,7 @@ const PROOF = ["AG", "MR", "LS"] as const;
 
         <div class="mt-10 min-h-0 w-full max-w-6xl flex-1 overflow-hidden sm:mt-14">
           <div :class="['border border-b-0 border-border bg-background/70 p-2 pb-0 sm:p-3 sm:pb-0', shape.panelTop.value]">
-            <img
-              src="/kit/hero-dashboard.webp"
-              :alt="t('kit.landing.hero.imageAlt')"
-              width="2000"
-              height="1112"
-              fetchpriority="high"
-              :class="['block w-full border border-b-0 border-border', shape.innerTop.value]"
-            >
+            <KitHeroMockup :class="['border border-b-0 border-border', shape.innerTop.value]" />
           </div>
         </div>
       </div>

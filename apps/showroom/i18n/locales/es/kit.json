@@ -90,12 +90,57 @@
       "docsButton": "Docs",
       "docsTooltip": "Abrir la documentación del kit",
       "hero": {
-        "proof": "Ya lo usan más de 20 creadores",
         "title": "Tu SaaS listo",
         "titleAccent": "en menos de una semana",
         "subtitle": "Un boilerplate de SaaS en Laravel y Nuxt con multi-tenancy, cobros con Stripe, roles y un admin ya hechos, y tu agente de IA crea los módulos que te falten con comandos que ya probamos para que todo encaje",
         "note": "Un solo pago, proyectos ilimitados y actualizaciones de por vida",
-        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan"
+        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan",
+        "mock": {
+          "workspace": "Demo",
+          "search": "Buscar...",
+          "nav": {
+            "groupWorkspace": "Workspace",
+            "groupAdmin": "Administración",
+            "home": "Inicio",
+            "clients": "Clientes",
+            "team": "Equipo",
+            "branches": "Sucursales",
+            "roles": "Roles",
+            "publicPage": "Página pública",
+            "settings": "Ajustes",
+            "subscription": "Suscripción",
+            "members": "Miembros"
+          },
+          "welcome": "Te damos la bienvenida, {name}",
+          "lead": "Así va tu workspace.",
+          "card": {
+            "team": {
+              "label": "Equipo",
+              "value": "2",
+              "note": "1 invitación en espera"
+            },
+            "branches": {
+              "label": "Sucursales",
+              "value": "3",
+              "note": "Todas reciben trabajo"
+            },
+            "clients": {
+              "label": "Clientes",
+              "value": "46",
+              "note": "En total"
+            },
+            "newClients": {
+              "label": "Clientes nuevos",
+              "value": "36",
+              "delta": "+260%",
+              "note": "En los últimos 30 días"
+            }
+          },
+          "plan": {
+            "title": "Tu plan",
+            "body": "Estás en Pro"
+          }
+        }
       },
       "tech": {
         "title": "Hecho con herramientas que ya conoces"

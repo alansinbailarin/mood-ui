@@ -90,12 +90,57 @@
       "docsButton": "Docs",
       "docsTooltip": "Open the kit's docs",
       "hero": {
-        "proof": "Already used by 20+ builders",
         "title": "Your SaaS live",
         "titleAccent": "in under a week",
         "subtitle": "A Laravel and Nuxt SaaS boilerplate with multi-tenancy, Stripe billing, roles and an admin already built, and your AI agent adds the modules you're missing with commands we already tested so everything fits",
         "note": "One payment, unlimited projects and lifetime updates",
-        "imageAlt": "A workspace's home with its team, its branches, its clients and how much of its plan it uses"
+        "imageAlt": "A workspace's home with its team, its branches, its clients and how much of its plan it uses",
+        "mock": {
+          "workspace": "Demo",
+          "search": "Search...",
+          "nav": {
+            "groupWorkspace": "Workspace",
+            "groupAdmin": "Administration",
+            "home": "Home",
+            "clients": "Clients",
+            "team": "Team",
+            "branches": "Branches",
+            "roles": "Roles",
+            "publicPage": "Public page",
+            "settings": "Settings",
+            "subscription": "Subscription",
+            "members": "Members"
+          },
+          "welcome": "Welcome, {name}",
+          "lead": "Here is how your workspace is doing.",
+          "card": {
+            "team": {
+              "label": "Team",
+              "value": "2",
+              "note": "1 invitation waiting"
+            },
+            "branches": {
+              "label": "Branches",
+              "value": "3",
+              "note": "All of them take work"
+            },
+            "clients": {
+              "label": "Clients",
+              "value": "46",
+              "note": "In total"
+            },
+            "newClients": {
+              "label": "New clients",
+              "value": "36",
+              "delta": "+260%",
+              "note": "In the last 30 days"
+            }
+          },
+          "plan": {
+            "title": "Your plan",
+            "body": "You are on Pro"
+          }
+        }
       },
       "tech": {
         "title": "Built on tools you already know"
