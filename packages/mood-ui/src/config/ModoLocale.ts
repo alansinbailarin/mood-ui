@@ -285,6 +285,18 @@ export interface ModoLocale {
     /** Default aria-label of the color-mode toggle. */
     toggle: string;
   };
+  tour: {
+    next: string;
+    back: string;
+    /** The last step's action. */
+    done: string;
+    /** The aria-label and tooltip of the close icon. */
+    skip: string;
+    /** `{current}` and `{total}` placeholders. */
+    progress: string;
+    /** Screen-reader announcement of each step: `{current}`, `{total}` and `{title}` placeholders. */
+    announce: string;
+  };
 }
 
 /** Default locale (English). Serves as the non-breaking fallback. */
@@ -450,6 +462,14 @@ export const defaultLocale: ModoLocale = {
   liquidToast: { region: "Notifications" },
   toast: { region: "Notifications", dismiss: "Dismiss notification" },
   modeOrb: { toggle: "Toggle color mode" },
+  tour: {
+    next: "Next",
+    back: "Back",
+    done: "Done",
+    skip: "Skip the tour",
+    progress: "{current} of {total}",
+    announce: "Step {current} of {total}: {title}",
+  },
 };
 
 /** Deep-partial for consumer overrides. Each leaf string stays optional. */

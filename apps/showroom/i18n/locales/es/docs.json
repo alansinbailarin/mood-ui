@@ -163,6 +163,15 @@
         "description": "Cada release de mood-ui listado de más reciente a más antiguo. Versionado con SemVer, con detalles de nuevos componentes, fixes y breaking changes.",
         "intro": "Cada release listado de más reciente a más antiguo. Seguimos SemVer.",
         "releases": {
+          "v0.15.0": {
+            "title": "Tour: un recorrido guiado",
+            "items": [
+              "Nuevo: Tour, un recorrido guiado para cualquier app. Le das una lista de pasos y oscurece y difumina la página alrededor de cada elemento, con un aro y una tarjeta que va debajo, al lado o encima, o fija abajo en un teléfono.",
+              "Nuevo: Esc, flechas, Enter y una trampa de Tab, foco que entra en la tarjeta y vuelve al terminar, y un anuncio para lectores de pantalla en cada paso.",
+              "Nuevo: un slot card, resolveTarget para tus propios anclajes, chrome para encabezados y barras laterales fijas, y los tokens --modo-tour-ring y --modo-tour-z. Los textos salen del idioma del provider (nuevo namespace tour en inglés y español) o de la prop labels.",
+              "Nuevo: la página de Tour en el showroom. Lo visto y el inicio automático los decide tu app."
+            ]
+          },
           "v0.14.1": {
             "title": "MorphSelect vuelve a seguir el radio del provider",
             "items": [

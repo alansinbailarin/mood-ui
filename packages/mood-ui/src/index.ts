@@ -372,8 +372,10 @@ export { default as LiquidToast } from './components/feedback/liquid-toast/Liqui
 export { default as LiquidToaster } from './components/feedback/liquid-toast/LiquidToaster.vue';
 export { liquidToast, createLiquidToast, type LiquidToastController } from './components/feedback/liquid-toast/liquidToast';
 export { MorphTooltip, MorphTooltipTrigger, MorphTooltipContent, MorphTooltipTitle, MorphTooltipDescription } from './components/feedback/morph-tooltip';
+export { Tour, tourAnchorBox } from './components/feedback/tour';
 export { MorphSelect, MorphSelectTrigger, MorphSelectContent } from './components/forms/morph-select';
 export type * from './interfaces/forms/GlassSwitch.interface';
 export type * from './interfaces/forms/MorphSelect.interface';
 export type * from './interfaces/feedback/LiquidToast.interface';
 export type * from './interfaces/feedback/MorphTooltip.interface';
+export type * from './interfaces/feedback/Tour.interface';

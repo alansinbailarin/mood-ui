@@ -1413,6 +1413,106 @@
           "focusNonInteractive": "El contenido no recibe foco. Envuelve los controles desactivados en un span para que el tooltip reciba eventos del puntero",
           "reducedMotion": "Con prefers-reduced-motion se quitan el morph y el trazo"
         }
+      },
+      "tour": {
+        "title": "Tour",
+        "category": "Feedback",
+        "description": "Un recorrido guiado: la página se oscurece alrededor de cada elemento, una tarjeta lo acompaña y el teclado y los lectores de pantalla lo siguen.",
+        "seo": {
+          "metaTitle": "Componente Tour de Vue: recorrido guiado",
+          "metaDescription": "Recorrido guiado para Vue 3, gratis y de código abierto: velo oscuro y difuminado con un recorte y un aro alrededor de cada elemento, una tarjeta que se acomoda, teclado y anuncios para lectores de pantalla.",
+          "h1": "Componente Tour de Vue",
+          "intro": "El Tour de mood-ui es un recorrido guiado para Vue 3 y Nuxt. Le das una lista de pasos y oscurece la página alrededor de cada elemento, pone una tarjeta al lado, debajo o encima, y se encarga de Esc, flechas, foco y anuncios. No guarda qué se vio: tú decides cuándo empieza."
+        },
+        "demo": {
+          "start": "Empezar el recorrido",
+          "welcome": {
+            "title": "Bienvenida",
+            "body": "Un paso sin elemento es una tarjeta en medio de la pantalla."
+          },
+          "one": {
+            "label": "Primer elemento",
+            "title": "Un elemento",
+            "body": "La página se oscurece alrededor y un aro marca su borde."
+          },
+          "two": {
+            "label": "Segundo elemento",
+            "title": "Otro elemento",
+            "body": "La tarjeta pasa al lado que tiene espacio."
+          }
+        },
+        "examples": {
+          "page": {
+            "title": "Sobre la propia página",
+            "desc": "Un texto como destino es un selector CSS, así que cualquier elemento de la página puede ser un paso. Los elementos y las funciones también sirven.",
+            "start": "Recorrer esta página",
+            "title1": "El título de la página",
+            "body1": "Este encabezado es un paso, elegido con el selector h1.",
+            "title2": "El botón que pulsaste",
+            "body2": "Los destinos ocultos o sin tamaño se omiten.",
+            "title3": "Eso es todo",
+            "body3": "Pulsa Esc en cualquier momento para salir."
+          },
+          "card": {
+            "title": "Tu propia tarjeta",
+            "desc": "El slot card reemplaza la tarjeta por defecto. Recibe el paso, su posición, el total, y next, back y skip.",
+            "start": "Empezar con una tarjeta propia",
+            "title1": "Una tarjeta propia",
+            "body1": "El slot dibuja todo lo que hay dentro del diálogo.",
+            "title2": "El último paso",
+            "body2": "Terminar cierra el recorrido con el motivo skip.",
+            "skip": "Saltar",
+            "next": "Siguiente",
+            "finish": "Terminar"
+          },
+          "seen": {
+            "title": "Recordar lo que se vio",
+            "desc": "El componente no guarda estado. Escucha end y guarda lo que necesites, aquí en localStorage. shown vale 0 cuando el recorrido nunca empezó.",
+            "start": "Empezar el recorrido",
+            "forget": "Olvidarlo",
+            "yes": "Visto en este dispositivo",
+            "no": "Aún sin ver",
+            "title1": "Visto una vez",
+            "body1": "Cuando este recorrido termina, la página guarda que se vio.",
+            "title2": "Tú decides",
+            "body2": "Si empieza solo, y cuándo, es política de tu app."
+          }
+        },
+        "props": {
+          "open": "Empieza el recorrido cuando es true y lo termina (motivo closed) cuando pasa a false.",
+          "index": "El paso en pantalla, desde 0, contando solo los pasos que pueden mostrarse. Otro valor lleva a ese paso.",
+          "steps": "Las tarjetas: id, target, title, body, placement, when y before.",
+          "labels": "Textos de la tarjeta por defecto y del anuncio. Pisan el idioma del provider, palabra por palabra.",
+          "resolveTarget": "Encuentra el elemento de un destino en texto. Sin él, el texto es un selector CSS.",
+          "chrome": "El espacio que ocupan un encabezado fijo (top) y una barra lateral (left), más el elemento del encabezado, consultado cada vez que se coloca una tarjeta.",
+          "blockTarget": "El velo se queda con todos los clics, así que el elemento no se puede usar durante el recorrido.",
+          "anchorTimeout": "Cuánto espera un paso a su elemento antes de omitirse, en ms."
+        },
+        "emits": {
+          "updateOpen": "Se emite cuando el recorrido termina o nunca empieza (v-model:open).",
+          "updateIndex": "Se emite cuando se muestra un paso (v-model:index).",
+          "step": "Un paso está en pantalla: su índice, su id y cuántos pasos se mostrarán.",
+          "end": "El recorrido terminó: motivo (done, skip o closed), cuántos pasos distintos se mostraron y el último."
+        },
+        "slots": {
+          "card": "Reemplaza la tarjeta por defecto. Recibe step, index, position, total, last, titleId, labels, next, back y skip. Dale al título el id titleId."
+        },
+        "types": {
+          "title": "Tipos",
+          "desc": "Tipos de TypeScript de los pasos, los textos y el final de un recorrido."
+        },
+        "a11y": {
+          "kbEsc": "Salta el recorrido",
+          "kbNext": "Pasa al siguiente paso, y termina el recorrido después del último",
+          "kbBack": "Vuelve un paso",
+          "kbTab": "Se mueve entre los botones de la tarjeta y nunca sale de ella",
+          "ariaDialog": "La tarjeta es un diálogo modal",
+          "ariaLabelledby": "El título del paso da nombre al diálogo",
+          "ariaLive": "Cada paso se anuncia, por ejemplo Paso 2 de 5: Título",
+          "focusMove": "El foco entra en la tarjeta en cada paso",
+          "focusRestore": "Al terminar, el foco vuelve a lo que lo tenía antes",
+          "reducedMotion": "Con prefers-reduced-motion el recorte y la tarjeta saltan en vez de deslizarse, y la página se desplaza al instante"
+        }
       }
     }
   }

@@ -31,6 +31,13 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
     keywords: ["Vue MorphTooltip", "Vue morphing tooltip", "Vue animated tooltip", "Valux Vue tooltip"],
     related: ["/feedback/tooltip", "/layout/popover", "/docs/theming"],
   },
+  "/feedback/tour": {
+    route: "/feedback/tour",
+    i18nKey: "pages.feedback.tour",
+    schemaType: "SoftwareSourceCode",
+    keywords: ["Vue tour component", "Vue product tour", "Vue onboarding tour", "Vue guided tour"],
+    related: ["/layout/popover", "/feedback/dialog", "/docs/theming"],
+  },
   "/feedback/liquid-toast": {
     route: "/feedback/liquid-toast",
     i18nKey: "pages.feedback.liquidToast",
