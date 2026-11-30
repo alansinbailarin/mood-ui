@@ -84,6 +84,12 @@
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.85em;
 }
+/* Inline command tokens (kit:add-locale) never break mid-token. */
+.kit-inline-code {
+  white-space: nowrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+}
 .kit-prose hr { border: 0; border-top: 1px solid var(--border); }
 .kit-prose blockquote {
   padding: 0.75rem 1rem;
@@ -114,12 +120,12 @@
 .kit-prose blockquote[data-callout="unverified"]::before { color: var(--warning); }
 
 /* Tables scroll on their own, so a wide one never widens the page. */
-.kit-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; }
-.kit-prose table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.kit-table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 0.75rem; --kit-scroll-bg: var(--background); }
+.kit-prose table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .kit-prose th { background: var(--muted); text-align: left; font-weight: 500; }
 .kit-prose th, .kit-prose td { padding: 0.5rem 0.75rem; vertical-align: top; border-top: 1px solid var(--border); }
 .kit-prose thead th { border-top: 0; }
-.kit-prose td { overflow-wrap: normal; }
+.kit-prose td { overflow-wrap: normal; min-width: 7rem; max-width: 26rem; }
 
 /* Code: Shiki writes both themes into CSS variables; the page picks one. */
 .kit-code { position: relative; }
@@ -136,17 +142,31 @@
 }
 .kit-code pre {
   overflow-x: auto;
+  max-width: 100%;
+  --kit-scroll-bg: var(--shiki-light-bg, var(--muted));
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.6;
-  background: var(--shiki-light-bg, var(--muted));
+  background-color: var(--kit-scroll-bg);
 }
 .kit-code pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
 .kit-code .shiki span { color: var(--shiki-light); }
-.dark .kit-code pre, [data-modo-theme="dark"] .kit-code pre { background: var(--shiki-dark-bg, var(--muted)); }
+.dark .kit-code pre, [data-modo-theme="dark"] .kit-code pre { --kit-scroll-bg: var(--shiki-dark-bg, var(--muted)); }
+/* Edge shadows tell a code block or table that it scrolls sideways: they show only on the side with more to see. */
+.kit-code pre, .kit-table-wrap {
+  background-image:
+    linear-gradient(to right, var(--kit-scroll-bg), var(--kit-scroll-bg)),
+    linear-gradient(to left, var(--kit-scroll-bg), var(--kit-scroll-bg)),
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 14%, transparent), transparent),
+    linear-gradient(to left, color-mix(in srgb, var(--foreground) 14%, transparent), transparent);
+  background-position: left center, right center, left center, right center;
+  background-size: 1.5rem 100%, 1.5rem 100%, 0.75rem 100%, 0.75rem 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
 .dark .kit-code .shiki span, [data-modo-theme="dark"] .kit-code .shiki span { color: var(--shiki-dark); }
 
 .kit-lang-note {

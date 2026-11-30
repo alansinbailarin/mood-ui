@@ -79,7 +79,7 @@ function go(e: MouseEvent, path: string) {
               {{ t(`kit.landing.cards.${card.id}.title`) }}
             </Typography>
             <Typography as="p" variant="body" color="muted" class="text-pretty">
-              {{ t(`kit.landing.cards.${card.id}.text`) }}
+              <KitInlineText :text="t(`kit.landing.cards.${card.id}.text`)" />
             </Typography>
             <Tooltip v-if="pathOf(card)" :content="t('kit.landing.cardTooltip')">
               <Button
@@ -120,7 +120,7 @@ function go(e: MouseEvent, path: string) {
             <div>
               <Typography as="h3" variant="title" size="small" weight="semibold">{{ t(`kit.landing.extras.${id}.title`) }}</Typography>
               <Typography as="p" variant="body" size="small" color="muted" class="mt-1 text-pretty">
-                {{ t(`kit.landing.extras.${id}.text`) }}
+                <KitInlineText :text="t(`kit.landing.extras.${id}.text`)" />
               </Typography>
             </div>
           </li>

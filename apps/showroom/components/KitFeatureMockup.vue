@@ -764,7 +764,8 @@ const CLIENTS = [
 .m-foot { display: flex; align-items: center; gap: .375rem; padding: .5rem .875rem .625rem; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
 
 /* Admin */
-.m-trow { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 4.5rem; gap: .5rem; }
+.m-trow { display: grid; grid-template-columns: minmax(0, 1fr) 3.75rem 5.5rem; gap: .5rem; }
+.m-trow > :last-child { white-space: nowrap; }
 .m-trow > span:nth-child(2) { color: var(--muted-foreground); }
 .m-trow > b { font-weight: 500; }
 .m-signed { display: flex; align-items: center; gap: .625rem; width: 19.5rem; }

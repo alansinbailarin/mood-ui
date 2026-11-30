@@ -67,7 +67,7 @@ useSchemaOrg([
       <h2 :id="`terms-${id}`" class="text-xl font-semibold tracking-tight">{{ t(`kit.terms.${id}.title`) }}</h2>
       <i18n-t :keypath="`kit.terms.${id}.body`" tag="p" scope="global" class="text-sm text-muted-foreground leading-relaxed">
         <template #email>
-          <a :href="`mailto:${KIT_SUPPORT_EMAIL}`" class="text-primary underline underline-offset-4">{{ KIT_SUPPORT_EMAIL }}</a>
+          <a :href="`mailto:${KIT_SUPPORT_EMAIL}`" class="whitespace-nowrap text-primary underline underline-offset-4">{{ KIT_SUPPORT_EMAIL }}</a>
         </template>
       </i18n-t>
       <ul v-if="id === 'license'" class="flex flex-col gap-1.5 list-disc pl-5 text-sm text-muted-foreground leading-relaxed">

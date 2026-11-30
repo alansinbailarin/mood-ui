@@ -142,13 +142,13 @@ function go(e: MouseEvent, path: string) {
               {{ f.q }}
               <PlusIcon class="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true" />
             </summary>
-            <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{{ f.a }}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted-foreground"><KitInlineText :text="f.a" /></p>
           </details>
         </div>
         <Typography as="p" variant="body" size="small" color="muted" align="center">
           <i18n-t keypath="kit.landing.supportNote" scope="global">
             <template #email>
-              <a :href="`mailto:${KIT_SUPPORT_EMAIL}`" class="text-primary underline underline-offset-4">{{ KIT_SUPPORT_EMAIL }}</a>
+              <a :href="`mailto:${KIT_SUPPORT_EMAIL}`" class="whitespace-nowrap text-primary underline underline-offset-4">{{ KIT_SUPPORT_EMAIL }}</a>
             </template>
           </i18n-t>
         </Typography>
