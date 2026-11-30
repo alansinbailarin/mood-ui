@@ -4,7 +4,7 @@ What a module declares as readable and as doable, said once and checked by the k
 **datasets** each package declares (the description of a read view of its records: which columns, behind which permission) and the
 **actions** each package declares (a create or an edit, through the module's own Action). Data knows no package that registers one.
 
-These are declarations: metadata and nothing else. The kit does not read a row through a dataset and does not run an action as a person.
+These are declarations: metadata and nothing else. The kit reads rows through a dataset in one place: the dashboard's custom chart ([Dashboard](dashboard.md#the-custom-chart)), which counts and adds up, read only, with every rule of the dataset. It does not run an action as a person.
 What it does with them is check them: the tests of a module, and `php artisan data:verify`, which stops a deploy on a dataset or an
 action that cannot work. Declarations are also what the paid Mood Kit AI add-on reads; the kit itself needs no add-on.
 
@@ -24,7 +24,7 @@ $this->app->tag([NotesData::class], 'data.datasets');
 | `Contracts\DatasetProvider` | `datasets()`: the list of `Dataset` the package declares |
 | `Contracts\Datasets\Dataset` | one dataset, built with `Dataset::make('notes.notes')->...->build()` |
 | `Contracts\Datasets\Column` | one column that may leave the dataset, built with `Column::string('name')`, `text`, `enum`, `int`, `decimal`, `money`, `bool`, `date`, `datetime` or `id` |
-| `Contracts\Datasets\Relation` | a link to another declared dataset: `Relation::belongsTo('branch', 'branches.branches', 'branch_id')` |
+| `Contracts\Datasets\Relation` | a link to another declared dataset: `Relation::belongsTo('branch', 'branches.branches', 'branch_id')`, or `Relation::belongsToMany('spares', 'spares.spares', 'orders_spares')` for many through a table of links (no column of its own) |
 | `Contracts\DatasetScope` | a module's rule of what a person sees in it: `narrow($query, $viewer)` |
 | `Contracts\Viewer` | the person a scope or a summary is for: a workspace id and a user id |
 | `Contracts\DatasetCatalog` | `all()` and `find($key)`: what exists, checked on first use |
@@ -46,6 +46,7 @@ A `Dataset` has:
 | `metrics` | `count`, or `sum:`, `avg:`, `min:` or `max:` over a column that is `int`, `decimal` or `money` |
 | `relations` | the links to other datasets, by a column of its own |
 | `link` | the dashboard page of one row, with `{id}` where its id goes (`/dashboard/notes/{id}`) |
+| `screen` | optional: the module's list screen and the URL parameters it reads (`->screen('/dashboard/notes', equals: ['status' => 'status'], contains: ['title' => 'search'])`), so a reader can open the list narrowed |
 | `flag`, `feature` | the platform flag and the plan feature that must allow it for the workspace |
 
 A column with no label of its own takes `<the dataset's label key without ".label">.columns.<name>`: with the label key
@@ -64,12 +65,30 @@ message that names it and says what is wrong, when:
 - a label, a description or a column's label has no line in English or in Spanish;
 - two columns have one name, or a name is not a word;
 - a metric is not over a numeric column;
-- a relation points at a dataset nobody declared, or at a column it does not have;
-- its scope is not a `DatasetScope`, its link is not a page of the dashboard, or its flag or feature is not shaped as the
+- a relation points at a dataset nobody declared, or, unless it is to many records, at a column it does not have;
+- its scope is not a `DatasetScope`, its link or its screen is not a page of the dashboard, a column its screen filters on is not declared or is not a text or an enum (a search takes text only), a screen parameter is not a word, or its flag or feature is not shaped as the
   platform's and the plans' names are.
 
 A refusal is a `Contracts\Datasets\DatasetInvalid`: a mistake in code, which `data:verify` turns into a failed deploy
 instead of a failed request.
+
+### A screen for the datasets
+
+A dataset may say which list screen of its module shows it and which URL parameters that screen reads. It is metadata too: the kit
+reads nothing through it, and a reader (the Mood Kit AI add-on's "Open in") uses it to open the list already narrowed to what an
+answer was about.
+
+```php
+->screen('/dashboard/projects', equals: ['status' => 'status'], contains: ['name' => 'search'])
+```
+
+- `equals` maps a text or enum column to the parameter that filters the screen by that exact value (`?status=active`).
+- `contains` maps a text column to the parameter of its search box (`?search=roof`).
+- The screen has to read what it declares: the list page starts from `?status=` and `?search=` (Projects does it in
+  `useProjectList`) and follows them: opened again with other parameters while the list is already on screen (the assistant's
+  "Open in" does that), it starts over from the new address. A parameter the screen does not read is not declared.
+- The path starts with `/dashboard`, has no query and no `..`; a parameter is a word of letters. Anything else a reader asked
+  for is not applied on the screen, and the reader says so.
 
 ### The kernel's datasets
 
@@ -107,7 +126,7 @@ $this->app->tag([NotesData::class], ['data.datasets', 'data.actions']);
 | Contract | What it is |
 | -------- | ---------- |
 | `Contracts\ActionProvider` | `operations()`: the list of `Operation` the package declares |
-| `Contracts\Operations\Operation` | one action: key, label, permission, fields, handler, summary, flag, feature and `duringImpersonation`. The summary closure is private to the declaration |
+| `Contracts\Operations\Operation` | one action: key, label, permission, fields, handler, summary, flag, feature, `duringImpersonation` and an optional `descriptionKey` (what it changes, in a line, in English and Spanish). The summary closure is private to the declaration |
 | `Contracts\Operations\Field` | one input, built with `Field::string('name')->max(120)->required()` |
 | `Contracts\PerformsAction` | the handler: `perform($input, $viewer)` calls the module's own Action and answers an `OperationResult`. It stays with the module |
 | `Contracts\Operations\OperationResult` | the dataset, the id and the dashboard page of what a handler made or changed |
@@ -143,3 +162,23 @@ the account and anything the person keeps stay `false`, the default.
 | `projects.update` | Projects | `projects.manage` | `projects.enabled` | `id` (required), and the same as `projects.create`, all optional |
 
 Clients, Team and Branches declare no action: only what a module needs is declared.
+
+## Platform actions
+
+What a super admin may do to the platform through an assistant is declared the same way, with a `PlatformActionProvider` tagged
+`data.platform_actions`. The kit declares and checks; only an add-on runs them.
+
+| Contract | What it is |
+| -------- | ---------- |
+| `Contracts\PlatformActionProvider` | `platformOperations()`: the list of `PlatformOperation` the package declares |
+| `Contracts\PlatformOperations\PlatformOperation` | key, label, description, the permission of the platform it takes, fields and handler |
+| `Contracts\PerformsPlatformAction` | `preview()` only reads and answers a `PlatformChange`; `perform()` calls the package's own Action |
+| `Contracts\PlatformOperations\PlatformChange` | the subject, the workspace, the rows of the card and the raw `before` |
+| `Contracts\PlatformOperations\PlatformOperationResult` | a line and the panel page of the result |
+| `Contracts\PlatformActor` | the super admin of the request |
+| `Contracts\PlatformOperationCatalog` | `all()` and `find($key)` |
+
+`PlatformOperationRegistry` refuses a key or a field with a word of its never list (the destructive ones, money, Stripe, closing,
+suspending, impersonation, admins and secrets), a `secret()` field and a permission that is not `platformOnly`; `data:verify` builds
+it. The kernel declares `platform.plan_grant`, `platform.flag_set` and `platform.invitation_resend` (Platform) and
+`public_page.page_hold` (PublicPage). See [Add a platform action](../guides/add-a-platform-action.md).

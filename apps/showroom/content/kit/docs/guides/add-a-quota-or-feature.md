@@ -51,6 +51,16 @@ resource out. A plan of the config takes the config's limit unless the super adm
 admin, get the resource's `retiredPlanLimit` instead: set it in the admin's editor afterwards. A new feature stays off on
 the plans made in the admin until the admin turns it on there.
 
+A resource may declare `limitByTier` (`[0 => 0, 1 => 2000]`): a plan whose catalog says nothing of it gets the limit of the
+highest tier key at or below its own tier, so a module installed later needs no edit of `config/plans.php`. A plan that
+states a limit, `null` included, keeps it.
+
+The admin's plan editor lists such a resource like any other, with the limit the plan has (the default, until the admin changes
+it), and sends it back. A save that leaves it out is accepted too (`PUT /platform/plans/{plan}`, `EditsCatalog`): the plan
+keeps its limit. A resource with no `limitByTier` must still be named by every save. In tests, build a plan's expected
+limits with the registry (`withTierLimits()` in Plans' test world), so a package that registers such a resource does not
+break a hard-coded list.
+
 ## 3. Gate a route, or ask
 
 ```php

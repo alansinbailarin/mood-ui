@@ -511,7 +511,7 @@ onMounted(() => {
         <button
           v-if="prevEntry"
           type="button"
-          class="group flex-1 flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-muted/40 hover:border-primary/30 transition-all cursor-pointer"
+          class="group flex-1 basis-0 min-w-0 flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-muted/40 hover:border-primary/30 transition-all cursor-pointer"
           @click="go(prevEntry.route)"
         >
           <ChevronLeftIcon
@@ -532,7 +532,7 @@ onMounted(() => {
         <button
           v-if="nextEntry"
           type="button"
-          class="group flex-1 flex items-center justify-end gap-3 rounded-xl border border-border px-4 py-3 text-right hover:bg-muted/40 hover:border-primary/30 transition-all cursor-pointer"
+          class="group flex-1 basis-0 min-w-0 flex items-center justify-end gap-3 rounded-xl border border-border px-4 py-3 text-right hover:bg-muted/40 hover:border-primary/30 transition-all cursor-pointer"
           @click="go(nextEntry.route)"
         >
           <div class="flex flex-col gap-0.5 min-w-0">

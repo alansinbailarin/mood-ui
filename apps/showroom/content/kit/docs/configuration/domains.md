@@ -10,6 +10,7 @@ up the domain, the DNS records and the settings that must agree, for local devel
 | `example.com` | the Nuxt frontend | the landing (`/`, with the waitlist at `/#waitlist`), `/signup`, `/find-workspace`, `/terms` and `/privacy` |
 | `<slug>.example.com` | the same Nuxt frontend | a workspace: `/login`, `/dashboard`, everything signed in |
 | `admin.example.com` | the same Nuxt frontend | the platform's administration, for super admins (see [The admin host](admin-host.md)) |
+| any other host | the same Nuxt frontend | a workspace's own domain (`salon.com`), with a certificate issued on demand (see [Custom domains](custom-domains.md)) |
 | `api.example.com` (or any host you choose) | the Laravel API | `/api/v1/...` and `/up` |
 
 The home page of the root domain is the product's landing, from the `marketing` layer, drawn by the server: its main call
@@ -109,8 +110,12 @@ is an error the app reports by name, not a silent fallback.
 ## Trusted hosts
 
 Outside `APP_ENV=local`, the API answers only requests whose `Host` is the host of `APP_URL` or the root
-domain, or a subdomain of either (`bootstrap/app.php`). Any other host is refused. The health check `/up` is
-the exception: it answers on any host, so a load balancer can call it by IP or internal name.
+domain, or a subdomain of either (`bootstrap/app.php`, from `Tenancy\Hosts\RootDomain`). The root domain is read the same way
+everywhere: `TENANCY_ROOT_DOMAIN=Example.com.` is `example.com`, and a host loses its case, its port and the dot that ends its name. Any other host is refused. The health check `/up` is
+the exception: it answers on any host, so a load balancer can call it by IP or internal name. So is Caddy's question whether a
+certificate may be issued for a customer's domain (`/internal/domains/allowed`, see [Custom domains](custom-domains.md)), which
+arrives on the container's name, `backend:8080`: it is the one path let through besides `/up`, the backend answers it only at
+those names, and the Caddyfile never lets it in from outside.
 
 Behind a proxy, also set `TRUSTED_PROXIES`, or the scheme, host and client address the API sees are the
 proxy's. See [Production checklist](production.md#behind-a-load-balancer).
@@ -122,8 +127,16 @@ cookie. `backend/config/cors.php` lets in, on `api/*`, only the frontend: the ro
 workspace, `<slug>.<root domain>`), with the scheme and port of `APP_FRONTEND_URL`, built from `TENANCY_ROOT_DOMAIN`
 and `APP_FRONTEND_URL`. Any other origin, a deeper subdomain or another scheme or port gets no
 `Access-Control-Allow-Origin`, so a browser keeps a page elsewhere from reading the answers. The allowed headers are
-the ones the kit sends (`Authorization`, `X-Tenant-Slug`, `X-Signup-Token`, `X-Notification-Token`, `Accept`,
+the ones the kit sends (`Authorization`, `X-Tenant-Slug`, `X-Signup-Token`, `X-Notification-Token`, `Idempotency-Key`, `Accept`,
 `Accept-Language`, `Content-Type`, `X-Requested-With`); a module that sends another adds it there. No credentials (cookies) are allowed.
+The origin of an active custom domain is allowed for its own request (the Domains package adds it to the options of that request,
+never to the file), and nothing else is added to the regex.
 
 The API's routes start no session, so `SESSION_DOMAIN` and the other `SESSION_*` settings do not affect the
 kit's own features.
+
+## Realtime origins
+
+Reverb accepts, by default, the root domain and every name under it (`example.com,*.example.com`, from `TENANCY_ROOT_DOMAIN`), plus
+the host of `APP_FRONTEND_URL` when it is elsewhere. `REVERB_ALLOWED_ORIGINS`, when set, replaces that as it is (`*` for any, in
+development): see [Realtime](realtime.md).

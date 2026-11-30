@@ -35,6 +35,7 @@ writes:
 | `backend/config/*.php` | The texts written by language on one line, such as the names and descriptions of the plans (`['en' => 'Free', 'es' => 'Gratis']`), get `'fr'` with the English text. `plans:sync` refuses a plan that lacks a language. |
 | `frontend/nuxt.config.ts` and each layer's `nuxt.config.ts` | An entry in `i18n.locales`, with `--name` as its `name` in the app's. |
 | `frontend/i18n/locales/fr.json` and `frontend/layers/*/i18n/locales/fr.json` | A copy of each `en.json`. |
+| `backend/resources/module-phrases/fr.php` | A copy of the kit's English phrase file, the words `kit:make-module` says in the new language (see [The module phrase file](#the-module-phrase-file)). |
 | `frontend/layers/dashboard/i18n/locales/*.json` | `dashboard.user_menu.locale_fr`, the name the profile menu gives the language: "French" in `en.json`, `--name` in the other files. A code with a region gets none, since a key has no dash: the menu then shows the `name` of `nuxt.config.ts`. |
 
 The notifications' default templates (`notification_templates.php` in each package) and the mail words are lang files, so
@@ -44,7 +45,7 @@ When the command cannot change a file safely (a `locales` line that is not a pla
 built in code), it leaves that file as it was and prints, under "Left for you to do by hand", the line to add. If there is
 no `frontend/` folder beside `backend/`, it changes the backend only and says so.
 
-At the end it prints what it wrote. Every copied file is still in English.
+At the end it prints what it wrote. Every copied file is still in English, the phrase file included.
 
 ## 2. Translate
 
@@ -74,6 +75,57 @@ mood-ui translates its own texts (table pagination, selects, dates, aria labels)
 finds nothing and mood-ui stays in English. To translate it, build an object of the same shape as `locales.en` and pass it
 there for `fr`. The command cannot do this one.
 
+## The module phrase file
+
+`kit:make-module` writes the texts of a module (buttons, hints, tooltips, "No ... yet") from one **phrase file** per language. The kit
+ships `en` and `es` in `backend/packages/Support/resources/module-phrases/`, and `kit:add-locale` copies the English one to
+`backend/resources/module-phrases/<code>.php` for the new language. Until you translate it, every module you make has English
+texts in that language. Translate it once, and every module you make after that is right.
+
+The file returns three parts:
+
+```php
+return [
+    'needs' => [
+        'singular' => ['kind' => 'word', 'ask' => 'The French word for one :module, as in "Nouveau ..." (appareil)'],
+        'plural' => ['kind' => 'word', 'ask' => 'And in the plural (appareils)'],
+        'gender' => ['kind' => 'choice', 'ask' => 'Its gender (m: le, f: la)', 'options' => ['m', 'f']],
+    ],
+    'variants' => [
+        'le' => ['follows' => 'gender', 'm' => 'le', 'f' => 'la'],
+    ],
+    'phrases' => [
+        'ui.new_button' => 'Nouveau {{singular}}',
+    ],
+];
+```
+
+- **`needs`** is what the generator asks for in this language: the question (`ask`, in the language), the `kind` (`word` or
+  `choice`) and, for a choice, its `options`. English needs a singular and a plural; Spanish adds a gender. Write the questions in
+  your language and add a need if the language has one (a gender, a case).
+- **`variants`** are words that follow a need, such as an article that follows the gender. Each is `{{name}}` in a phrase. Add the
+  variants your language needs (`{{le}}`, `{{un}}`, `{{du}}`) and give each a word for every option of the need it follows, or a
+  `resolver` for one that depends on how the word sounds (English picks "a" or "an").
+- **`phrases`** are the texts. Translate the values, never the keys. Keep every `{{placeholder}}` (`{{singular}}`, `{{plural}}`,
+  `{{Singular}}`, with a capital for a capitalized word, and each variant), every `:name` of a PHP lang file and every `{name}` of a
+  JSON message. A phrase that uses a placeholder that no need or variant defines is refused.
+
+Write the natural form, with no dashes as punctuation, and add `custom.*` phrases too: they are the texts of a module that has its
+own fields, and a language that leaves them in English gives those modules English hints.
+
+`php artisan kit:make-module` checks the file: while a language's phrases are still exactly the English ones it refuses to write the
+module and names the file, unless you pass `--allow-untranslated-phrases`. The check only sees a file that is entirely a copy, so
+one translated line makes it pass: translate every text anyway.
+
+### `pnpm lint:dup` reports the untranslated copy
+
+The copy is a second file with the same text as `en.php`, and `pnpm lint:dup` (jscpd, threshold zero) reports it as a clone of the
+kit's English file. This is expected right after `kit:add-locale` and it goes away by itself when you translate. What to do:
+
+1. Translate `backend/resources/module-phrases/<code>.php` as above.
+2. Run `pnpm lint:dup` again. A file you translated only in part still reports each run of eight or more lines it left in English.
+3. Do not add the file to the `ignore` list of `.jscpd.json`, and do not commit the file as a copy.
+
 ## 4. Check it
 
 ```bash
@@ -82,7 +134,8 @@ php artisan i18n:check
 
 It checks every language of `support.locales` against English, in the backend and the frontend, and exits with an error
 when something is wrong. See [Check the translations](#check-the-translations). Right after `kit:add-locale` it passes:
-the copies have every key English has. It cannot tell that a copy is still English, so read the files you translated.
+the copies have every key English has. It cannot tell that a copy is still English, so read the files you translated, and run
+`pnpm lint:dup` too: it flags the phrase file while it is a copy.
 
 Then, from `backend/`, run `composer check` (the translation tests read `support.locales`, so the new language is covered
 without editing them), and:

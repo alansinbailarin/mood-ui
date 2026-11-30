@@ -25,8 +25,8 @@ These are the values until an admin changes them: nothing is written to the data
 On **Settings** of the admin host (`admin.<root domain>/platform/settings`) a super admin changes the name, the primary
 color and the logo, and, in the **Appearance** card, the default color mode and the corner style. What is saved there wins over the environment, at once, in every email and screen above:
 
-- `GET /platform/settings` answers `{values: {name, primaryColor, logoUrl, accessMode, colorMode, radius}, versions: {name,
-  primaryColor, logo, accessMode, colorMode, radius}}`.
+- `GET /platform/settings` answers `{values: {name, primaryColor, logoUrl, logoDarkUrl, accessMode, colorMode, radius}, versions: {name,
+  primaryColor, logo, logoDark, accessMode, colorMode, radius}}`.
 - `PATCH /platform/settings` takes any of `name` (2 to 60 characters, plain text), `primaryColor` (`#rrggbb` in lower
   case, or `default`), `accessMode`, `colorMode` (`light`, `dark` or `system`) and `radius` (`none`, `small`, `medium`,
   `large` or `full`), with `versions`: the version of each field as it was loaded. Someone else's save in
@@ -35,6 +35,10 @@ color and the logo, and, in the **Appearance** card, the default color mode and 
   or WebP, written again by GD at most 512 pixels on a side, so nothing but the picture is kept (anything else is 422
   `platform.logo_invalid`). It is stored under `platform/brand/` on the assets disk, and the one it replaces is deleted once
   the change is saved. `DELETE /platform/settings/logo` takes it away: `PLATFORM_LOGO_URL`, if set, shows again.
+- A logo with dark parts disappears on a dark page, so the platform may have a second logo **for dark backgrounds**, optional:
+  `POST /platform/settings/logo-dark` and `DELETE /platform/settings/logo-dark`, the same checks and storage. The admin's top bar draws it
+  where the page is dark; the root domain's pages are light by design and keep the logo. Nothing needs setting up: without it, the logo
+  is drawn on a dark page as it is.
 
 Every change is written to the platform's trail.
 
@@ -55,7 +59,7 @@ design; they keep those shapes until you choose a corner style, and from then on
 
 ## Before anything is loaded
 
-`GET /api/v1/platform/public`, with no session, answers `{name, logoUrl, primaryColor, accessMode, colorMode, radius}`: the frontend asks it on
+`GET /api/v1/platform/public`, with no session, answers `{name, logoUrl, logoDarkUrl, primaryColor, accessMode, colorMode, radius}`: the frontend asks it on
 the root domain and on the admin host. It may be cached for a minute (`Cache-Control: public, max-age=60`), so a change you
 save can take up to a minute to show there. The name the frontend shows before any answer, or when the API is down, is still
 `NUXT_PUBLIC_PLATFORM_NAME`; keep it alike.
@@ -63,5 +67,5 @@ save can take up to a minute to show there. The name the frontend shows before a
 ## In code
 
 Anything of a package that speaks for the platform asks Support's `Branding\PlatformBrand` (`name()`, `logoUrl()`,
-`primaryColor()`), never `config('app.name')`. Support answers it from the environment; Platform replaces it with the one
+`logoDarkUrl()`, `primaryColor()`), never `config('app.name')`. Support answers it from the environment; Platform replaces it with the one
 that reads its settings.

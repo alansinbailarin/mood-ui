@@ -11,6 +11,7 @@ invitation refuse every request, and the client portal is unavailable, until Tur
 | `AUTH_CAPTCHA_DRIVER` | backend | `null` (default) accepts every request and checks nothing; `turnstile` checks each token with Cloudflare |
 | `TURNSTILE_SECRET_KEY` | backend | the widget's secret key. Required by `turnstile`: without it, the first request that needs the captcha fails with a configuration error. |
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | frontend | the widget's site key, public. Empty shows no widget. |
+| `PUBLIC_PAGE_FORMS_REQUIRE_CAPTCHA` | backend | whether the public page's contact form requires a real check (below) |
 | `SIGNUP_REQUIRE_CAPTCHA` | backend | whether signup and accepting an invitation require a real check (below) |
 | `CLIENTS_PORTAL_REQUIRE_CAPTCHA` | backend | whether asking for a client portal code requires a real check (below) |
 
@@ -97,6 +98,19 @@ and `null` lets every request through.
 | `production` | `null` | empty | **unavailable** in every workspace |
 | `production` | `turnstile` | empty | open where the workspace opened it, with a captcha |
 | `production` | `null` | `false` | open, with no captcha; the limits by address, email and workspace are the only brake |
+
+## `PUBLIC_PAGE_FORMS_REQUIRE_CAPTCHA`
+
+A visitor's message through a [contact form](../packages/public-page.md#contact-form-and-inbox) asks for a real captcha by its own
+setting, `public_page.forms.require_captcha`, read from this variable by `backend/config/public_page.php` (PublicPage's `Forms\FormCaptcha`).
+It reads its values as `CLIENTS_PORTAL_REQUIRE_CAPTCHA` does: empty follows `APP_ENV` (off for `local` and `testing`, on for anything else).
+
+**On**, a send with no captcha token is refused with `auth.captcha_failed`, and while `AUTH_CAPTCHA_DRIVER` is `null` the forms are **closed**: the block
+answers `open: false` and the page says "Este formulario no recibe mensajes por ahora." **Off**, the driver alone decides and `null` lets every send through.
+The widget is core's `CaptchaWidget`, drawn only with `NUXT_PUBLIC_TURNSTILE_SITE_KEY`; it pins Turnstile's light theme, so on a dark section it stays light.
+
+The limits by address (5 a minute and 30 a day) read the address Laravel sees: behind a proxy, set the trusted proxies so it is the visitor's and not the proxy's,
+or every visitor shares one count.
 
 ## Related
 

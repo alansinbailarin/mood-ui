@@ -50,6 +50,7 @@ registries for Sentry and the disk uploaded files live on. Support depends on no
 | `Branding\PlatformBrand` | the platform's own name, logo and primary color, for what speaks for the platform and not for a workspace (the emails of signup and of an account, the public screens): ask it, never `config('app.name')`. Support binds `ConfiguredPlatformBrand`, which reads `support.brand` (see [Configuration](#configuration)); the Platform package binds one of its own that reads its settings |
 | `Context\Impersonation` | who is acting for whom in this request: `begin($impersonatorUserId, $impersonationId)`, `impersonatorId()`, `impersonationId()`, `forget()`. It lives in Laravel's `Context`, hidden, so it never reaches a log line and a job queued during the request carries it to its worker. In Support because Auth writes it and Audit reads it |
 | `Contracts\Hours\WeeklyHours`, `Hours\WeekDays` | keep a week of opening (or working) hours the way every package of the kit does (see [Hours](#hours)) |
+| `Csv\*`, `Transfer\*` | the CSV export and import engine behind `kit:make-module --with` (see [Transfer](#transfer-the-csv-engine-behind---with)) |
 | `Images\RasterImage` | check what an uploaded picture really is and write it again with GD (see [Pictures people upload](#pictures-people-upload)) |
 
 A `DomainError` subclass implements `errorCode()` and `messageKey()`, and may override `status()` (422 by
@@ -215,6 +216,74 @@ closed (or off).
 
 A table that keeps a week has one row per open day, with a `CHECK` on the weekday (1 to 7) and on the span (`ends_at >
 starts_at`), as `team_member_hours` does.
+
+## Relation targets
+
+`MoodKit\Support\Relations` is what lets a module point at another's records. `RelationTarget` is the contract a package
+implements for a kind of record other modules may relate to; it is tagged `relation.targets`, and `RelationTargets` gathers them and
+checks them on first use (`all()`, `has()`, `get()`, `byModule()` and `pointingAt()`, the targets that point at one). Clients, Team and
+Branches declare themselves, and so does every module `kit:make-module` writes with fields. `RelationLink` says what a module points
+at (a field, a target, many or one, required or not). `Cycles::wouldClose()` tells whether a parent would close a loop in a module's
+tree, in one query. The field types of `kit:make-module` read the registry, so `belongsTo(Clients)` is checked against what the
+packages declared. Support reads no package: the permission and the platform flag of a target are checked by the module that
+relates. See [Add a relation target](../guides/add-a-relation-target.md).
+
+## Transfer: the CSV engine behind `--with`
+
+`MoodKit\Support\Csv` and `MoodKit\Support\Transfer` are what a module made with `kit:make-module --with=export,import` stands on (see
+[Build a module](../guides/build-a-module.md#export-import-and-limit)). Support holds the engine and a module only adds thin classes, so a
+fix to the engine reaches every module. Nothing here reads another package: what needs the workspace, the person, the branch, the audit
+trail or the plan (`CurrentTenant`, `CurrentUser`, `AuditLog`, `EnforcesQuotas`) is in the classes the command writes.
+
+**The CSV** (`Csv`). Clients' import and export used these first, and they moved here with the same behavior; Clients' own tests did not change.
+
+| Class | Does |
+| ----- | ---- |
+| `CsvCell` | makes a value a cell a spreadsheet will not run as a formula (OWASP's CSV injection) |
+| `CsvWriter` | writes the file: UTF-8 with a BOM, every field quoted, lines ended by CRLF |
+| `CsvFile` | reads an uploaded file (encoding, separator, headers, limits) and refuses what it cannot, as a `CsvRejected` with the reason |
+| `HeaderGuess` | matches a header to a column by name, ignoring case, accents, `_`, `-` and `.`; a column answers to its own name and its label in every language |
+| `Cells` | reads a cell into what a module's rules take (integer, decimal, boolean, date, moment, enum), or refuses it with `CellRejected` and the word the preview shows, never the value |
+
+**The runs** (`Transfer`).
+
+| Class | Does |
+| ----- | ---- |
+| `Export\ExportService` | starts an export: counts first (over `export_max_rows` is refused before a byte is written), then answers the file up to `inline_rows` or queues `Jobs\RunExport` for more |
+| `Import\ImportService` | upload (read whole, sealed, with a guess of the headers), preview with a mapping (nothing written), and run |
+| `Import\ImportChecker`, `Import\ImportEngine`, `Jobs\ProcessImportPart` | check every line, then make the records in parts of `import.chunk` rows, one job each, in one transaction that also writes the progress. A line is made in a savepoint through the module's own action |
+| `SealedFile`, `TransferFiles` | keep a file of a workspace **encrypted with the app key** on the asset disk (the bucket is public by policy) and are the only code that writes, reads or deletes it |
+| `ActingAs` | holds the person who asked as the signed-in one while a queued job works, so the audit trail names them, and gives the guard back as it was |
+| `Prune` | the nightly work: deletes the file and the record of an export after `export_ttl_hours`, ends an import whose job was lost, forgets an old one |
+| `Schema\TransferTables` | `create($table)` and `drop($table)`, from a module's migration: `<table>_exports`, `<table>_imports` and `<table>_import_errors`, each with `tenant_id` and row-level security |
+| `Models\ExportRun`, `Models\ImportRun`, `Models\ImportRunError` | abstract models the module's three small models extend |
+
+**What a module brings.** Three interfaces: `TransferDefinition` (its columns, one list both directions read), `ExportsRecords` (the list's
+query, how a record becomes a cell, what is written down when a run starts and ends) and `ImportsRecords` (how a cell becomes a value, the
+rules a row passes, how a record is made). `PreparesExportPages` is for a module whose cells need more than the record holds (the titles of
+related records): it reads them once for each page, never for each row. `TitleLookup` is how an import finds the record a relation cell names
+by its title; `NullTitleLookup` finds nothing, so a relation cell is the row error `relation_not_found`.
+
+**Deptrac.** A module's `<Plural>Exports` rebuilds the list's query from the filters the person asked with, in a job that has no request, by the
+list's own request, so it is the one class of a module that is in the **Domain** and names an **Http** class. `deptrac.yaml` has a layer
+`Exports` (class names that end in `Exports`) for it: Http and Domain may use it, and it may use Http, Domain, Dto, Models, Shared and
+Database. Nothing else is let through this way.
+
+**Configuration.** The keys are under `support.transfers` in the package's `config/support.php`, each with its comment: `inline_rows` (1000),
+`export_max_rows` (50000), `export_max_bytes`, `export_page`, `export_timeout_seconds`, `export_ttl_hours` (24), `download_url_minutes` (10),
+`exports_per_hour` (10), and `import.*` (`max_bytes`, `max_rows`, `max_columns`, `chunk`, `timeout_seconds`, `sample_rows`, `preview_errors`,
+`errors_kept`, `uploads_per_hour`, `steps_per_minute`, `upload_ttl_hours`, `retention_days`, `stuck_after_minutes`). There are no environment
+overrides: change them in `backend/config/support.php`. An app that has its own copy of that file gets the defaults for the keys it leaves out.
+
+**The queue.** `chunk` and `timeout_seconds` are chosen so a part finishes before the queue's `retry_after` (90 seconds). A queued export and an
+import need a running worker, and the scheduler runs the prune. A job is tried once: running a part or an export twice would write twice.
+
+## Pending
+
+`MoodKit\Support\Contracts\Pending\PendingSource` and `PendingItem` are what a package says is waiting for a person (the
+dashboard's Pending widget gathers the services tagged `dashboard.pending`). They live in Support, not in Dashboard: Notifications and
+Onboarding would otherwise depend on Dashboard, which depends on them. A `PendingItem` refuses a key that is not `<package>.<what>`,
+an empty label, a negative count, a link that is not a path of the app, and a tone other than `default` or `warning`.
 
 ## Limits
 

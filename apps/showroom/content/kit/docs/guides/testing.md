@@ -254,6 +254,12 @@ STUB_PORTAL_TOKEN)` before the page loads, as `client-portal.spec.ts` does). It 
 A change of her details or her consent answers `{client}` with what was sent applied, and keeps nothing. Ana's page shows
 two portal sessions, and the clients' owner sees the portal's section in Settings.
 
+The guided tours' seen list answers from `support/stub-tours.ts`, and only for a workspace whose slug starts with `guided` and an admin
+whose token starts with `STUB_PLATFORM_TOURS_TOKEN`: it starts empty, so their tours start by themselves, and keeps what was saved until
+`POST /__stub/tours` (each test of `tours.spec.ts` sends it first, for its own slug or token, one per project). Every other workspace's
+and admin's read is a 404, and a failed read never starts a tour, so no other spec and none of their baselines ever sees one. A spec of a
+page with a tour opens it as any other: the tour stays closed.
+
 The global search answers from `support/stub-search.ts` (`POST /search`), in any workspace, by each person's permissions:
 it finds people, branches and clients the other stubs already have, so a result opens a page that exists. Typing `fail`
 answers as if one source had failed (`meta.incomplete`) and `boom` as if the whole search had. A module's source is added by

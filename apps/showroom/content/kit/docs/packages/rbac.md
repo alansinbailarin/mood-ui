@@ -31,7 +31,10 @@ The kernel declares, in `MoodKit\Rbac\KernelRbacProvider` (its menu in `KernelMe
 
 "Given by" is the template's `grantableBy`. Giving a role through the API (`PUT /users/{user}/role`) also
 needs `rbac.manage`, which is owner-critical, so only owners give roles, and the kernel's templates list only
-`owner`. A module's template can add a role to `grantableBy`; its members can give that role only once they
+`owner`. Other packages add permissions of their own: Domains declares `domains.view` (see a workspace's domains) and `domains.manage`
+(add, verify, make main, email the instructions and remove them), which the owner and the manager have and a member does not.
+
+A module's template can add a role to `grantableBy`; its members can give that role only once they
 can reach the route, which takes `rbac.manage`.
 
 ## Configuration
@@ -158,6 +161,7 @@ In `MoodKit\Rbac\Contracts\`:
 | `AssignsInitialOwner` | `assign($tenantId, $userId)`: give a new workspace's first member the owner role. Throws `LogicException` if the workspace already has an owner, the user is not an active member, or the roles were not provisioned. |
 | `WorkspaceRoles` | read a workspace's roles, as that workspace: `all($tenantId)` (`RoleSummary` values: id, slug, name in the language of the request, `isSystem`; system roles first), `systemRoleIds($tenantId, $slugs)` (the ids of its system roles, by slug), `holders($tenantId, $roleIds)` (who holds each role that exists, by role id; a deleted role holds nobody) and `localizedName($tenantId, $roleId)` (its name in every language of `support.locales`: a system role by its template, any other by the name the workspace gave it). Notifications sends to the people of a role through it. |
 | `MemberRoles` | the roles of a workspace's members, for a package that manages its people (Team), as that workspace: `of($tenantId, $userIds)` (the `RoleSummary` each holds, by user id), `grantable($tenantId, $userId)` (what that person may give), `mayGrant($tenantId, $userId, $roleId)`, `isOwner($tenantId, $userId)`, `activeOwnerCount($tenantId)` (the owners who can still sign in, as `PUT /users/{user}/role` counts them before it takes an owner's role) and `giveOnJoin($tenantId, $userId, $roleId)` (the role someone who has just joined was invited with, audited as `rbac.user_role.assigned`: `member` when that role is gone or is the owner role, nothing when they hold one already; a `LogicException` for someone who is not an active member). Who may give what is the rule of `PUT /users/{user}/role` (`Permissions\RoleGrants`): a system role by the roles its template lists in `grantableBy`, a role the workspace made only by an owner, and nobody gives owner. |
+| `ListsPermissionHolders` | `holders($tenantId, $permission)`: the ids of the active members who hold that permission, through a role or directly, as that workspace, not cached. A package that notifies "whoever may read this" (PublicPage's inbox notice) asks it. |
 | `PlatformMenu` | `sections()`: the admin host's menu, every section of the `platform` area with its items, in order, in the language of the request. Platform serves it (`GET /platform/menu`). |
 | `PermissionProvider`, `RoleTemplateProvider`, `MenuItemProvider` | declare permissions, role templates and menu entries (below) |
 | `PermissionDefinition`, `RoleTemplate`, `MenuItem` | the value objects those providers return |
@@ -205,7 +209,7 @@ A `MenuItem` names a section, and a section is declared like a permission: a `Me
 `rbac.menu_sections` returns `MenuSection($slug, $labelKey, $order, $area)`. The kernel's are `workspace` (order 0: the
 dashboard's home) and `administration` (order 100: roles, settings). Sections are shown by their order, then by slug,
 and one with nothing the member may see is left out. The registry refuses a section declared twice, a slug that is not a
-lowercase word and an item in a section nobody declares. Feature flags on menu items are passed through untouched.
+lowercase word and an item in a section nobody declares. Feature flags on menu items are passed through untouched. `MenuItem`'s optional `when` is a module's own question about the workspace (`Closure(string $tenantId): bool`): `GET /menu` leaves the entry out when it answers no, so keep it to one cheap query (the public page's inbox asks whether the page has a contact form or the inbox has messages).
 
 A section's `area` says whose menu it is: `MenuSection::WORKSPACE` (the default) is the dashboard's, served by
 `GET /menu`; `MenuSection::PLATFORM` is the admin host's, served by `PlatformMenu` (Platform's `GET /platform/menu`) and

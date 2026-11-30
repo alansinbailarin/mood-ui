@@ -37,9 +37,14 @@ empty server to a running install, follow [Deploy to a VPS](../guides/deploy-to-
 - [ ] DNS for `example.com`, `*.example.com` and the API host, and a certificate for `example.com` and
   `*.example.com`. See [Domains](domains.md).
 - [ ] `TENANCY_ROOT_DOMAIN` and `NUXT_PUBLIC_TENANCY_ROOT_DOMAIN` set to the same root domain.
+- [ ] To offer custom domains: `DOMAINS_SERVER_IP` set if main domains are offered, `domains.<root domain>` resolving to the server (DNS only if the zone is on Cloudflare), ports 80 and 443 both public, and the flag **Custom domains** on in the admin. See [Custom domains](custom-domains.md).
 - [ ] `APP_URL` is the API's address, `NUXT_PUBLIC_API_BASE_URL` is that address plus `/api/v1`, and
   `APP_FRONTEND_URL` is the root domain's address (`https://example.com`). Both also make the CORS rule: only that
   origin and `https://<slug>.example.com` may call the API from a browser (`backend/config/cors.php`).
+- [ ] Passkeys are bound to `TENANCY_ROOT_DOMAIN` (or `AUTH_PASSKEYS_RP_ID`): choose it before people make passkeys, because changing it voids every one.
+  They need HTTPS (every `*.localhost` is exempt in development).
+- [ ] `APP_URL` is also the providers' callback: `<APP_URL>/auth/callback/<slug>` (`google`, `apple`, ...) is the address registered once at each
+  sign-in provider (see [Set up sign-in](../guides/set-up-sign-in.md)); changing `APP_URL` means changing it at each provider.
 
 ## Behind a load balancer
 
@@ -51,7 +56,11 @@ whoever calls, which lets anyone who can reach the API directly fake their addre
 is reachable through the proxy alone. Leave it empty when nothing sits in front of the API. The billing webhook's
 limiter counts the requests it refuses by address too, so behind a proxy it needs `TRUSTED_PROXIES` as well. The public page's read limiter (`public_page.reads_per_minute`) counts per workspace, not per
 visitor, since the frontend's server reads for all of them from one address: limit each visitor at the edge (Caddy, Cloudflare or
-your proxy).
+your proxy). The lookup of a workspace, `GET /api/v1/tenant`, counts per workspace and address (`tenancy.current_workspace_lookups_per_ip_per_minute`,
+120 a minute): never per workspace alone, which anyone could use up with its slug, and the frontend's server holds its own lookups down by
+remembering each workspace's answer for 5 seconds (`NUXT_TENANT_ANSWER_TTL_MS`). A lookup that names no workspace the API could have counts
+per address (`tenancy.current_tenant_lookups_per_minute`, 60), and so do the lookups that find none (`tenancy.current_missing_workspace_lookups_per_minute`,
+30), which behind a proxy needs `TRUSTED_PROXIES` as well.
 
 ## Database
 
@@ -186,7 +195,7 @@ your proxy).
 - [ ] Exactly one scheduler: a cron entry for `schedule:run` every minute, or one `schedule:work` process.
   See [Queues and the scheduler](queues-and-scheduler.md).
 - [ ] Realtime: `BROADCAST_CONNECTION`, the three `REVERB_APP_*` keys made for this install, `reverb:start` running and
-  behind TLS, `NUXT_SECURITY_REALTIME_URL`, `REVERB_ALLOWED_ORIGINS` set to your root domain and its workspaces (`example.com,*.example.com`, never `*`), Reverb's rate
+  behind TLS, `NUXT_SECURITY_REALTIME_URL`, `REVERB_ALLOWED_ORIGINS` left unset (it then accepts your root domain and its workspaces, `example.com,*.example.com`) or set to your own list, never `*`, Reverb's rate
   limiting on (`REVERB_APP_RATE_LIMITING_ENABLED=true`, `REVERB_APP_RATE_LIMIT_TERMINATE=true`) and a queue worker, which
   publishes the changes (see [Realtime](realtime.md)); or `BROADCAST_CONNECTION=null`.
 - [ ] Your load balancer's health check calls `GET /up`, which answers on any host.
@@ -207,6 +216,7 @@ php artisan onboarding:verify
 php artisan geocoding:verify
 php artisan platform:verify
 php artisan data:verify
+php artisan storage:verify
 php artisan platform:setup
 php artisan auth:warm-dummy-hash
 php artisan config:cache
@@ -225,11 +235,14 @@ php artisan reverb:restart
 | `geocoding:verify` | fail the deploy on a `GEOCODING_DRIVER` no package registers (a typo, the old `null`: the driver that finds nothing is `none`), which would otherwise stop the first search; warn when production searches the public Nominatim server |
 | `platform:verify` | fail the deploy on a platform setting that cannot work, naming its variable: a `PLATFORM_HOST` a workspace could take, a `PLATFORM_ACCESS_MODE` that is not `open`, `waitlist` or `closed`, an entry of `PLATFORM_BOOTSTRAP_ADMINS` that is not an email, a platform flag a package declares with a mistake; it says who may sign up (the mode chosen in the admin panel, else `PLATFORM_ACCESS_MODE`) and warns when the admin's sign-in checks no captcha |
 | `data:verify` | fail the deploy on a dataset or an action a package declares that cannot work: a key, a permission, a label without its Spanish line or an action that deletes, a dataset whose query breaks (a column or expression its table does not have), or whose table lacks forced row-level security. It builds each dataset's query for no rows, so it reads nothing of any workspace. See [Data](../packages/data.md). |
+| `storage:verify` | when a module keeps private files (fields `file`, `image`, `files` or `images`), warn if the bucket serves them to anyone: it writes a probe under `private/`, asks for it at `ASSETS_URL` with no signature and deletes it. A warning says to turn `r2.dev` off and block `/private/` on the custom domain ([Storage](storage.md#private-files-of-modules)); `--strict` makes it fail the deploy. With no such module it checks nothing. |
 | `platform:setup` | make the first super admins from `PLATFORM_BOOTSTRAP_ADMINS` while the platform has none; once it has one it does nothing, and two at once take turns under a lock. An email on the list with no account yet only gets a warning, so the first deploy of a new install goes on: it becomes a super admin on the next deploy after it signs up. It fails on an empty list or a value that is not an email. It connects as the schema owner, like `plans:sync`. See [Set up the first super admin](../guides/set-up-the-first-super-admin.md). |
 | `auth:warm-dummy-hash` | make the hash unknown-email logins are checked against, so their timing matches from the first request |
 | `config:cache` | the kit reads `env()` only in `backend/config`, so the config can be cached |
 | `queue:restart` | workers pick up the new code |
 | `reverb:restart` | the Reverb server picks up the new code (nothing to restart with `BROADCAST_CONNECTION=null`) |
+
+The scheduler runs `domains:check` (every five minutes) with the rest of its tasks, so custom domains add no command to the deploy: the migration, `rbac:sync`, `plans:sync` and `notifications:sync` above already carry their tables, permissions, feature and notices.
 
 `notifications:sync` also writes the event types of Billing. `billing:sync-plans` is not part of every deploy: run it by
 hand when a price of the catalog changes (see [Stripe](stripe.md)).
@@ -321,11 +334,23 @@ bearer design and relies on the Content Security Policy above, which runs no scr
 hashed, and on Vue escaping what it renders. Never render HTML from data (`v-html`) and never add `'unsafe-inline'` to
 `script-src`.
 
+## Caching of the pages
+
+The frontend's server sends `Cache-Control: no-cache` with every page it renders (`layers/core/server/plugins/html-cache.ts`),
+in development too: the browser keeps the page but asks the server before it uses it again, and gets a short `304` when it has not
+changed. The files of the build under `/_nuxt/` have a hash in their name and are sent as `public, max-age=31536000, immutable`.
+Without the first rule a browser (Safari in particular) could reuse, after a deploy, an old page whose files no longer exist, and
+the page would stay loading. If a page does still ask for a file of an old build, Nuxt reloads it once to get the new one
+(`experimental.emitRouteChunkError: "automatic"` in `frontend/nuxt.config.ts`). A route rule that sets its own `Cache-Control` wins,
+and the Caddyfile adds nothing to either header.
+
 ## After the first deploy
 
 - [ ] `https://api.example.com/up` answers 200.
 - [ ] `platform:setup` made the first super admin (see [Set up the first super admin](../guides/set-up-the-first-super-admin.md)),
   and the admin host answers (see [The admin host](admin-host.md#check-it)).
+- [ ] Super admins sign in with two-factor: set it up with your first sign-in on the admin host and keep the recovery codes off the server.
+  If one loses both, `php artisan auth:reset-two-factor <email>` on the server takes it away (see [Auth](../packages/auth.md#two-factor)).
 - [ ] Sign up on `https://example.com/signup`, receive the email, confirm, and land in the new workspace.
 - [ ] A password reset email arrives.
 - [ ] `https://example.com/` shows the landing with your plans and prices, and `https://example.com/sitemap.xml` lists it.

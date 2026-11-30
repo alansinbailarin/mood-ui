@@ -203,6 +203,10 @@ dig +short anything.example.com
 
 Both print `SERVER_IP`.
 
+If you will let workspaces connect their own domains, `domains.example.com` is the name their subdomains point to. The wildcard
+record covers it, as long as it stays **DNS only**: a proxied record would end the customer's TLS at Cloudflare. See
+[Custom domains](../configuration/custom-domains.md).
+
 ## 6. Make a Cloudflare API token for Caddy
 
 Caddy proves it owns the domain, to get the wildcard certificate, by writing a DNS record through Cloudflare.
@@ -454,6 +458,13 @@ docker system df
 
 The rest of the post-deploy list is in [After the first deploy](../configuration/production.md#after-the-first-deploy).
 
+### Custom domains (optional)
+
+To let a workspace serve its page and panel at its own domain, set `DOMAINS_SERVER_IP` (and `DOMAINS_SERVER_IPV6`) in
+`deploy/.env`, run `up -d` again, and turn **Custom domains** on in the admin's Flags. Ports 80 and 443 must both be open: the
+certificates of those domains are issued on the first request. Steps, DNS and troubleshooting:
+[Custom domains](../configuration/custom-domains.md).
+
 ## 13. Update
 
 Send the new code the same way, build and start again:
@@ -491,6 +502,11 @@ ACCEPT rules above its "Block all traffic" rule. Then `docker compose ... ps` an
 **The certificate is not issued, or the browser shows a TLS error on a subdomain of the root.** The Cloudflare token must be
 valid for the zone (step 6), `CADDY_TLS=cloudflare`, and the records must be DNS only. A proxied wildcard under a subdomain root
 (`*.demo.example.com`) is not covered by Cloudflare's free certificate and breaks TLS.
+
+**A customer's own domain shows a certificate warning, or Caddy logs that on-demand TLS was not allowed.** Caddy asks the backend
+before it issues a certificate, and the backend says yes only for a domain that is active (its records right), whose workspace
+is not suspended, with the **Custom domains** flag on. Check ports 80 and 443 are open and read `docker compose ... logs caddy`.
+The table in [Custom domains](../configuration/custom-domains.md#troubleshooting) goes through each cause.
 
 **The websocket check returns `500`.** You used HTTP/2. Add `--http1.1`.
 

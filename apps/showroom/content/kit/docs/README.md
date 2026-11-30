@@ -1,12 +1,12 @@
 # Mood Kit documentation
 
 These pages cover Mood Kit as it ships today: a Laravel 13 API in `backend/` and a Nuxt 4 frontend in
-`frontend/`, with workspaces on subdomains, sign-in, roles and permissions, an audit trail, self-service signup (with a
+`frontend/`, with workspaces on subdomains or on their own domains, sign-in, roles and permissions, an audit trail, self-service signup (with a
 waitlist and invitations), plans and billing through Stripe, a team, branches and clients, workspace settings and brand,
-notifications, the global search, the dashboard's home and the platform's admin panel. That is twenty backend packages
+notifications, the global search, the dashboard's home and the platform's admin panel. That is twenty-one backend packages
 (Support, Tenancy, Auth, Rbac, Audit, Signup, Settings, Plans, Billing, Notifications, Onboarding, Team, Branches, Clients,
-Geocoding, Search, Data, Dashboard, Platform and PublicPage, plus Projects, the example module) and eighteen frontend layers (`core`, `marketing` for the landing, and one for each package but Support, Audit
-and Geocoding). Start with [Getting started](getting-started.md) if you have not run the kit yet.
+Geocoding, Search, Data, Dashboard, Platform, PublicPage and Domains, plus Projects, the example module) and twenty frontend layers (`core`, `marketing` for the landing, and one for each package but Support, Audit,
+Geocoding and Data). Start with [Getting started](getting-started.md) if you have not run the kit yet.
 
 For the rules the code itself follows (layers, boundaries, what each gate checks), read
 [`AGENTS.md`](../AGENTS.md) at the repo root. These pages describe what the kit does and how to use and
@@ -63,6 +63,7 @@ Each backend package, with the frontend layer that pairs with it.
   an optional index outside Postgres.
 - [Data](packages/data.md): what a module declares as readable and doable: its datasets and its actions, as metadata, checked on every deploy.
 - [PublicPage](packages/public-page.md) and the `public-page` layer: the public page at the root of each workspace, built from blocks.
+- [Domains](packages/domains.md) and the `domains` layer: a workspace's own domain, its DNS checks and the certificate question.
 - [Dashboard](packages/dashboard.md): the home's cards: the widgets each package declares, with the permission and the plan
   feature each needs, and the route that works them out.
 - [Frontend](frontend.md): the Nuxt layers, `core`, calling the API, hooks, design rules, i18n and visual
@@ -73,6 +74,8 @@ Each backend package, with the frontend layer that pairs with it.
 - [The `.env` file](configuration/environment.md): the one env file, the Postgres roles, ports, and every
   setting the kit adds.
 - [Domains](configuration/domains.md): the root domain, wildcard DNS, `*.localhost` and the frontend URL.
+- [Custom domains](configuration/custom-domains.md): a workspace at its own domain: the server's address, DNS, certificates on
+  demand, what the platform refuses and troubleshooting.
 - [Storage](configuration/storage.md): uploaded files in an S3 bucket, MinIO locally and Cloudflare R2 in
   production.
 - [Stripe](configuration/stripe.md): a sandbox, the products and prices, the webhook, the Customer Portal, testing with the
@@ -97,7 +100,10 @@ Each backend package, with the frontend layer that pairs with it.
 
 - [Deploy to a VPS](guides/deploy-to-a-vps.md): from an empty server to a running install: firewall, server setup,
   DNS, certificate, R2, mail, build and verify, with `deploy/server-setup.sh` and `deploy/make-env`.
-- [Build a module](guides/build-a-module.md): `kit:make-module` and what it already registers
+- [Build a module](guides/build-a-module.md): `kit:make-module` with your fields (guided, options or JSON), languages, the list's toolbar and what it already registers
+- [Add fields to a module](guides/add-fields-to-a-module.md): `kit:make-field` adds fields to a generated module (or to an unedited template one) with a migration of its own, a diff to confirm and a fallback to paste by hand
+- [Remove a module](guides/remove-a-module.md): `kit:remove-module` takes out a module that `kit:make-module` made (with fields or with the template's), and writes the migration that drops its data (not run)
+- [Install the AI add-on](guides/install-the-ai-add-on.md): `kit:add-on ai` installs, updates and removes the paid Mood Kit AI add-on with its own license key, and rolls back on a failure
 - [Add a permission and a menu entry](guides/add-a-permission-and-menu-entry.md)
 - [Add a role template](guides/add-a-role-template.md)
 - [Add a settings group](guides/add-a-settings-group.md)
@@ -109,6 +115,7 @@ Each backend package, with the frontend layer that pairs with it.
 - [Brand the platform](guides/brand-the-platform.md)
 - [Edit the landing](guides/edit-the-landing.md)
 - [Control who signs up](guides/control-who-signs-up.md)
+- [Set up sign-in](guides/set-up-sign-in.md): the platform's ways of signing in, and switching the code by email on
 - [Set up the first super admin](guides/set-up-the-first-super-admin.md)
 - [Impersonate a member](guides/impersonate-a-member.md)
 - [Run a public demo](guides/run-a-public-demo.md)
@@ -118,6 +125,7 @@ Each backend package, with the frontend layer that pairs with it.
 - [Show a notification in the app](guides/show-a-notification-in-the-app.md)
 - [Add a digest contributor](guides/add-a-digest-contributor.md)
 - [Add an onboarding step](guides/add-an-onboarding-step.md)
+- [Add a guided tour](guides/add-a-tour.md)
 - [Add a workspace template](guides/add-a-workspace-template.md)
 - [Invite your team](guides/invite-your-team.md)
 - [Attach data to members](guides/attach-data-to-members.md)
@@ -126,8 +134,10 @@ Each backend package, with the frontend layer that pairs with it.
 - [Add a portal section](guides/add-a-portal-section.md)
 - [Scope data by branch](guides/scope-data-by-branch.md)
 - [Add a search source](guides/add-a-search-source.md)
+- [Add a relation target](guides/add-a-relation-target.md)
 - [Add a dataset](guides/add-a-dataset.md)
 - [Add an action](guides/add-an-action.md)
+- [Add a platform action](guides/add-a-platform-action.md)
 - [Add a dashboard widget](guides/add-a-dashboard-widget.md)
 - [Add a block to the public page](guides/add-a-public-page-block.md)
 - [Declare open and public routes](guides/declare-open-and-public-routes.md)

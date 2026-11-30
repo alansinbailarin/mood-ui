@@ -21,7 +21,7 @@ visible and recorded session, and some things are out of its reach.
 
 1. On the admin host, Workspaces, open the workspace, then Members, and choose Enter as on the person, with a reason. The
    panel calls `POST /api/v1/platform/workspaces/{id}/impersonations` with `{userId, reason}`.
-2. The answer is a one-time address, `<slug>.<root domain>/handoff?code=...`: the code lives a minute, works once and names
+2. The answer is a one-time address, `<slug>.<root domain>/handoff#code=...`: the code lives a minute, works once and names
    the impersonation on the server. The browser opens it and is signed in as the person.
 3. The session lasts 30 minutes (`auth-kit.impersonation_minutes`), and is never renewed: to go on, enter again, with a
    reason. A banner says who is acting, with Exit, which ends the session and goes back to the workspace on the admin
