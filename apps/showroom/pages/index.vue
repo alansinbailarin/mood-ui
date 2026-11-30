@@ -3,7 +3,7 @@ definePageMeta({ layout: "landing" });
 
 import { navManifest } from "~/utils/nav-manifest";
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
-import { Avatar, AvatarGroup, Badge, Button, Card, Stack, Switch, Tooltip, Typography } from "mood-ui";
+import { Badge, Button, Card, Stack, Switch, Tooltip, Typography } from "mood-ui";
 import {
   ArrowRightIcon,
   SparklesIcon,
@@ -228,14 +228,6 @@ async function copy(value: string, kind: "install" | "usage") {
   }
 }
 
-const teamUsers = [
-  { name: "Olivia", src: "https://i.pravatar.cc/64?img=47" },
-  { name: "Phoenix", src: "https://i.pravatar.cc/64?img=12" },
-  { name: "Lana", src: "https://i.pravatar.cc/64?img=32" },
-  { name: "Demi", src: "https://i.pravatar.cc/64?img=5" },
-  { name: "Candice", src: "https://i.pravatar.cc/64?img=24" },
-];
-
 function navigateToGithub() {
   window.open(
     "https://github.com/alansinbailarin/mood-ui",
@@ -281,22 +273,13 @@ function navigateToGithub() {
         }}</span>
       </div>
 
-      <!-- TOP RIGHT — Avatar group card -->
+      <!-- TOP RIGHT — Components count card -->
       <div
         v-reveal="'scale'"
-        class="hidden md:flex absolute top-0 right-0 lg:right-4 items-center gap-2 bg-card border border-border rounded-2xl shadow-xl p-2 pr-3 rotate-3 hover:rotate-0 transition-transform duration-300"
+        class="hidden md:flex absolute top-0 right-0 lg:right-4 items-center gap-2 bg-card border border-border rounded-2xl shadow-xl px-3 py-2 rotate-3 hover:rotate-0 transition-transform duration-300"
       >
-        <AvatarGroup size="small" radius="large" :max="3">
-          <Avatar
-            v-for="u in teamUsers.slice(0, 3)"
-            :key="u.name"
-            :src="u.src"
-            :alt="u.name"
-            size="small"
-          />
-        </AvatarGroup>
         <span class="text-[11px] font-semibold text-foreground"
-          >320+ {{ t("components") }}</span
+          >{{ totalComponents }}+ {{ t("components") }}</span
         >
       </div>
 
@@ -403,7 +386,7 @@ function navigateToGithub() {
         >
           {{ t("pages.welcome.headline1") }}
           <span
-            class="block font-medium bg-gradient-to-br from-primary via-primary to-accent bg-clip-text text-transparent"
+            class="block font-medium text-primary"
           >
             {{ t("pages.welcome.headline2") }}
           </span>
