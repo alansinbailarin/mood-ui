@@ -33,14 +33,24 @@ the server itself.
 | `describe_package` | `name` | What the package declares, and what its contributor adds |
 | `describe_module` | `name` | A module's fields, relations, flag, permissions and routes |
 
+What depends on the modules or the migration paths (`list_packages`, `describe_package`, `describe_module` and the pending migrations
+of `migrate`) is read by a fresh child, `kit:mcp:fresh` (hidden, for the server only, never in production, read-only), not from what the
+server booted with: a module made or removed in the same session is seen at once. Only what a module's own contributor adds (its tools
+and docs) and the docs index need a restart.
+
+Every answer is held to 24 KB of valid JSON (`kit_mcp.answer_cap`), and one that fits is not touched. One over it is made smaller in this
+order: the longest texts are cut once each (only when the cut saves bytes, marked `[cut: N more bytes]`); the longest lists keep their first
+items and their map says `truncated: true` and `<list>Omitted: N`; a `diff` loses whole files, never half of one, named in `diffLeftOut`;
+and as a last resort the keys that still do not fit are named in `droppedKeys`.
+
 ### Do
 
 | Tool | Input | Answer |
 | ---- | ----- | ------ |
-| `make_module` | `spec` (a JSON object, schema `kit://docs/backend/packages/Support/resources/module-spec.schema.json`) or the options of `kit:make-module` | `{ok, exitCode, created, changed, nextSteps, manual, messages}` |
+| `make_module` | `spec` (a JSON object, schema `kit://docs/backend/packages/Support/resources/module-spec.schema.json`) or the options of `kit:make-module`. `icon` is one of the sidebar's, listed in the schema | `{ok, exitCode, created, changed, nextSteps, manual, messages}`; at most 30 paths in `created` and in `changed`, a longer list summed up by folder (`backend/packages/Invoices/src/Actions/ (16 files)`), and `next` after a refusal (an icon it refuses comes with `closestIcons`) |
 | `make_block` | `name`, `package` | the same |
 | `add_locale` | `code`, `name` | the same |
-| `make_field` | `module`, `spec` (`{fields, groups}`) or the options of `kit:make-field`, then `plan` or `apply` | a plan with the diff, then the same answer |
+| `make_field` | `module`, `spec` (`{fields, groups}`) or the options of `kit:make-field`, then `plan` or `apply` | a plan, then the same answer. The plan lists every file with `added` and `removed` lines and carries the diffs only up to 6 KB (`kit_mcp.plan_diff_bytes`), a file's diff whole or left out; the whole diff is in `diffFile` (under `backend/storage/app/mcp/plans/`) when something was left out |
 | `remove_module` | `name`, then `plan` or `apply` | a plan with what goes, then `{ok, output, next}` |
 | `migrate` | `plan` or `apply` | a plan with the pending migrations and their SQL, then `{ok, output}` |
 
@@ -78,7 +88,7 @@ true` on the apply.
 
 | Tool | Input | Answer |
 | ---- | ----- | ------ |
-| `run_checks` | `kinds` (a list of the kinds below) | `{ok, reports: [{tool, ok, exitCode, failed, failures, truncated, seconds, command}]}` |
+| `run_checks` | `kinds` (a list of the kinds below), `module?` (pint and lint look at that module's folders only) | `{ok, reports: [{tool, ok, exitCode, failed, failures, truncated, seconds, command}]}` |
 | `run_tests` | `suite` (`pest` or `vitest`), `filter?` (a path, or the words of a test's name) | one report, with `ran` (the tests that ran) |
 
 A failure is `{tool, file, line, message, rule}`, `file` from the kit's root, at most 50 per tool with `failed` (how many there are) beside them, never the
@@ -90,7 +100,7 @@ run by hand, and at most ten lines that look like an error.
 | `i18n`, `data`, `rls`, `platform` | `i18n:check`, `data:verify`, `tenancy:verify-rls`, `platform:verify` | the command's lines |
 | `architecture` | Pest's `Architecture` suite | JUnit XML |
 | `phpstan` | `phpstan analyse` | its JSON |
-| `pint` | `pint --test` | its JSON |
+| `pint` | `pint --test --parallel`, with its cache in `backend/storage/app/mcp/cache` | its JSON |
 | `rector` | `rector process --dry-run` | its JSON |
 | `deptrac` | `deptrac analyse`, then `debug:unassigned` | its JSON report and the unassigned classes |
 | `lint` | `nuxt prepare`, then ESLint | its JSON |
@@ -98,14 +108,20 @@ run by hand, and at most ten lines that look like an error.
 | `jscpd` | `jscpd` | its JSON report |
 | `knip` | `knip` | its JSON |
 
+Typical times on a warm machine (the tool's description says them too): `i18n`, `data`, `rls`, `platform` under 1 s; `pint` 1 s (11 s the
+first time, where it was 57 s one process at a time); `deptrac` 3 s; `rector` 4 s; `phpstan` 6 s; `jscpd` 1 s; `knip` 3 s; `lint` 12 s;
+`typecheck` 20 s; `architecture` 30 s. A call answers when its last kind ends.
+
 Timeouts: checks 600 s, tests 1200 s, generators 120 s, and 300 s where Composer runs (`make_module` and the apply of
 `remove_module`). One run at a time in a kit, behind a lock on `backend/storage/app/mcp/run.lock`: a second one waits up to 30 s and
 then says "Another check or generator is running in this kit; try again when it ends." A run that passes its timeout is stopped with everything it started (pnpm's vitest or nuxt included). Output is cut at 2 MiB before it is read.
 
 #### Search
 
-Search is a keyword index in memory, built when the server starts (restart it to see a docs change). A section scores 3 for each
-query word in the page title, 2 in its heading path, plus the logarithm of how often the word appears in the text. There are no
+Search is a keyword index in memory, built when the server starts (restart it to see a docs change). A section scores, for each
+query word, 3 in the page title, 2 in its own heading, 1 in its heading path, plus the logarithm of how often the word appears in
+the text (a plural counts as its singular, and a few words as what the docs say instead: make and build, language and locale). A page
+whose title has every word, a section whose heading has every word, the opening section of a page and a guide score more. There are no
 embeddings and no network.
 
 ## Resources and prompts

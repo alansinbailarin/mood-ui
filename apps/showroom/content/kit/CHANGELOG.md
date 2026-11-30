@@ -21,6 +21,17 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
   changed), `run_checks` and `run_tests` that answer structured failures (file, line, message, rule; at most 50 per tool) instead of
   logs, the commands a package declares in its `composer.json` as tools, and four prompts (`build-a-module`, `add-a-field`,
   `add-a-public-page-block`, `fix-the-checks`). `migrate` only runs on a local database (its host, read and write hosts and `DB_URL` are all checked, and the child that migrates must resolve the same one). A test run that matched nothing is not ok, a timeout stops the whole process tree, and a plan takes its dry run and its fingerprint under one lock. See [mcp](docs/packages/mcp.md).
+- **The MCP server, last fixes.** `remove_module` asks a fresh process who points at a module (one made after the server started is seen);
+  `rules_for` summaries are whole sentences with the label after a separator; plans work on any database (only `migrate` insists on a local
+  one); an answer always fits 24 KB (lists trimmed with `truncated`, a diff loses whole files); `run_checks` with `module` says its `scope`
+  and never lints the whole kit for it; generator messages are kept whole up to 2 KB; a failed child forwards no `.env` value.
+- **The MCP server's walkthrough, fixed.** What an agent did in one long session (make a module, migrate it, remove it) found: the
+  migrate plan and `describe_module` read what the server booted with, so a module made or removed in the session was not seen; they are
+  read by a fresh child (`kit:mcp:fresh`) now, and the migrate plan's SQL shows the `DROP TABLE` of a removal. Answers are capped
+  (a `make_field` plan lists its files with their lines and 6 KB of diffs, a long list of paths is summed up by folder, every answer is
+  cut at 24 KB), a refusal says what to do next, `run_checks` runs pint in parallel with its cache (57 s to 11 s the first time, 1 s
+  after) and takes a `module` to look at its folders only, `search_docs` ranks the guide of a task first, and `make_module` lists the
+  valid icons. A module with a relation no longer fails its own lint, and its page tests no longer expect an Undo button.
 - **A module describes itself to the MCP server.** `kit:make-module` writes `<Plural>Mcp.php` (Projects has one) and a guarded tag in the
   provider, so `describe_module` answers the module's fields with their labels, types and enum values (`source: declared`).
   `kit:make-field` adds a line for each new field, and `kit:make-field <Module> --describe` gives it to a module made before, with no
