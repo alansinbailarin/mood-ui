@@ -257,7 +257,7 @@ describe("landing", () => {
 describe("pricing", () => {
   it("has the three plans at their prices, copy in both languages for plans and terms, and no em or en dashes", () => {
     expect(KIT_PLANS.map((p) => [p.id, p.price])).toEqual([["individual", 99], ["team", 349], ["company", 799]]);
-    expect(KIT_PLANS[0].was).toBe(149);
+    expect(KIT_PLANS[0]?.was).toBe(149);
     for (const l of ["en", "es"]) {
       const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
       const pricing = kit.landing.pricing;
