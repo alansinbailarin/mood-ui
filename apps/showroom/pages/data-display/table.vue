@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { Badge, Button, Table, Typography } from "mood-ui";
+import { Badge, Button, Table, TablePagination, Typography } from "mood-ui";
 import { useI18n } from "vue-i18n";
 import ComponentDoc from "~/components/ComponentDoc.vue";
 import ComponentPreview from "~/components/ComponentPreview.vue";
@@ -240,6 +240,11 @@ const paginationRows: Person[] = [
 const selected = ref<(string | number)[]>([]);
 const toolbarSelected = ref<(string | number)[]>([1]);
 const paginationState = ref({ page: 1, pageSize: 3, total: 6 });
+const compactState = ref({ page: 1, pageSize: 25, total: 74 });
+const compactCode = `<!-- Compact below 520px of its own width; nothing to configure -->
+<div style="width: 343px">
+  <TablePagination v-model:pagination="state" size="medium" />
+</div>`;
 const loadingDemo = ref(true);
 
 // ── Overview playground state ─────────────────────────────────────────────────
@@ -1257,6 +1262,18 @@ const slotsList = computed<SlotDoc[]>(() => [
             :page-size-options="[3, 6, 10]"
             @update:pagination="paginationState = $event"
           />
+        </div>
+      </ComponentPreview>
+
+      <ComponentPreview
+        :title="t('pages.data-display.table.examples.paginationCompact.title')"
+        :description="t('pages.data-display.table.examples.paginationCompact.desc')"
+        :code="compactCode"
+      >
+        <div class="flex flex-col gap-3 w-full items-start" data-testid="pagination-compact">
+          <div v-for="s in ['xsmall', 'small', 'medium', 'large']" :key="s" class="w-[343px] max-w-full border border-border rounded-md overflow-hidden">
+            <TablePagination :pagination="compactState" :size="s as any" embedded @update:pagination="compactState = $event" />
+          </div>
         </div>
       </ComponentPreview>
 
