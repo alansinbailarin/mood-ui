@@ -157,7 +157,14 @@ function reset() {
   state.value = { ...defaults };
 }
 
-const RAND_COLORS = [
+type NonEmptyList<T> = [T, ...T[]];
+
+/** Random element of a non-empty list (the tuple type rules out `undefined`). */
+function pick<T>(list: NonEmptyList<T>): T {
+  return list[Math.floor(Math.random() * list.length)] ?? list[0];
+}
+
+const RAND_COLORS: NonEmptyList<string> = [
   "#6366f1",
   "#ec4899",
   "#10b981",
@@ -169,10 +176,10 @@ const RAND_COLORS = [
   "#f97316",
   "#d946ef",
 ];
-const RAND_RADII: ModoRadius[] = ["none", "small", "medium", "large", "full"];
-const RAND_HALOS: ModoHalo[] = ["tinted", "neutral"];
-const RAND_SIZES: ModoSize[] = ["xsmall", "small", "medium", "large"];
-const RAND_SURFACES: DarkSurfacePreset[] = [
+const RAND_RADII: NonEmptyList<ModoRadius> = ["none", "small", "medium", "large", "full"];
+const RAND_HALOS: NonEmptyList<ModoHalo> = ["tinted", "neutral"];
+const RAND_SIZES: NonEmptyList<ModoSize> = ["xsmall", "small", "medium", "large"];
+const RAND_SURFACES: NonEmptyList<DarkSurfacePreset> = [
   "default",
   "navy",
   "zinc",
@@ -182,17 +189,16 @@ const RAND_SURFACES: DarkSurfacePreset[] = [
 ];
 
 function random() {
-  const hex = RAND_COLORS[Math.floor(Math.random() * RAND_COLORS.length)];
+  const hex = pick(RAND_COLORS);
   state.value = {
     ...state.value,
-    radius: RAND_RADII[Math.floor(Math.random() * RAND_RADII.length)],
-    size: RAND_SIZES[Math.floor(Math.random() * RAND_SIZES.length)],
-    halo: RAND_HALOS[Math.floor(Math.random() * RAND_HALOS.length)],
+    radius: pick(RAND_RADII),
+    size: pick(RAND_SIZES),
+    halo: pick(RAND_HALOS),
     primaryHex: hex,
     accentHex: hex,
     baseIntensity: Math.floor(Math.random() * 22),
-    darkSurface:
-      RAND_SURFACES[Math.floor(Math.random() * RAND_SURFACES.length)],
+    darkSurface: pick(RAND_SURFACES),
   };
 }
 

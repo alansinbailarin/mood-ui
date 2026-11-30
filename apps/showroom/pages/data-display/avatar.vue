@@ -82,7 +82,7 @@ const typesCode = `export interface Avatar {
   src?: string;
   alt?: string;
   initials?: string;
-  size?: 'xs' | 'small' | 'medium' | 'large' | 'xl';
+  size?: 'xsmall' | 'small' | 'medium' | 'large' | 'xl';
   radius?: 'none' | 'small' | 'medium' | 'large' | 'full';
   status?: 'online' | 'offline' | 'away' | 'busy';
   bordered?: boolean;
@@ -146,7 +146,7 @@ import { Avatar } from 'mood-ui';
 <\/script>
 
 <template>
-  <Avatar src="https://i.pravatar.cc/80?img=4" size="xs"     />
+  <Avatar src="https://i.pravatar.cc/80?img=4" size="xsmall"     />
   <Avatar src="https://i.pravatar.cc/80?img=4" size="small"  />
   <Avatar src="https://i.pravatar.cc/80?img=4" size="medium" />
   <Avatar src="https://i.pravatar.cc/80?img=4" size="large"  />
@@ -183,7 +183,7 @@ const propsList = computed<PropDoc[]>(() => [
   },
   {
     name: "size",
-    type: "'xs' | 'small' | 'medium' | 'large' | 'xl'",
+    type: "'xsmall' | 'small' | 'medium' | 'large' | 'xl'",
     default: "'medium'",
     description: t("pages.data-display.avatar.props.size"),
   },
@@ -362,7 +362,7 @@ const propsList = computed<PropDoc[]>(() => [
         :description="t('pages.data-display.avatar.examples.sizes.desc')"
         :code="sizesCode"
       >
-        <Avatar src="https://i.pravatar.cc/80?img=4" size="xs" />
+        <Avatar src="https://i.pravatar.cc/80?img=4" size="xsmall" />
         <Avatar src="https://i.pravatar.cc/80?img=4" size="small" />
         <Avatar src="https://i.pravatar.cc/80?img=4" size="medium" />
         <Avatar src="https://i.pravatar.cc/80?img=4" size="large" />

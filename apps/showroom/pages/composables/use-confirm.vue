@@ -104,6 +104,33 @@ const overviewCode = computed(() => {
   return lines.filter(Boolean).join("\n");
 });
 
+const typesCode = `export type ConfirmColor =
+  | 'default' | 'primary' | 'danger' | 'warning' | 'success';
+
+export interface ConfirmInput {
+  title?: string;
+  description?: string;
+  icon?: Component;
+  hideIcon?: boolean;
+  /** @default 'Confirm' */
+  confirmLabel?: string;
+  /** @default 'Cancel' */
+  cancelLabel?: string;
+  /** @default 'primary' */
+  color?: ConfirmColor;
+  /** @default 'small' */
+  size?: ModalSize;
+  radius?: 'none' | 'small' | 'medium' | 'large' | 'full';
+  /** Hide the cancel button (alert dialog). @default false */
+  hideCancel?: boolean;
+  /** Allow dismiss via overlay click / Escape. @default true */
+  dismissable?: boolean;
+  /** @default true */
+  autoFocusConfirm?: boolean;
+}
+
+function confirm(input?: ConfirmInput | string): Promise<boolean>;`;
+
 const basicCode = `import { useConfirm } from 'mood-ui';
 const confirm = useConfirm();
 

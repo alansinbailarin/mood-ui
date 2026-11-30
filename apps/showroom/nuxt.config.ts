@@ -1,4 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
+// nuxt-schema-org@6 ships `dist/schema.d.mts` but its `exports["./schema"]`
+// entry has no `types` condition, so bundler resolution cannot find it. The
+// runtime import is correct; only the type lookup is wrong upstream.
+// @ts-expect-error missing `types` condition in nuxt-schema-org exports map
 import { defineOrganization } from "nuxt-schema-org/schema";
 import { kitDocRoutes } from "./utils/kit-nav";
 import { KIT_LANDING, KIT_TERMS } from "./utils/kit-docs";
@@ -90,7 +94,6 @@ export default defineNuxtConfig({
       },
     ],
     defaultLocale: "en",
-    lazy: true,
     langDir: "locales/",
     // English stays unprefixed at "/"; Spanish is served under "/es". This is
     // what makes the (already complete) Spanish content separately indexable.

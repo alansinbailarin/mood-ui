@@ -2,13 +2,13 @@
 import { ref, computed, watch, onMounted, shallowRef } from 'vue';
 import { CodeBracketIcon, EyeIcon, ClipboardDocumentIcon, CheckIcon } from '@heroicons/vue/24/outline';
 import { Card, Tooltip, useColorMode } from 'mood-ui';
-import { getHighlighter, type BundledLanguage } from '~/composables/useHighlighter';
+import { getHighlighter, type CodeLanguage } from '~/composables/useHighlighter';
 
 const props = withDefaults(defineProps<{
     /** Source code to display in the Code tab. If absent, only Preview is shown. */
     code?: string;
     /** Shiki language id. */
-    lang?: BundledLanguage;
+    lang?: CodeLanguage;
     /** Initial active tab. */
     initial?: 'preview' | 'code';
     /** Hide the tab switcher (used for code-only blocks). */

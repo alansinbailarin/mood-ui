@@ -7,7 +7,7 @@ import ComponentPreview from "~/components/ComponentPreview.vue";
 import CodePreview from "~/components/CodePreview.vue";
 
 
-import type { CalendarEvent } from "../../../interfaces/data-display/calendar/MonthView.interface";
+import type { CalendarEvent } from "mood-ui";
 import type { PropDoc, EmitDoc } from "~/types/component-doc";
 import A11yDoc from "~/components/A11yDoc.vue";
 import type {

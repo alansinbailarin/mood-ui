@@ -8,7 +8,7 @@ import CodePreview from "~/components/CodePreview.vue";
 
 
 import type { PropDoc, EmitDoc } from "~/types/component-doc";
-import type { SelectOption } from "../../../interfaces/forms/Select.interface";
+import type { SelectOption } from "mood-ui";
 import A11yDoc from "~/components/A11yDoc.vue";
 import type {
   A11yKeyboardRow,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { Badge, Button, Table, TablePagination, Typography } from "mood-ui";
+import type { TablePaginationState } from "mood-ui";
 import { useI18n } from "vue-i18n";
 import ComponentDoc from "~/components/ComponentDoc.vue";
 import ComponentPreview from "~/components/ComponentPreview.vue";
@@ -239,8 +240,8 @@ const paginationRows: Person[] = [
 
 const selected = ref<(string | number)[]>([]);
 const toolbarSelected = ref<(string | number)[]>([1]);
-const paginationState = ref({ page: 1, pageSize: 3, total: 6 });
-const compactState = ref({ page: 1, pageSize: 25, total: 74 });
+const paginationState = ref<TablePaginationState>({ page: 1, pageSize: 3, total: 6 });
+const compactState = ref<TablePaginationState>({ page: 1, pageSize: 25, total: 74 });
 const compactCode = `<!-- Compact below 520px of its own width; nothing to configure -->
 <div style="width: 343px">
   <TablePagination v-model:pagination="state" size="medium" />

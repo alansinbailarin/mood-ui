@@ -146,7 +146,7 @@ const apiList = computed<PropDoc[]>(() => [
             placeholder="Type something…"
           />
           <div class="flex items-center gap-2">
-            <Badge color="default" variant="soft">
+            <Badge color="default" variant="subtle">
               {{ t('pages.composables.useLocalStorage.overview.stored') }}: {{ name }}
             </Badge>
             <Button size="small" variant="ghost" @click="name = 'mood-ui'">

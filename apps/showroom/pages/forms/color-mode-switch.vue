@@ -15,7 +15,7 @@ import type {
 import TbPills from "~/components/toolbar/TbPills.vue";
 import TbToggle from "~/components/toolbar/TbToggle.vue";
 import TbSep from "~/components/toolbar/TbSep.vue";
-import type { ModoTheme } from "../../../config/ModoConfig";
+import type { ModoTheme } from "mood-ui";
 
 const { t } = useI18n();
 

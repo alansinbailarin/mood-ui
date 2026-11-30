@@ -3,7 +3,7 @@
  * Lazy-loaded — only the first call to `getHighlighter()` triggers the
  * dynamic import + theme/lang fetches.
  */
-import type { Highlighter, BundledLanguage, BundledTheme } from 'shiki';
+import type { Highlighter, BundledLanguage, BundledTheme, SpecialLanguage } from 'shiki';
 
 let _instance: Highlighter | null = null;
 let _pending: Promise<Highlighter> | null = null;
@@ -27,5 +27,8 @@ export async function getHighlighter(): Promise<Highlighter> {
 
     return _pending;
 }
+
+/** Any language id Shiki can render, including its built-in plain text ids. */
+export type CodeLanguage = BundledLanguage | SpecialLanguage;
 
 export type { BundledLanguage, BundledTheme };

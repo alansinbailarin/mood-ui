@@ -13,7 +13,7 @@ import TbPills from "~/components/toolbar/TbPills.vue";
 import TbDots from "~/components/toolbar/TbDots.vue";
 import TbToggle from "~/components/toolbar/TbToggle.vue";
 import TbSep from "~/components/toolbar/TbSep.vue";
-import type { PropDoc, EmitDoc } from "~/types/component-doc";
+import type { PropDoc, EmitDoc, SlotDoc } from "~/types/component-doc";
 import A11yDoc from "~/components/A11yDoc.vue";
 import type {
   A11yKeyboardRow,

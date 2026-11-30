@@ -42,8 +42,16 @@ const templates: Tpl[] = [
   { id: "settings", icon: Cog6ToothIcon, tone: "danger" },
 ];
 
-const cardStyles = [
-  {
+interface CardStyle {
+  iconClasses: string;
+  patternClasses: string;
+  hoverBorder: string;
+  barClasses: string;
+  barHeights: string[];
+}
+
+const cardStyles: Record<Tpl["tone"], CardStyle> = {
+  primary: {
     // Dashboard — grid lines, primary
     iconClasses:
       "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground",
@@ -53,7 +61,7 @@ const cardStyles = [
     barClasses: "text-primary",
     barHeights: ["h-3", "h-6", "h-4", "h-8", "h-5", "h-7", "h-2"],
   },
-  {
+  success: {
     // Auth — dot matrix, success
     iconClasses:
       "bg-success/10 text-success group-hover:bg-success group-hover:text-white",
@@ -63,7 +71,7 @@ const cardStyles = [
     barClasses: "text-success",
     barHeights: ["h-6", "h-3", "h-7", "h-4", "h-8", "h-2", "h-5"],
   },
-  {
+  warning: {
     // Pricing — diagonal stripes, warning
     iconClasses:
       "bg-warning/10 text-warning group-hover:bg-warning group-hover:text-white",
@@ -73,7 +81,7 @@ const cardStyles = [
     barClasses: "text-warning",
     barHeights: ["h-8", "h-5", "h-7", "h-3", "h-6", "h-4", "h-8"],
   },
-  {
+  danger: {
     // Settings — crosshatch, danger
     iconClasses:
       "bg-danger/10 text-danger group-hover:bg-danger group-hover:text-white",
@@ -83,16 +91,16 @@ const cardStyles = [
     barClasses: "text-danger",
     barHeights: ["h-4", "h-7", "h-3", "h-6", "h-8", "h-5", "h-4"],
   },
-];
+};
 
 const items = computed(() =>
-  templates.map((tpl, i) => ({
+  templates.map((tpl) => ({
     ...tpl,
     body: {
       title: t(`pages.templates.index.items.${tpl.id}.title`),
       desc: t(`pages.templates.index.items.${tpl.id}.desc`),
     },
-    style: cardStyles[i],
+    style: cardStyles[tpl.tone],
   })),
 );
 </script>

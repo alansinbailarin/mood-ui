@@ -184,6 +184,27 @@ const errorSteps = computed(() => [
   { id: "c", label: t("pages.navigation.stepper.errorSteps.confirm") },
 ]);
 
+const typesCode = `export interface StepperStep {
+  id: string | number;
+  label: string;
+  description?: string;
+  icon?: Component;
+  disabled?: boolean;
+  state?: 'pending' | 'active' | 'completed' | 'error';
+}
+
+export interface Stepper {
+  steps: StepperStep[];
+  /** Current active step index (0-based). */
+  current?: number;
+  variant?: 'numbered' | 'dots' | 'progress';
+  orientation?: 'horizontal' | 'vertical';
+  color?: 'default' | 'primary' | 'danger' | 'success' | 'warning';
+  size?: ModoSize;
+  /** Allow clicking completed steps to emit step-click. */
+  clickable?: boolean;
+}`;
+
 const basicCode = `<script setup lang="ts">
 import { ref } from 'vue';
 import { Stepper } from 'mood-ui';
