@@ -12,6 +12,8 @@ export const KIT_PRICE_USD: string | null = "99";
  */
 export const POLAR_TEAM_URL = "";
 export const POLAR_COMPANY_URL = "";
+/** Same for the AI add-on (49.99 USD). TODO: paste its Polar link. While empty the add-on page shows "On sale soon" and no Offer. */
+export const POLAR_AI_URL = "";
 /** The live demo: a full install that resets every day at 04:00 Tijuana time. */
 export const KIT_DEMO_URL = "https://demo.mood-ui.com";
 export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
@@ -111,12 +113,12 @@ export const KIT_TERMS_POINT_IDS = [
 ] as const;
 
 /**
- * Mood Kit AI, the paid add-on. KIT_AI_BUY_URL stays null until the Polar product
- * is published: the page then shows "On sale soon" and no Offer in its structured data.
+ * Mood Kit AI, the paid add-on. KIT_AI_BUY_URL is null until POLAR_AI_URL is filled
+ * with the published Polar product: the page then shows "On sale soon" and no Offer in its structured data.
  */
 export const KIT_AI_PATH = "/kit/add-ons/ai";
-export const KIT_AI_PRICE_USD = "49";
-export const KIT_AI_BUY_URL: string | null = null;
+export const KIT_AI_PRICE_USD = "49.99";
+export const KIT_AI_BUY_URL: string | null = POLAR_AI_URL || null;
 export const KIT_AI_WHAT_IDS = ["answers", "visual", "actions", "memory", "providers", "credits", "admin"] as const;
 export const KIT_AI_STEP_IDS = ["buy", "access", "install", "key"] as const;
 export const KIT_AI_FAQ_IDS = ["kit", "data", "cost", "keys", "isolation", "update", "remove", "refunds"] as const;

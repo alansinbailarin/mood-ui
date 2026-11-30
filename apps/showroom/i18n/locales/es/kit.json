@@ -66,7 +66,7 @@
         },
         "plans": {
           "q": "¿Qué plan necesito?",
-          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Individual. Hasta 5, Equipo. Una empresa con más de 5 desarrolladores, Empresa. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49 USD, se venden aparte y funcionan con cualquiera de ellos."
+          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Individual. Hasta 5, Equipo. Una empresa con más de 5 desarrolladores, Empresa. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49.99 USD, se venden aparte y funcionan con cualquiera de ellos."
         },
         "developers": {
           "q": "¿Cómo agrego a los demás desarrolladores en Equipo o Empresa?",
@@ -144,7 +144,7 @@
         },
         "ai": {
           "title": "Asistente de IA como add-on",
-          "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49 USD",
+          "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49.99 USD",
           "link": "Ver el add-on",
           "alt": "Una pregunta al asistente, su respuesta con barras y una acción con el botón de confirmar resaltado"
         },
@@ -400,12 +400,12 @@
           "repo": "Acceso de lectura al repositorio privado de GitHub",
           "key": "Una clave de licencia"
         },
-        "addons": "Los add-ons se venden aparte y funcionan con cualquier plan. {ai} cuesta 49 USD.",
+        "addons": "Los add-ons se venden aparte y funcionan con cualquier plan. {ai} cuesta 49.99 USD.",
         "addonsLink": "Mood Kit AI"
       },
       "addOns": {
         "title": "Add-ons",
-        "text": "Mood Kit AI agrega un asistente de negocio al dashboard de cada workspace. Es una compra aparte, 49 USD, y se instala con un solo comando.",
+        "text": "Mood Kit AI agrega un asistente de negocio al dashboard de cada workspace. Es una compra aparte, 49.99 USD, y se instala con un solo comando.",
         "cta": "Ver Mood Kit AI"
       }
     },
@@ -438,7 +438,7 @@
       },
       "price": {
         "title": "Precio",
-        "body": "Un solo pago en USD, con el precio que ves al pagar. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Equipo cuesta 349 USD, para hasta 5 desarrolladores. Empresa cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49 USD."
+        "body": "Un solo pago en USD, con el precio que ves al pagar. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Equipo cuesta 349 USD, para hasta 5 desarrolladores. Empresa cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49.99 USD."
       },
       "extra": {
         "title": "Desarrolladores adicionales en Equipo y Empresa",
@@ -472,17 +472,17 @@
     "ai": {
       "seo": {
         "title": "Mood Kit AI: un asistente de negocio para tu SaaS con Mood Kit",
-        "description": "Un add-on de Mood Kit. Cada workspace pregunta con sus palabras y recibe respuestas de sus propios datos, con gráficas, tablas y acciones que confirma antes. 49 USD, un solo pago."
+        "description": "Un add-on de Mood Kit. Cada workspace pregunta con sus palabras y recibe respuestas de sus propios datos, con gráficas, tablas y acciones que confirma antes. 49.99 USD, un solo pago."
       },
       "overline": "Add-on de Mood Kit",
       "breadcrumb": "Add-ons",
       "backToKit": "Volver a Mood Kit",
       "h1": "Tus clientes preguntan. Sus propios datos responden.",
       "lead": "Mood Kit AI pone un asistente en el dashboard de cada workspace. Lee lo que esa persona puede ver, responde con cifras, gráficas y tablas, y propone cambios que la persona confirma antes de que algo se ejecute.",
-      "ctaBuy": "Comprar por 49 USD",
+      "ctaBuy": "Comprar por 49.99 USD",
       "ctaSoon": "A la venta pronto",
       "ctaDocs": "Cómo funciona la instalación",
-      "priceNote": "Un solo pago de 49 USD, que se vende aparte del kit. Funciona con cualquier plan del kit y necesita Mood Kit 0.13.0 o posterior.",
+      "priceNote": "Un solo pago de 49.99 USD, que se vende aparte del kit. Funciona con cualquier plan del kit y necesita Mood Kit 0.13.0 o posterior.",
       "needsKit": "Se instala en un proyecto de Mood Kit y no funciona sin el kit.",
       "whatTitle": "Qué hace",
       "what": {
@@ -549,7 +549,7 @@
         },
         "cost": {
           "q": "¿Cuánto cuesta usarlo?",
-          "a": "Los 49 USD son por el add-on. El uso del modelo lo cobra tu proveedor. Con los modelos pequeños que vienen por defecto estimamos unos 0.003 USD por una pregunta típica, así que mil preguntas salen en unos 3 USD."
+          "a": "Los 49.99 USD son por el add-on. El uso del modelo lo cobra tu proveedor. Con los modelos pequeños que vienen por defecto estimamos unos 0.003 USD por una pregunta típica, así que mil preguntas salen en unos 3 USD."
         },
         "keys": {
           "q": "¿Qué llave usa?",

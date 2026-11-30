@@ -66,7 +66,7 @@
         },
         "plans": {
           "q": "Which plan do I need?",
-          "a": "Count the developers who will work on the kit. One developer, Individual. Up to 5, Team. A company with more than 5 developers, Company. The code, the updates and the number of projects are the same in the three plans. Add-ons such as Mood Kit AI, 49 USD, are sold separately and work with any of them."
+          "a": "Count the developers who will work on the kit. One developer, Individual. Up to 5, Team. A company with more than 5 developers, Company. The code, the updates and the number of projects are the same in the three plans. Add-ons such as Mood Kit AI, 49.99 USD, are sold separately and work with any of them."
         },
         "developers": {
           "q": "How do I add the other developers on Team or Company?",
@@ -144,7 +144,7 @@
         },
         "ai": {
           "title": "An AI assistant add-on",
-          "text": "It answers about each business's data with charts and proposes actions the person confirms, for 49 USD",
+          "text": "It answers about each business's data with charts and proposes actions the person confirms, for 49.99 USD",
           "link": "See the add-on",
           "alt": "A question to the assistant, its answer with bars, and an action with its confirm button highlighted"
         },
@@ -400,12 +400,12 @@
           "repo": "Read access to the private GitHub repository",
           "key": "A license key"
         },
-        "addons": "Add-ons are sold separately and work with any plan. {ai} costs 49 USD.",
+        "addons": "Add-ons are sold separately and work with any plan. {ai} costs 49.99 USD.",
         "addonsLink": "Mood Kit AI"
       },
       "addOns": {
         "title": "Add-ons",
-        "text": "Mood Kit AI adds a business assistant to every workspace's dashboard. It is a separate purchase, 49 USD, and it installs with one command.",
+        "text": "Mood Kit AI adds a business assistant to every workspace's dashboard. It is a separate purchase, 49.99 USD, and it installs with one command.",
         "cta": "See Mood Kit AI"
       }
     },
@@ -438,7 +438,7 @@
       },
       "price": {
         "title": "Price",
-        "body": "One payment in USD, with the price shown at checkout. Individual is 149 USD, or 99 USD with the launch discount for the first 100 buyers, for 1 developer. Team is 349 USD, for up to 5 developers. Company is 799 USD, for unlimited developers in one company, with priority support and an invoice. Add-ons are sold separately and work with any plan: Mood Kit AI is 49 USD."
+        "body": "One payment in USD, with the price shown at checkout. Individual is 149 USD, or 99 USD with the launch discount for the first 100 buyers, for 1 developer. Team is 349 USD, for up to 5 developers. Company is 799 USD, for unlimited developers in one company, with priority support and an invoice. Add-ons are sold separately and work with any plan: Mood Kit AI is 49.99 USD."
       },
       "extra": {
         "title": "Extra developers on Team and Company",
@@ -472,17 +472,17 @@
     "ai": {
       "seo": {
         "title": "Mood Kit AI: a business assistant for your Mood Kit SaaS",
-        "description": "An add-on for Mood Kit. Each workspace asks in plain words and gets answers from its own data, with charts, tables and actions it confirms first. 49 USD, one payment."
+        "description": "An add-on for Mood Kit. Each workspace asks in plain words and gets answers from its own data, with charts, tables and actions it confirms first. 49.99 USD, one payment."
       },
       "overline": "Mood Kit add-on",
       "breadcrumb": "Add-ons",
       "backToKit": "Back to Mood Kit",
       "h1": "Your customers ask. Their own data answers.",
       "lead": "Mood Kit AI puts an assistant on the dashboard of every workspace. It reads what that person is allowed to see, answers with stats, charts and tables, and proposes changes that the person confirms before anything runs.",
-      "ctaBuy": "Buy for 49 USD",
+      "ctaBuy": "Buy for 49.99 USD",
       "ctaSoon": "On sale soon",
       "ctaDocs": "How the install works",
-      "priceNote": "One payment of 49 USD, sold separately from the kit. It works with any kit plan and needs Mood Kit 0.13.0 or later.",
+      "priceNote": "One payment of 49.99 USD, sold separately from the kit. It works with any kit plan and needs Mood Kit 0.13.0 or later.",
       "needsKit": "It installs into a Mood Kit project and does not work without the kit.",
       "whatTitle": "What it does",
       "what": {
@@ -549,7 +549,7 @@
         },
         "cost": {
           "q": "What does it cost to run?",
-          "a": "The 49 USD is for the add-on. The model usage is billed by your provider. With the default small models we estimate about 0.003 USD for a typical question, so a thousand questions come to around 3 USD."
+          "a": "The 49.99 USD is for the add-on. The model usage is billed by your provider. With the default small models we estimate about 0.003 USD for a typical question, so a thousand questions come to around 3 USD."
         },
         "keys": {
           "q": "Whose key does it use?",

@@ -13,9 +13,9 @@ function strings(value: unknown): string[] {
 }
 
 describe("the add-on page", () => {
-  it("lives at /kit/add-ons/ai and shows the 49 USD price", () => {
+  it("lives at /kit/add-ons/ai and shows the 49.99 USD price", () => {
     expect(KIT_AI_PATH).toBe("/kit/add-ons/ai");
-    expect(KIT_AI_PRICE_USD).toBe("49");
+    expect(KIT_AI_PRICE_USD).toBe("49.99");
   });
 
   it("has no buy link until the product exists, and then only a Polar link", () => {
@@ -46,7 +46,7 @@ describe("the add-on page", () => {
   it("states the same price and the same minimum kit in both languages", () => {
     for (const code of ["en", "es"]) {
       const ai = locale(code).kit.ai;
-      expect(ai.ctaBuy).toContain("49 USD");
+      expect(ai.ctaBuy).toContain("49.99 USD");
       expect(ai.priceNote).toContain("0.13.0");
     }
   });
