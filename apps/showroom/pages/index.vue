@@ -30,6 +30,8 @@ import { CheckBadgeIcon } from "@heroicons/vue/24/solid";
 
 
 import { useI18n } from "vue-i18n";
+import { KIT_LAUNCH_ANNOUNCEMENT } from "~/utils/kit-config";
+import { KIT_BASE, KIT_LANDING } from "~/utils/kit-docs";
 import { vReveal, vRevealChildren } from "~/composables/useScrollReveal";
 const go = useEntryNav();
 const { t } = useI18n();
@@ -370,7 +372,22 @@ function navigateToGithub() {
         v-reveal
         class="relative z-10 flex flex-col items-center text-center gap-6 max-w-3xl mx-auto pt-8 lg:pt-4"
       >
+        <NuxtLink
+          v-if="KIT_LAUNCH_ANNOUNCEMENT"
+          :to="localePath(KIT_BASE)"
+          class="max-w-full rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Badge
+            color="primary"
+            variant="outline"
+            class="max-w-full !h-auto !px-3 !py-1.5 text-xs leading-snug text-left whitespace-normal hover:bg-primary-subtle"
+          >
+            {{ t("pages.welcome.kitLaunch.pill") }}
+            <ArrowRightIcon class="size-3.5 shrink-0" />
+          </Badge>
+        </NuxtLink>
         <a
+          v-else
           href="https://github.com/alansinbailarin/mood-ui"
           target="_blank"
           rel="noopener"
@@ -412,6 +429,28 @@ function navigateToGithub() {
           >
             {{ t("pages.welcome.ctaGithub") }}
           </Button>
+        </div>
+
+        <div
+          v-if="KIT_LAUNCH_ANNOUNCEMENT"
+          class="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-1 -mt-2 text-sm"
+        >
+          <Button
+            as="a"
+            :href="localePath(KIT_BASE)"
+            variant="text"
+            color="default"
+            size="small"
+            :label="t('pages.welcome.kitLaunch.docs')"
+          />
+          <Button
+            as="a"
+            :href="localePath(KIT_LANDING)"
+            variant="text"
+            color="default"
+            size="small"
+            :label="t('pages.welcome.kitLaunch.landing')"
+          />
         </div>
 
         <!-- GitHub Sponsors -->

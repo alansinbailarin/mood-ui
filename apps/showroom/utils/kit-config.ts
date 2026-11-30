@@ -120,3 +120,9 @@ export const KIT_AI_BUY_URL: string | null = null;
 export const KIT_AI_WHAT_IDS = ["answers", "visual", "actions", "memory", "providers", "credits", "admin"] as const;
 export const KIT_AI_STEP_IDS = ["buy", "access", "install", "key"] as const;
 export const KIT_AI_FAQ_IDS = ["kit", "data", "cost", "keys", "isolation", "update", "remove", "refunds"] as const;
+
+/**
+ * Launch switch. While true, the home hero announces Mood Kit with a pill above
+ * the headline and two quiet links (docs, landing). Set it to false to hide both.
+ */
+export const KIT_LAUNCH_ANNOUNCEMENT = true;
