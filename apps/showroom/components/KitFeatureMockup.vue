@@ -276,7 +276,7 @@ const CLIENTS = [
           </div>
           <div class="m-row m-tool" style="--d: 2100ms">
             <span class="t-m m-mono">run_checks</span><span class="t-b m-cut">{{ m("checked") }}</span>
-            <Badge color="primary" variant="solid" size="xsmall" class="m-acc">{{ m("passed") }}</Badge>
+            <Badge color="primary" variant="solid" size="xsmall" class="m-pop">{{ m("passed") }}</Badge>
           </div>
         </div>
       </template>
@@ -537,7 +537,7 @@ const CLIENTS = [
 /* Agent: the request lands, then each tool of the kit is called and the checks pass */
 .kit-stage[data-play] .m-prompt { animation: k-rise 400ms var(--k-ease) 200ms backwards; }
 .kit-stage[data-play] .m-tool { animation: k-rise 350ms var(--k-ease) var(--d) backwards; }
-.kit-stage[data-play] .m-tool .m-acc { animation: k-pop 350ms var(--k-ease) calc(var(--d) + 300ms) backwards; }
+.kit-stage[data-play] .m-tool .m-pop { animation: k-pop 350ms var(--k-ease) calc(var(--d) + 300ms) backwards; }
 
 /* Admin: the workspaces list in, then the "signed in as" banner slides in */
 .kit-stage[data-play] .kit-in--admin .m-main .m-trow:nth-child(n + 3) { animation: k-rise 300ms var(--k-ease) backwards; }

@@ -54,7 +54,7 @@
         },
         "agents": {
           "q": "Can I build on it with Claude Code or Cursor?",
-          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. php artisan kit:mcp:install connects Claude Code, Cursor, VS Code, Codex or Windsurf to a local server with the kit's docs, generators and checks. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
+          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. php artisan kit:mcp:install connects Claude Code, Cursor, VS Code and Codex to a local server with the kit's docs, generators and checks. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
         },
         "demo": {
           "q": "Is there a demo?",
@@ -168,7 +168,7 @@
         },
         "agent": {
           "title": "Works with your coding agent",
-          "text": "Claude Code, Cursor and Copilot read the kit's rules, build with its generators and run its checks through one local MCP server on your machine. What they write has to pass the same gates yours does",
+          "text": "Claude Code, Cursor, VS Code and Codex read the kit's rules, build with its generators and run its checks through one local MCP server on your machine. What they write has to pass the same gates yours does",
           "link": "Connect your agent",
           "alt": "A coding agent makes an appointments module, migrates it and runs the checks, which pass"
         },

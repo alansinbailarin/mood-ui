@@ -234,6 +234,10 @@ describe("landing", () => {
       expect(card.title && card.text && card.link && card.alt, l).toBeTruthy();
       expect(Object.keys(kit.landing.mock.agent), l).toEqual(["you", "prompt", "made", "migrated", "checked", "passed"]);
       expect(JSON.stringify(kit.landing.cards.agent) + JSON.stringify(kit.landing.mock.agent), l).not.toMatch(/[\u2013\u2014]/);
+      // The card and the FAQ name the same four agents.
+      const four = l === "en" ? "Claude Code, Cursor, VS Code and Codex" : "Claude Code, Cursor, VS Code y Codex";
+      expect(card.text, l).toContain(four);
+      expect(kit.landing.faq.agents.a, l).toContain(four);
     }
   });
   it("sends buyers to the Polar checkout, and has Spanish copy for every FAQ", () => {

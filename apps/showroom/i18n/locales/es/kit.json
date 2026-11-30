@@ -54,7 +54,7 @@
         },
         "agents": {
           "q": "¿Puedo construir sobre él con Claude Code o Cursor?",
-          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. Con php artisan kit:mcp:install conectas Claude Code, Cursor, VS Code, Codex o Windsurf a un servidor local con la documentación, los generadores y las revisiones del kit. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
+          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. Con php artisan kit:mcp:install conectas Claude Code, Cursor, VS Code y Codex a un servidor local con la documentación, los generadores y las revisiones del kit. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
         },
         "demo": {
           "q": "¿Hay una demo?",
@@ -168,7 +168,7 @@
         },
         "agent": {
           "title": "Funciona con tu agente de código",
-          "text": "Claude Code, Cursor y Copilot leen las reglas del kit, arman con sus generadores y corren sus revisiones desde un servidor MCP local en tu máquina. Lo que escriben tiene que pasar las mismas pruebas que lo tuyo",
+          "text": "Claude Code, Cursor, VS Code y Codex leen las reglas del kit, arman con sus generadores y corren sus revisiones desde un servidor MCP local en tu máquina. Lo que escriben tiene que pasar las mismas pruebas que lo tuyo",
           "link": "Conecta tu agente",
           "alt": "Un agente de código crea un módulo de citas, lo migra y corre las revisiones, que pasan"
         },
