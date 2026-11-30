@@ -32,6 +32,7 @@ const options = [
 ];
 const text = ref("Value");
 const one = ref<string | number | null>("tj");
+const oneStr = ref<string>("tj");
 const many = ref<(string | number)[]>(["tj", "en"]);
 const num = ref(12);
 const tags = ref(["one", "two"]);
@@ -68,10 +69,10 @@ const err = computed(() => (invalid.value ? "Required" : undefined));
     <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 max-w-6xl" data-testid="sbs-grid">
       <Input v-model="text" label="Input" full-width :error-text="err" :disabled="disabled" />
       <div data-sbs="select"><Select v-model="one" :options="options" label="Select" full-width :error-text="err" :disabled="disabled" /></div>
-      <div data-sbs="combobox"><Combobox v-model="one" :options="options" label="Combobox" full-width :error-text="err" :disabled="disabled" /></div>
+      <div data-sbs="combobox"><Combobox v-model="oneStr" :options="options" label="Combobox" full-width :error-text="err" :disabled="disabled" /></div>
       <div data-sbs="multiselect"><MultiSelect v-model="many" :options="options" label="MultiSelect" full-width :error-text="err" :disabled="disabled" /></div>
       <div data-sbs="morph">
-        <MorphSelect v-model="one" :options="options" label="MorphSelect" full-width :error-text="err" :disabled="disabled">
+        <MorphSelect v-model="oneStr" :options="options" label="MorphSelect" full-width :error-text="err" :disabled="disabled">
           <MorphSelect.Trigger placeholder="Choose" />
           <MorphSelect.Content />
         </MorphSelect>
@@ -95,7 +96,7 @@ const err = computed(() => (invalid.value ? "Required" : undefined));
         <span class="text-caption font-medium">Button outline / MenuButton</span>
         <div class="flex gap-2">
           <Button variant="outline" :disabled="disabled">Outline</Button>
-          <MenuButton :items="[{ label: 'One', value: 1 }]" :disabled="disabled">Menu</MenuButton>
+          <MenuButton :items="[{ label: 'One', id: 1 }]" :disabled="disabled">Menu</MenuButton>
         </div>
       </div>
     </div>
