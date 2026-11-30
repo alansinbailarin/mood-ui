@@ -164,8 +164,14 @@
         "intro": "Every release listed newest first. We follow SemVer.",
         "releases": {
           "v0.15.0": {
-            "title": "Tour: a guided product tour",
+            "title": "Tour, one border for every field, Switcher sizes and table fixes",
             "items": [
+              "Fixed: fields, outline buttons, menu triggers, panels, MorphSelect and the dashed drop zone share one border and one hover border. radius=\"full\" is capped on large surfaces (drop zone, Textarea, Canvas, EmptyState) while inner controls keep the pill.",
+              "Fixed: the inline FileInput has the same height as Input at every size, with its Browse button inset like a trailing control.",
+              "Fixed: Table keeps its empty state in view when it scrolls sideways, and its cells no longer fade from the old surface when the theme switches.",
+              "New: TablePagination turns compact below 520px of its own width, on one line with the page as 1 / 3. Wide layouts are unchanged.",
+              "New: Switcher takes the xsmall, small, medium and large sizes of Button, Input and Select.",
+              "Fixed: the showroom typechecks clean, and the use-calendar, use-confirm and stepper pages show their types block.",
               "Added: Tour, a guided tour for any app. Give it an array of steps and it dims and blurs the page around each target, with a ring and a card that goes below, beside or above it, or pinned to the bottom on a phone.",
               "Added: Esc, arrow keys, Enter and a Tab trap, focus that moves into the card and goes back at the end, and a screen reader announcement for every step.",
               "Added: a card slot, resolveTarget for your own anchors, chrome for fixed headers and sidebars, and the tokens --modo-tour-ring and --modo-tour-z. Words come from the provider locale (new tour namespace in English and Spanish) or the labels prop.",
