@@ -166,16 +166,16 @@
           "v0.15.0": {
             "title": "Tour, un solo borde en los campos, tamaños de Switcher y arreglos de tabla",
             "items": [
-              "Arreglo: campos, botones outline, disparadores de menú, paneles, MorphSelect y la zona de arrastre punteada comparten un borde y un borde en hover. radius=\"full\" se limita en superficies grandes (zona de arrastre, Textarea, Canvas, EmptyState) y los controles internos conservan la píldora.",
-              "Arreglo: el FileInput en línea mide lo mismo que Input en cada tamaño, con su botón Browse metido como un control al final.",
-              "Arreglo: Table mantiene a la vista su estado vacío al desplazarse de lado, y sus celdas ya no se desvanecen desde la superficie anterior al cambiar de tema.",
-              "Nuevo: TablePagination se vuelve compacta bajo 520px de su propio ancho, en una línea con la página como 1 / 3. Los diseños anchos no cambian.",
-              "Nuevo: Switcher acepta los tamaños xsmall, small, medium y large de Button, Input y Select.",
-              "Arreglo: el showroom pasa el typecheck limpio, y las páginas use-calendar, use-confirm y stepper muestran su bloque de tipos.",
               "Nuevo: Tour, un recorrido guiado para cualquier app. Le das una lista de pasos y oscurece y difumina la página alrededor de cada elemento, con un aro y una tarjeta que va debajo, al lado o encima, o fija abajo en un teléfono.",
               "Nuevo: Esc, flechas, Enter y una trampa de Tab, foco que entra en la tarjeta y vuelve al terminar, y un anuncio para lectores de pantalla en cada paso.",
               "Nuevo: un slot card, resolveTarget para tus propios anclajes, chrome para encabezados y barras laterales fijas, y los tokens --modo-tour-ring y --modo-tour-z. Los textos salen del idioma del provider (nuevo namespace tour en inglés y español) o de la prop labels.",
-              "Nuevo: la página de Tour en el showroom. Lo visto y el inicio automático los decide tu app."
+              "Nuevo: la página de Tour en el showroom. Lo visto y el inicio automático los decide tu app.",
+              "Nuevo: TablePagination se vuelve compacta bajo 520px de su propio ancho, en una línea con la página como 1 / 3. Los diseños anchos no cambian.",
+              "Nuevo: Switcher acepta los tamaños xsmall, small, medium y large de Button, Input y Select.",
+              "Corregido: campos, botones outline, disparadores de menú, paneles, MorphSelect y la zona de arrastre punteada comparten un borde y un borde en hover. radius=\"full\" se limita en superficies grandes (zona de arrastre, Textarea, Canvas, EmptyState) y los controles internos conservan la píldora.",
+              "Corregido: el FileInput en línea mide lo mismo que Input en cada tamaño, con su botón Browse metido como un control al final.",
+              "Corregido: Table mantiene a la vista su estado vacío al desplazarse de lado, y sus celdas ya no se desvanecen desde la superficie anterior al cambiar de tema.",
+              "Corregido: el showroom pasa el typecheck limpio, y las páginas use-calendar, use-confirm y stepper muestran su bloque de tipos."
             ]
           },
           "v0.14.1": {
