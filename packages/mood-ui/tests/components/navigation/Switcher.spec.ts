@@ -663,3 +663,50 @@ describe("Switcher (scaffold)", () => {
     wrapper.unmount();
   });
 });
+
+describe("Switcher (size)", () => {
+  const trigger = (props: Record<string, unknown> = {}) =>
+    mount(Switcher, { props: { items, modelValue: "a", ...props } }).get(
+      "[data-modo-switcher-trigger]",
+    );
+
+  it("keeps the original trigger when size is unset", () => {
+    const cls = trigger().classes();
+    expect(cls).toEqual(expect.arrayContaining(["gap-3", "px-3", "py-2"]));
+    expect(cls.some((c) => /^h-(8|9|10|12)$/.test(c))).toBe(false);
+  });
+
+  it.each([
+    ["xsmall", "h-8", "px-2.5"],
+    ["small", "h-9", "px-3"],
+    ["medium", "h-10", "px-3.5"],
+    ["large", "h-12", "px-4"],
+  ] as const)("size=%s uses the shared control tokens", (size, h, px) => {
+    const cls = trigger({ size }).classes();
+    expect(cls).toContain(h);
+    expect(cls).toContain(px);
+    expect(cls).not.toContain("py-2");
+  });
+
+  it("matches Button height at each size", async () => {
+    const Button = (await import("../../../src/components/forms/Button.vue")).default;
+    for (const size of ["xsmall", "small", "medium", "large"] as const) {
+      const b = mount(Button, { props: { size, label: "x" } }).get("button").classes();
+      const sw = trigger({ size }).classes();
+      const bh = b.find((c) => /^h-\d+$/.test(c));
+      expect(sw).toContain(bh);
+    }
+  });
+
+  it("drops the subtitle and sizes the leading icon when sized", () => {
+    const w = mount(Switcher, {
+      props: {
+        size: "small",
+        modelValue: "a",
+        items: [{ ...items[0], icon: HouseStub }],
+      },
+    });
+    expect(w.text()).not.toContain("05064005868");
+    expect(w.get("[data-modo-switcher-lead]").classes()).toContain("w-6");
+  });
+});

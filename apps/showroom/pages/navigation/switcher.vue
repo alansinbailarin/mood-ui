@@ -126,6 +126,21 @@ const compactCode = `<!-- compactTrigger hides the subtitle line -->
   </template>
 </Switcher>`;
 
+const sizeValues = ref<Record<string, string | number | null>>({
+  xsmall: "a",
+  small: "a",
+  medium: "a",
+  large: "a",
+});
+const sizeList = ["xsmall", "small", "medium", "large"] as const;
+const sizeProfile = ref<string | number | null>("ryan");
+const sizeCode = `<!-- Same heights as Button, Input and Select: 32 / 36 / 40 / 48 px.
+     Without size the trigger keeps its original two-line look. -->
+<Switcher v-model="id" :items="branches" size="xsmall" />
+<Switcher v-model="id" :items="branches" size="small" />
+<Switcher v-model="id" :items="branches" size="medium" />
+<Switcher v-model="id" :items="branches" size="large" />`;
+
 const searchableValue = ref<string | number | null>(null);
 const searchableCode = `<Switcher
   v-model="workspaceId"
@@ -178,7 +193,7 @@ const propsList: PropDoc[] = [
   { name: "disabled", type: "boolean", default: "false", description: "Disables the whole switcher." },
   { name: "color", type: "ModoColor", description: "Semantic color. Inherits from ModoProvider." },
   { name: "radius", type: "ModoRadius", description: "Corner radius. Inherits from ModoProvider." },
-  { name: "size", type: "ModoSize", description: "Size scale. Inherits from ModoProvider." },
+  { name: "size", type: "ModoSize", default: "unset", description: "Trigger size (xsmall 32px, small 36px, medium 40px, large 48px, like Button/Input/Select). Unset keeps the two-line trigger; set, it is single-line and hides the subtitle." },
   { name: "ariaLabel", type: "string", default: "locale", description: "Accessible name for the trigger." },
 ];
 
@@ -328,6 +343,21 @@ const slotsList: SlotDoc[] = [
               </button>
             </template>
           </Switcher>
+        </div>
+      </ComponentPreview>
+
+      <ComponentPreview
+        :title="t('pages.navigation.switcher.examples.sizesTitle')"
+        :description="t('pages.navigation.switcher.examples.sizesDesc')"
+        :code="sizeCode"
+        min-height="260px"
+      >
+        <div class="flex flex-col gap-4">
+          <div v-for="sz in sizeList" :key="sz" class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <span class="w-16 text-xs text-muted-foreground">{{ sz }}</span>
+            <Switcher v-model="sizeValues[sz]" :items="branches" :size="sz" />
+            <Switcher v-model="sizeProfile" :items="profiles" :size="sz" />
+          </div>
         </div>
       </ComponentPreview>
 

@@ -16,7 +16,8 @@
       :aria-label="resolvedAriaLabel"
       :disabled="disabled"
       :class="[
-        'inline-flex items-center gap-3 px-3 py-2 text-left transition-colors',
+        'inline-flex items-center text-left transition-colors',
+        triggerSizeClass,
         'border bg-card text-card-foreground border-input hover:border-input-hover',
         'hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
         radiusClass,
@@ -26,29 +27,39 @@
       @click="onTriggerClick"
       @keydown="onTriggerKeydown"
     >
-      <span v-if="activeItem?.avatar" class="shrink-0">
+      <span
+        v-if="activeItem?.avatar"
+        data-modo-switcher-lead
+        :class="['shrink-0', sized ? ['inline-flex items-center justify-center', sized.leadAvatar] : '']"
+      >
         <Avatar
           :src="activeItem.avatar.src"
           :initials="activeItem.avatar.initials"
           :name="activeItem.title"
-          size="small"
+          :size="sized ? 'xsmall' : 'small'"
         />
       </span>
       <span
         v-else-if="activeItem?.icon"
+        data-modo-switcher-lead
         :class="[
-          'shrink-0 inline-flex items-center justify-center w-9 h-9 bg-accent/60 text-foreground',
+          'shrink-0 inline-flex items-center justify-center bg-accent/60 text-foreground',
+          sized ? sized.lead : 'w-9 h-9',
           radiusClass,
         ]"
       >
-        <component :is="activeItem.icon" class="w-5 h-5" aria-hidden="true" />
+        <component
+          :is="activeItem.icon"
+          :class="sized ? sized.leadIcon : 'w-5 h-5'"
+          aria-hidden="true"
+        />
       </span>
       <span class="flex flex-col min-w-0 flex-1">
-        <span class="truncate text-body font-medium">
+        <span :class="['truncate font-medium', sized ? sizeTokens.text : 'text-body']">
           {{ activeItem ? activeItem.title : resolvedPlaceholder }}
         </span>
         <span
-          v-if="!compactTrigger && activeItem?.subtitle"
+          v-if="!sized && !compactTrigger && activeItem?.subtitle"
           class="truncate text-caption text-muted-foreground"
         >
           {{ activeItem.subtitle }}
@@ -56,12 +67,12 @@
       </span>
       <ChevronUpDownIcon
         v-if="chevron === 'updown'"
-        class="w-4 h-4 shrink-0 text-muted-foreground"
+        :class="['shrink-0 text-muted-foreground', sized ? sizeTokens.icon : 'w-4 h-4']"
         aria-hidden="true"
       />
       <ChevronDownIcon
         v-else-if="chevron === 'down'"
-        class="w-4 h-4 shrink-0 text-muted-foreground"
+        :class="['shrink-0 text-muted-foreground', sized ? sizeTokens.icon : 'w-4 h-4']"
         aria-hidden="true"
       />
     </button>
@@ -219,6 +230,7 @@ import PopoverPanel from "../layout/PopoverPanel.vue";
 import Avatar from "../data-display/avatar/Avatar.vue";
 import Skeleton from "../feedback/Skeleton.vue";
 import { usePopover } from "../../composables/usePopover";
+import { SIZE_TOKENS, normalizeSize } from "../../config/sizes";
 import {
   useResolvedRadius,
   useModoLocale,
@@ -296,6 +308,26 @@ const radiusClass = computed(() => {
     default: return "rounded-md";
   }
 });
+
+// Opt-in sizing: without an explicit `size` the trigger keeps its original
+// two-line look (padding-driven height). With one, it becomes a single-line
+// control that shares height / padding / font / icon tokens with Button, Input
+// and Select, and the subtitle is dropped so the line fits the control height.
+const LEADING: Record<string, { lead: string; leadIcon: string; leadAvatar: string }> = {
+  xsmall: { lead: "w-5 h-5", leadIcon: "w-3 h-3", leadAvatar: "[&>div>*]:!w-5 [&>div>*]:!h-5" },
+  small: { lead: "w-6 h-6", leadIcon: "w-3.5 h-3.5", leadAvatar: "[&>div>*]:!w-6 [&>div>*]:!h-6" },
+  medium: { lead: "w-7 h-7", leadIcon: "w-4 h-4", leadAvatar: "[&>div>*]:!w-7 [&>div>*]:!h-7" },
+  large: { lead: "w-8 h-8", leadIcon: "w-5 h-5", leadAvatar: "[&>div>*]:!w-8 [&>div>*]:!h-8" },
+};
+const sizeTokens = computed(() => SIZE_TOKENS[normalizeSize(props.size)]);
+const sized = computed(() =>
+  props.size ? LEADING[normalizeSize(props.size)] : null,
+);
+const triggerSizeClass = computed(() =>
+  sized.value
+    ? `${sizeTokens.value.control} ${sizeTokens.value.padX} ${sizeTokens.value.gap}`
+    : "gap-3 px-3 py-2",
+);
 
 const panelMaxHeightStyle = computed(() => {
   const v = props.panelMaxHeight;

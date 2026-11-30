@@ -353,6 +353,8 @@
           "profileDesc": "Items con avatares, lápiz de edición por item vía #item-trailing, panelTitle y footer agrupado.",
           "compactTitle": "Compacto + trigger personalizado",
           "compactDesc": "Dos variantes lado a lado: compactTrigger=true (oculta subtítulo) y slot #trigger (píldora solo con avatar).",
+          "sizesTitle": "Tamaños",
+          "sizesDesc": "xsmall, small, medium y large comparten las alturas de Button, Input y Select (32, 36, 40, 48 px). Un trigger con tamaño es de una línea, así que el subtítulo se oculta.",
           "searchableTitle": "Con búsqueda",
           "searchableDesc": "Lista larga con filtrado local por título + subtítulo y estado sin resultados."
         },
