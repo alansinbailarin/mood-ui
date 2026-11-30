@@ -507,7 +507,7 @@
         },
         "admin": {
           "title": "A control room for you",
-          "text": "A page for the super admin with providers (each has a Probar button that makes three tiny real calls), routing, a model per plan, usage and cost, and alerts. A platform assistant on the same page answers questions about your own platform."
+          "text": "A page for the super admin with providers (each has a Test button that makes three tiny real calls), routing, a model per plan, usage and cost, and alerts. A platform assistant on the same page answers questions about your own platform."
         }
       },
       "stepsTitle": "How you get it",

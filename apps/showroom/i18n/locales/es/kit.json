@@ -531,7 +531,7 @@
       },
       "installCommand": "php artisan kit:add-on ai",
       "privacyTitle": "Lo que debes saber antes de comprar",
-      "privacy": "Los workspaces siguen separados: ninguna herramienta del asistente recibe un workspace ni una persona, el row level security aplica a cada lectura y cada conversación pertenece a una sola persona. La pregunta y las filas necesarias para responderla van al proveedor de modelos que elijas, así que lee sus términos. Tu llave de licencia se usa una vez para instalar y nunca se guarda. Quitar el add-on deja tu kit como estaba, y tus datos siguen en tu base de datos hasta que tú decidas otra cosa.",
+      "privacy": "Los workspaces siguen separados: ninguna herramienta del asistente recibe un workspace ni una persona, la seguridad a nivel de fila aplica a cada lectura y cada conversación pertenece a una sola persona. La pregunta y las filas necesarias para responderla van al proveedor de modelos que elijas, así que lee sus términos. Tu llave de licencia se usa una vez para instalar y nunca se guarda. Quitar el add-on deja tu kit como estaba, y tus datos siguen en tu base de datos hasta que tú decidas otra cosa.",
       "faqTitle": "Preguntas",
       "faq": {
         "kit": {
