@@ -402,6 +402,11 @@
         },
         "addons": "Los add-ons se venden aparte y funcionan con cualquier plan. {ai} cuesta 49 USD.",
         "addonsLink": "Mood Kit AI"
+      },
+      "addOns": {
+        "title": "Add-ons",
+        "text": "Mood Kit AI agrega un asistente de negocio al dashboard de cada workspace. Es una compra aparte, 49 USD, y se instala con un solo comando.",
+        "cta": "Ver Mood Kit AI"
       }
     },
     "templatesCard": {
@@ -463,6 +468,113 @@
         "title": "Vendedor",
         "body": "El vendedor es mood-ui."
       }
+    },
+    "ai": {
+      "seo": {
+        "title": "Mood Kit AI: un asistente de negocio para tu SaaS con Mood Kit",
+        "description": "Un add-on de Mood Kit. Cada workspace pregunta con sus palabras y recibe respuestas de sus propios datos, con gráficas, tablas y acciones que confirma antes. 49 USD, un solo pago."
+      },
+      "overline": "Add-on de Mood Kit",
+      "breadcrumb": "Add-ons",
+      "backToKit": "Volver a Mood Kit",
+      "h1": "Tus clientes preguntan. Sus propios datos responden.",
+      "lead": "Mood Kit AI pone un asistente en el dashboard de cada workspace. Lee lo que esa persona puede ver, responde con cifras, gráficas y tablas, y propone cambios que la persona confirma antes de que algo se ejecute.",
+      "ctaBuy": "Comprar por 49 USD",
+      "ctaSoon": "A la venta pronto",
+      "ctaDocs": "Cómo funciona la instalación",
+      "priceNote": "Un solo pago de 49 USD, que se vende aparte del kit. Funciona con cualquier plan del kit y necesita Mood Kit 0.13.0 o posterior.",
+      "needsKit": "Se instala en un proyecto de Mood Kit y no funciona sin el kit.",
+      "whatTitle": "Qué hace",
+      "what": {
+        "answers": {
+          "title": "Respuestas desde tus datos",
+          "text": "Clients, Branches, Team y Projects del kit, y cualquier módulo que crees, declaran qué se puede leer. El asistente hace consultas estructuradas sobre esas declaraciones. Nunca escribe SQL."
+        },
+        "visual": {
+          "title": "Respuestas que se leen de un vistazo",
+          "text": "Cifras, gráficas y tablas armadas con las filas que leyó. Cada una tiene un botón para ver los datos exactos que hay detrás y, donde el módulo tiene pantalla de lista, un enlace para abrirla."
+        },
+        "actions": {
+          "title": "Acciones con confirmación",
+          "text": "Puede proponer una acción, por ejemplo crear un registro. Una tarjeta muestra qué va a cambiar. Nada se ejecuta hasta que la persona pulsa confirmar, y una confirmación se ejecuta una sola vez."
+        },
+        "memory": {
+          "title": "Una memoria que puedes ver",
+          "text": "Guarda datos duraderos sobre la persona y sobre el negocio. Las dos listas se ven en los ajustes y se pueden borrar."
+        },
+        "providers": {
+          "title": "Tu modelo, tu llave",
+          "text": "Anthropic, OpenAI, Gemini o cualquier servidor compatible con OpenAI, con respaldo entre modelos. Le pagas al proveedor directamente."
+        },
+        "credits": {
+          "title": "Créditos por plan",
+          "text": "Cada plan recibe una bolsa mensual de créditos. Al llegar al límite el asistente pasa a solo lectura: la gente todavía puede abrir sus conversaciones."
+        },
+        "admin": {
+          "title": "Un panel de control para ti",
+          "text": "Una página para el super admin con proveedores (cada uno con un botón Probar que hace tres llamadas reales muy pequeñas), enrutamiento, un modelo por plan, uso y costo, y alertas. En la misma página, un asistente de plataforma responde preguntas sobre tu propia plataforma."
+        }
+      },
+      "stepsTitle": "Cómo lo consigues",
+      "steps": {
+        "buy": {
+          "title": "Cómprala en Polar",
+          "text": "Recibes una llave de licencia y acceso a un repositorio privado de GitHub."
+        },
+        "access": {
+          "title": "Acepta la invitación",
+          "text": "Conecta la cuenta de GitHub que usaste para el kit y acepta la invitación al repositorio del add-on."
+        },
+        "install": {
+          "title": "Corre un comando",
+          "text": "Valida tu llave, descarga la versión más reciente, verifica su firma, la instala y corre las migraciones."
+        },
+        "key": {
+          "title": "Enciéndelo",
+          "text": "Agrega la llave de un proveedor, activa el asistente en los workspaces que quieras y define los créditos de cada plan."
+        }
+      },
+      "installCommand": "php artisan kit:add-on ai",
+      "privacyTitle": "Lo que debes saber antes de comprar",
+      "privacy": "Los workspaces siguen separados: ninguna herramienta del asistente recibe un workspace ni una persona, el row level security aplica a cada lectura y cada conversación pertenece a una sola persona. La pregunta y las filas necesarias para responderla van al proveedor de modelos que elijas, así que lee sus términos. Tu llave de licencia se usa una vez para instalar y nunca se guarda. Quitar el add-on deja tu kit como estaba, y tus datos siguen en tu base de datos hasta que tú decidas otra cosa.",
+      "faqTitle": "Preguntas",
+      "faq": {
+        "kit": {
+          "q": "¿Necesito el kit?",
+          "a": "Sí. El add-on se instala en un proyecto de Mood Kit, versión 0.13.0 o posterior. Si el tuyo es más antiguo, el comando se detiene antes de escribir nada y dice qué falta."
+        },
+        "data": {
+          "q": "¿A dónde van mis datos?",
+          "a": "Las lecturas ocurren en tu propia base de datos. Para responder, la pregunta y las filas que necesita se envían al proveedor que configuraste. No pasan por nosotros."
+        },
+        "cost": {
+          "q": "¿Cuánto cuesta usarlo?",
+          "a": "Los 49 USD son por el add-on. El uso del modelo lo cobra tu proveedor. Con los modelos pequeños que vienen por defecto estimamos unos 0.003 USD por una pregunta típica, así que mil preguntas salen en unos 3 USD."
+        },
+        "keys": {
+          "q": "¿Qué llave usa?",
+          "a": "La tuya, configurada por el super admin de tu plataforma. Cada plan tiene una bolsa mensual de créditos, así que un workspace no puede gastarse todo."
+        },
+        "isolation": {
+          "q": "¿Un workspace puede ver los datos de otro?",
+          "a": "No. El workspace y la persona salen de la petición con sesión iniciada, y el asistente no tiene forma de nombrar otro. La base de datos aplica row level security, y las pruebas intentan manipular las consultas a propósito."
+        },
+        "update": {
+          "q": "¿Cómo se actualiza?",
+          "a": "Con el mismo comando. Rechaza una versión anterior y se detiene si cambiaste archivos del add-on. Guarda en un respaldo las carpetas que reemplazó."
+        },
+        "remove": {
+          "q": "¿Puedo quitarlo?",
+          "a": "Sí, con el mismo comando y la opción --remove. Tu kit vuelve a como estaba. Los datos se quedan, salvo que pidas también la migración que los borra, que tú lees y corres."
+        },
+        "refunds": {
+          "q": "¿Reembolsos y soporte?",
+          "a": "El add-on se entrega como código fuente mediante acceso al repositorio, igual que el kit, así que aplican los términos de venta del kit. El soporte es por correo a support{'@'}mood-ui.com."
+        }
+      },
+      "closing": "El add-on necesita {kit}. Lee los {terms} antes de pagar.",
+      "closingKit": "Mood Kit (resumen)",
+      "closingTerms": "términos de venta"
     }
   }
 }
