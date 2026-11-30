@@ -89,6 +89,8 @@
   --color-info-foreground:        var(--info-foreground);
   --color-border:                 var(--border);
   --color-input:                  var(--input);
+  /* Hover border of fields and field-like controls (`border-input-hover`). */
+  --color-input-hover:            color-mix(in oklab, var(--input) 70%, var(--foreground) 30%);
   --color-ring:                   var(--ring);
 
   /* Interactive state tokens */
@@ -349,6 +351,7 @@
   --color-info-foreground: var(--info-foreground); 
   --color-border: var(--border); 
   --color-input: var(--input); 
+  --color-input-hover: color-mix(in oklab, var(--input) 70%, var(--foreground) 30%); 
   --color-ring: var(--ring); 
  
   --color-primary-subtle: var(--primary-subtle); 

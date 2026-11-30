@@ -67,7 +67,7 @@ describe("Popover", () => {
     expect(trigger.attributes("aria-haspopup")).toBe("dialog");
     expect(trigger.attributes("aria-expanded")).toBe("false");
     // Native Button outline look, neutralised like DropdownMenu's trigger.
-    expect(trigger.classes()).toContain("!border-border");
+    expect(trigger.classes()).toContain("!border-input");
   });
 
   it("opens on click and labels the panel with the trigger id", async () => {
@@ -155,7 +155,7 @@ describe("Popover", () => {
     const wrapper = mountPopover({ rootProps: { color: "danger" } });
     const classes = wrapper.get("button").classes();
     // danger keeps the destructive outline (no neutral override)
-    expect(classes).not.toContain("!border-border");
+    expect(classes).not.toContain("!border-input");
     expect(classes.some((c) => c.includes("destructive"))).toBe(true);
   });
 

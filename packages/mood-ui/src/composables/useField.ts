@@ -125,6 +125,44 @@ export function useFieldState(
 } 
  
 export type FieldVariant = 'outline' | 'filled' | 'ghost'; 
+
+export type FieldRadiusName = 'none' | 'small' | 'medium' | 'large' | 'full';
+
+/**
+ * What a field's box is, for the radius scale:
+ * - `control`: one row (Input, Select, Date…). `full` is a true pill.
+ * - `grow`: a row that gets taller as it fills (chips in MultiSelect/TagInput).
+ *   `full` is a pill at one row and settles into a rounded rectangle after.
+ * - `surface`: a large box (Textarea, drop zone). `full` is capped at a
+ *   card-like radius: a big pill is never a good shape.
+ */
+export type FieldRadiusKind = 'control' | 'grow' | 'surface';
+
+/** What `radius="full"` becomes for each kind of field box. */
+export const FIELD_FULL_RADIUS_CLASS: Record<FieldRadiusKind, string> = {
+    // `rounded-full` compiles to an effectively-infinite radius which Chrome
+    // clamps differently for box-shadows than for the border, making any ring
+    // render boxy corners. A large *finite* radius is a visually-identical pill.
+    control: 'rounded-[999px]',
+    grow: 'rounded-3xl',
+    surface: 'rounded-2xl',
+};
+
+/** Radius utility of a field box for a `radius` prop value and a box kind. */
+export function fieldRadiusClass(
+    radius: FieldRadiusName,
+    kind: FieldRadiusKind = 'control',
+    fullRadiusClass?: string,
+): string {
+    switch (radius) {
+        case 'none': return 'rounded-none';
+        case 'small': return 'rounded-sm';
+        case 'large': return 'rounded-xl';
+        case 'full': return fullRadiusClass ?? FIELD_FULL_RADIUS_CLASS[kind];
+        case 'medium':
+        default: return 'rounded-md';
+    }
+}
  
 export interface UseFieldClassesSource { 
     variant: MaybeRefOrGetter<FieldVariant>; 
@@ -133,6 +171,8 @@ export interface UseFieldClassesSource {
     radius: MaybeRefOrGetter<'none' | 'small' | 'medium' | 'large' | 'full'>; 
     /** radius utility para 'full' (Input usa 'full', Textarea usa '2xl'). */ 
     fullRadiusClass?: string; 
+    /** Kind of box, to cap `radius="full"` on large surfaces. @default 'control' */
+    radiusKind?: MaybeRefOrGetter<FieldRadiusKind>;
     /** 
      * Cuando es true, fuerza los estilos de focus (halo + borde) aunque 
      * el foco esté fuera del wrapper. Útil para Select/Combobox cuando 
@@ -173,6 +213,15 @@ const FOCUS_BORDER_BY_COLOR: Record<string, string> = {
     warning: 'focus-within:border-warning/60', 
 }; 
  
+/**
+ * Hover border of every field and field-like control (the `input-hover` colour
+ * token in style.css). It is ONLY applied at rest: not while focused (the focus
+ * border wins), not when invalid (the error border wins), not when disabled.
+ * `not-[.cursor-not-allowed]` is the disabled marker every field wrapper carries.
+ */
+export const FIELD_HOVER_BORDER =
+    'not-[.cursor-not-allowed]:not-focus-within:hover:border-input-hover';
+
 const FORCED_BORDER_BY_COLOR: Record<string, string> = { 
     default: 'border-foreground/50', 
     primary: 'border-primary/60', 
@@ -213,6 +262,7 @@ export function useFieldClasses(source: UseFieldClassesSource) {
         const focusBorder = FOCUS_BORDER_BY_COLOR[stateColor];
         const forcedBorder = forceFocus ? FORCED_BORDER_BY_COLOR[stateColor] : '';
         const forcedBg = forceFocus ? 'bg-background' : '';
+        const hoverBorder = hasError || forceFocus ? '' : FIELD_HOVER_BORDER;
 
         // The persistent halo (idle ring) is opt-in via `neutral`/`tinted`.
         // The FOCUS ring is the SAME everywhere (see MODO_FOCUS_RING) so a field
@@ -234,7 +284,8 @@ export function useFieldClasses(source: UseFieldClassesSource) {
                 ].join(' ');
             case 'ghost':
                 return [
-                    'bg-transparent border-b border-border rounded-none',
+                    'bg-transparent border-b border-input rounded-none',
+                    hoverBorder,
                     focusBorder,
                     forcedBorder,
                     hasError ? 'border-destructive' : '',
@@ -244,6 +295,7 @@ export function useFieldClasses(source: UseFieldClassesSource) {
                 return [
                     'bg-background border border-input',
                     idleRing,
+                    hoverBorder,
                     focusBorder,
                     focusRingUtil,
                     forcedRingUtil,
@@ -256,19 +308,11 @@ export function useFieldClasses(source: UseFieldClassesSource) {
     const radiusClasses = computed(() => { 
         const variant = toValue(source.variant); 
         if (variant === 'ghost') return ''; 
-        const radius = toValue(source.radius); 
-        switch (radius) { 
-            case 'none': return 'rounded-none'; 
-            case 'small': return 'rounded-sm'; 
-            case 'large': return 'rounded-xl'; 
-            // `rounded-full` compiles to an effectively-infinite radius which
-            // Chrome clamps differently for box-shadows than for the border,
-            // making any ring render boxy corners. A large *finite* radius is a
-            // visually-identical pill that shadows follow correctly.
-            case 'full': return source.fullRadiusClass ?? 'rounded-[999px]';
-            case 'medium': 
-            default: return 'rounded-md'; 
-        } 
+        return fieldRadiusClass(
+            toValue(source.radius),
+            source.radiusKind ? toValue(source.radiusKind) : 'control',
+            source.fullRadiusClass,
+        );
     }); 
  
     return { wrapperVariantClasses, radiusClasses }; 

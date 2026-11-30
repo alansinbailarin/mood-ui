@@ -174,7 +174,7 @@ const { wrapperVariantClasses, radiusClasses } = useFieldClasses({
     stateColor, 
     hasError, 
     radius, 
-    fullRadiusClass: 'rounded-2xl', 
+    radiusKind: 'surface', 
     halo: () => props.halo, 
 }); 
  

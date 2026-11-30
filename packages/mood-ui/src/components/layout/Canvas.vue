@@ -40,7 +40,8 @@ const radiusClasses = computed(() => {
         case 'none': return 'rounded-none'; 
         case 'small': return 'rounded-sm'; 
         case 'large': return 'rounded-xl'; 
-        case 'full': return 'rounded-full'; 
+        // A large surface never goes past a card-like radius (Card's own `full`).
+        case 'full': return 'rounded-3xl'; 
         case 'medium': 
         default: return 'rounded-md'; 
     } 

@@ -17,25 +17,14 @@
 .modo-morph-select[data-modo-tone="warning"] { --modo-morph-select-tone: var(--warning); }
 
 /* The FIELD is the morph origin — hiding it whole makes the panel grow
-   out of the bordered box, border included. */
-.modo-morph-select[data-modo-variant="outline"] .modo-morph-select__field {
-  border: 1px solid color-mix(in srgb, var(--foreground), transparent 78%);
-
-  background: transparent;
+   out of the bordered box, border included. Its border, hover, focus ring and
+   radius come from the shared field classes (useFieldClasses), the same ones
+   Input and Select use, so this file adds none of its own. */
+.modo-morph-select__field {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
     opacity 0.15s ease;
-}
-
-.modo-morph-select[data-modo-variant="filled"] .modo-morph-select__field {
-  background: color-mix(in srgb, var(--foreground) 3%, var(--background));
-  border-color: color-mix(in srgb, var(--foreground), transparent 90%);
-}
-
-.modo-morph-select[data-modo-variant="outline"] .modo-morph-select__field:focus-within {
-  border-color: color-mix(in srgb, var(--primary), transparent 25%);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary), transparent 85%);
 }
 
 .modo-morph-select__field[data-modo-morph-origin="hidden"] {
@@ -108,7 +97,7 @@
   padding: 0.5rem;
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--foreground), transparent 92%);
+  border: 1px solid var(--input);
   border-radius: var(--modo-menu-radius);
   background: var(--modo-menu-surface);
   -webkit-backdrop-filter: var(--modo-menu-backdrop);
@@ -140,7 +129,7 @@
   width: 100%;
   height: 2rem;
   padding: 0 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--foreground), transparent 82%);
+  border: 1px solid var(--input);
   border-radius: var(--modo-menu-item-radius);
   background: transparent;
   color: var(--foreground);
@@ -150,7 +139,7 @@
 }
 
 .modo-morph-select__search input:focus {
-  border-color: color-mix(in srgb, var(--primary), transparent 30%);
+  border-color: color-mix(in oklab, var(--foreground) 50%, transparent);
 }
 
 .modo-morph-select__list {
