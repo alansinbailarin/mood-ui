@@ -17,6 +17,9 @@ export const KIT_LANDING = "/nuxt-saas-boilerplate";
 /** Terms of sale: its own page (in both languages), not a synced doc. */
 export const KIT_TERMS = "/kit/terms";
 
+/** Privacy policy: its own page (in both languages) at the site root, since it covers the whole site. */
+export const KIT_PRIVACY = "/privacy";
+
 /** Repo file for the agents rules, rendered as a docs page. */
 export const AGENTS_FILE = "AGENTS.md";
 

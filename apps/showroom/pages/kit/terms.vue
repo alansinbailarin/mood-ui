@@ -8,7 +8,7 @@
 import { Typography } from "mood-ui";
 import { useI18n } from "vue-i18n";
 import { KIT_SUPPORT_EMAIL, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "~/utils/kit-config";
-import { KIT_LANDING, KIT_TERMS } from "~/utils/kit-docs";
+import { KIT_LANDING, KIT_PRIVACY, KIT_TERMS } from "~/utils/kit-docs";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -74,5 +74,9 @@ useSchemaOrg([
         <li v-for="p in KIT_TERMS_POINT_IDS" :key="p">{{ t(`kit.terms.license.points.${p}`) }}</li>
       </ul>
     </section>
+
+    <p class="text-sm text-muted-foreground">
+      <NuxtLinkLocale :to="KIT_PRIVACY" class="text-primary underline underline-offset-4">{{ t("kit.privacy.h1") }}</NuxtLinkLocale>
+    </p>
   </article>
 </template>

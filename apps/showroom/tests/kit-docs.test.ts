@@ -13,6 +13,7 @@ import {
   extractDescription,
   extractTitle,
   isKitPath,
+  KIT_PRIVACY,
   resolveLink,
   resolveRepoPath,
   slugForFile,
@@ -21,7 +22,7 @@ import {
 import { renderKitMarkdown } from "../utils/kit-markdown";
 import { agentBlockFor, agentPrompt, AGENT_PAGE_SLUGS } from "../utils/kit-agents";
 import { kitDocRoutes, kitPageList, kitSteps, kitGroups, kitSectionSlugs } from "../utils/kit-nav";
-import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
+import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_PRIVACY_IDS, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
 
 const ROOT = resolve(__dirname, "../content");
 
@@ -271,6 +272,22 @@ describe("pricing", () => {
       }
       for (const id of KIT_TERMS_POINT_IDS) expect(kit.terms.license.points[id], `${l}.points.${id}`).toBeTruthy();
       expect(JSON.stringify([pricing, kit.terms, kit.landing.faq])).not.toMatch(/[\u2013\u2014]/);
+    }
+  });
+});
+
+describe("privacy policy", () => {
+  it("lives at /privacy, has every section in both languages and no dashes, emoji or hype verbs", () => {
+    expect(KIT_PRIVACY).toBe("/privacy");
+    for (const l of ["en", "es"]) {
+      const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
+      for (const id of KIT_PRIVACY_IDS) {
+        expect(kit.privacy[id].title, `${l}.privacy.${id}`).toBeTruthy();
+        expect(kit.privacy[id].body, `${l}.privacy.${id}`).toBeTruthy();
+      }
+      const text = JSON.stringify(kit.privacy);
+      expect(text).not.toMatch(/[\u2013\u2014]| - |[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+      expect(text).not.toMatch(/discover|unleash|supercharge|transform|revolution|potencia|descubre|transforma/i);
     }
   });
 });

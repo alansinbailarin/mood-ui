@@ -16,7 +16,7 @@ import {
   KIT_AI_STEP_IDS,
   KIT_AI_WHAT_IDS,
 } from "~/utils/kit-config";
-import { KIT_LANDING, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
+import { KIT_LANDING, KIT_PRIVACY, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
 import { findKitPage } from "~/utils/kit-nav";
 
 const { t } = useI18n();
@@ -189,6 +189,7 @@ function go(e: MouseEvent, path: string) {
           <NuxtLinkLocale :to="KIT_TERMS" class="text-primary underline underline-offset-4">{{ t("kit.ai.closingTerms") }}</NuxtLinkLocale>
         </template>
       </i18n-t>
+      <NuxtLinkLocale :to="KIT_PRIVACY" class="ml-1 text-primary underline underline-offset-4">{{ t("kit.privacy.h1") }}</NuxtLinkLocale>
     </p>
   </article>
 </template>

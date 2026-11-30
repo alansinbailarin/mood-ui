@@ -464,6 +464,59 @@
         "body": "El vendedor es mood-ui."
       }
     },
+    "privacy": {
+      "seo": {
+        "title": "Política de privacidad",
+        "description": "Qué datos implican mood-ui.com, la compra de Mood Kit y la demo en vivo, qué empresas los manejan y cómo escribirnos al respecto."
+      },
+      "h1": "Política de privacidad",
+      "lead": "Esta página dice qué datos implican el sitio mood-ui.com, la compra de Mood Kit y la demo en vivo, y quién los maneja.",
+      "backToKit": "Volver a Mood Kit",
+      "seller": {
+        "title": "Quién es responsable",
+        "body": "El sitio y la venta los lleva mood-ui. Para cualquier duda sobre esta política, escribe a {email}."
+      },
+      "site": {
+        "title": "Este sitio",
+        "body": "mood-ui.com es un sitio estático alojado en Vercel. No tiene cuentas, formularios ni analíticas. Como cualquier servidor web, el host recibe los datos técnicos que tu navegador envía con cada petición, como tu dirección IP."
+      },
+      "others": {
+        "title": "Contenido de otras empresas",
+        "body": "Algunas páginas cargan contenido de otras empresas, así que tu navegador las contacta directamente y ellas reciben tu dirección IP. Son Google Fonts (las tipografías), el botón de GitHub Sponsors, la insignia de Product Hunt, el registro de npm (el conteo semanal de descargas) y pravatar.cc (los avatares de ejemplo de la página de inicio). Lee las políticas de privacidad de {google} y de {github}."
+      },
+      "storage": {
+        "title": "Cookies y almacenamiento local",
+        "body": "El sitio no usa cookies. Guarda tus elecciones de tema, como el modo claro u oscuro y los colores, en el almacenamiento local de tu navegador. Esos datos se quedan en tu navegador y no se nos envían."
+      },
+      "purchase": {
+        "title": "Comprar Mood Kit",
+        "body": "Polar es el comerciante de registro (merchant of record). Los datos de tu tarjeta van a Polar, no a este sitio. Polar maneja tu nombre, correo, datos de facturación, impuestos, recibo o factura y clave de licencia, bajo la política de privacidad de {polar}."
+      },
+      "repository": {
+        "title": "Acceso al repositorio",
+        "body": "El acceso al repositorio privado pasa por GitHub. Después de pagar, Polar te pide conectar tu cuenta de GitHub, y la invitación llega ahí. GitHub maneja esa cuenta bajo la política de privacidad de {github}. Podemos ver los usuarios de GitHub que tienen acceso al repositorio."
+      },
+      "license": {
+        "title": "Clave de licencia",
+        "body": "El comando php artisan kit:activate envía tu clave de licencia a Polar una sola vez, al instalar, y registra ahí una activación con el nombre de proyecto que le des. Ya instalado, nada del kit lee la clave mientras la app corre."
+      },
+      "support": {
+        "title": "Correo de soporte",
+        "body": "Cuando escribes a {email}, usamos lo que mandas, como tu correo y tu usuario de GitHub, solo para responderte, para agregar desarrolladores al repositorio o para resolver un problema con un pago."
+      },
+      "demo": {
+        "title": "La demo en vivo",
+        "body": "demo.mood-ui.com es una instalación completa del kit que cualquiera puede probar. Quien entra usa cuentas compartidas cuya contraseña aparece en la pantalla de inicio de sesión, así que todo lo que se escribe ahí lo ven otros visitantes. No escribas datos personales reales. La demo no envía correos, y sus datos se borran y se vuelven a crear todos los días a las 04:00, hora de Tijuana."
+      },
+      "sharing": {
+        "title": "Compartir y vender datos",
+        "body": "No vendemos tus datos. Solo se comparten con Polar, GitHub y el proveedor de alojamiento, como se describe arriba, para cobrar el pago, dar acceso al repositorio y servir el sitio."
+      },
+      "changes": {
+        "title": "Cambios en esta política",
+        "body": "Un cambio en esta política aplica desde el día en que se publica."
+      }
+    },
     "ai": {
       "seo": {
         "title": "Mood Kit AI: un asistente de negocio para tu SaaS con Mood Kit",

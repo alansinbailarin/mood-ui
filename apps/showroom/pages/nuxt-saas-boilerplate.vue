@@ -9,7 +9,7 @@ import { Button, Tooltip, Typography } from "mood-ui";
 import { ArrowRightIcon, PlusIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
 import { KIT_BUY_URL, KIT_FAQ_IDS, KIT_PLANS, KIT_SUPPORT_EMAIL, KIT_TECH } from "~/utils/kit-config";
-import { KIT_LANDING, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
+import { KIT_LANDING, KIT_PRIVACY, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
 
 // The whole width, with the site's header and no docs sidebar: the header's Docs button leads to the kit's docs.
 definePageMeta({ layout: "landing" });
@@ -151,6 +151,7 @@ function go(e: MouseEvent, path: string) {
               <a :href="`mailto:${KIT_SUPPORT_EMAIL}`" class="whitespace-nowrap text-primary underline underline-offset-4">{{ KIT_SUPPORT_EMAIL }}</a>
             </template>
           </i18n-t>
+          <NuxtLinkLocale :to="KIT_PRIVACY" class="ml-1 text-primary underline underline-offset-4">{{ t("kit.privacy.h1") }}</NuxtLinkLocale>
         </Typography>
       </div>
     </section>
@@ -185,6 +186,7 @@ function go(e: MouseEvent, path: string) {
               <NuxtLinkLocale :to="KIT_TERMS" class="text-primary underline underline-offset-4">{{ t("kit.landing.termsLink") }}</NuxtLinkLocale>
             </template>
           </i18n-t>
+          <NuxtLinkLocale :to="KIT_PRIVACY" class="ml-1 text-primary underline underline-offset-4">{{ t("kit.privacy.h1") }}</NuxtLinkLocale>
         </Typography>
       </div>
     </section>

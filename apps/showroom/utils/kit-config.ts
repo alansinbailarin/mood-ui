@@ -104,6 +104,26 @@ export const KIT_TERMS_IDS = [
   "changes",
   "seller",
 ] as const;
+/** Sections of the privacy policy page, in display order: words under `kit.privacy.<id>`. */
+export const KIT_PRIVACY_IDS = [
+  "seller",
+  "site",
+  "others",
+  "storage",
+  "purchase",
+  "repository",
+  "license",
+  "support",
+  "demo",
+  "sharing",
+  "changes",
+] as const;
+/** Privacy policies the page links to. */
+export const KIT_PRIVACY_LINKS = {
+  polar: "https://polar.sh/legal/privacy",
+  github: "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
+  google: "https://policies.google.com/privacy",
+} as const;
 export const KIT_TERMS_POINT_IDS = [
   "payment",
   "products",

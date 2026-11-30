@@ -464,6 +464,59 @@
         "body": "The seller is mood-ui."
       }
     },
+    "privacy": {
+      "seo": {
+        "title": "Privacy policy",
+        "description": "What data mood-ui.com, buying Mood Kit and the live demo involve, which companies handle it, and how to write to us about it."
+      },
+      "h1": "Privacy policy",
+      "lead": "This page says what data the mood-ui.com site, buying Mood Kit and the live demo involve, and who handles it.",
+      "backToKit": "Back to Mood Kit",
+      "seller": {
+        "title": "Who is responsible",
+        "body": "The site and the sale are run by mood-ui. For any question about this policy, write to {email}."
+      },
+      "site": {
+        "title": "This site",
+        "body": "mood-ui.com is a static site hosted on Vercel. It has no accounts, no forms and no analytics. Like any web server, the host receives the technical data your browser sends with each request, such as your IP address."
+      },
+      "others": {
+        "title": "Content from other companies",
+        "body": "Some pages load content from other companies, so your browser contacts them directly and they receive your IP address. They are Google Fonts (the fonts), the GitHub Sponsors button, the Product Hunt badge, the npm registry (the weekly download count) and pravatar.cc (sample avatars on the home page). Read the privacy policies of {google} and {github}."
+      },
+      "storage": {
+        "title": "Cookies and local storage",
+        "body": "The site sets no cookies. It saves your theme choices, such as light or dark mode and colors, in your browser's local storage. That data stays in your browser and is not sent to us."
+      },
+      "purchase": {
+        "title": "Buying Mood Kit",
+        "body": "Polar is the merchant of record. Your card details go to Polar, not to this site. Polar handles your name, email, billing details, taxes, receipt or invoice and license key, under the privacy policy of {polar}."
+      },
+      "repository": {
+        "title": "Repository access",
+        "body": "Access to the private repository goes through GitHub. After you pay, Polar asks you to connect your GitHub account, and the invitation arrives there. GitHub handles that account under the privacy policy of {github}. We can see the GitHub usernames that have access to the repository."
+      },
+      "license": {
+        "title": "License key",
+        "body": "The command php artisan kit:activate sends your license key to Polar once, when you install, and records one activation there under the project name you give. Once installed, nothing in the kit reads the key while the app runs."
+      },
+      "support": {
+        "title": "Support email",
+        "body": "When you write to {email}, we use what you send, such as your email address and your GitHub username, only to answer you, to add developers to the repository or to fix a payment problem."
+      },
+      "demo": {
+        "title": "The live demo",
+        "body": "demo.mood-ui.com is a full install of the kit that anyone can try. Visitors sign in with shared accounts whose password is shown on the sign-in screen, so everything entered there is visible to other visitors. Do not enter real personal data. The demo sends no email, and its data is wiped and made again every day at 04:00 Tijuana time."
+      },
+      "sharing": {
+        "title": "Sharing and sale of data",
+        "body": "We do not sell your data. It is shared only with Polar, GitHub and the hosting provider, as described above, to take the payment, give access to the repository and serve the site."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "A change to this policy applies from the day it is published."
+      }
+    },
     "ai": {
       "seo": {
         "title": "Mood Kit AI: a business assistant for your Mood Kit SaaS",
