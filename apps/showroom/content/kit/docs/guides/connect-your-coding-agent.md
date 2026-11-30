@@ -63,7 +63,10 @@ Ask the agent:
   and public page blocks of one package.
 - `describe_module(name)`: the fields (with their labels and enum values), relations, flag, permissions and routes of a module made
   with `kit:make-module`. A module made before the MCP server can describe itself too: `php artisan kit:make-field <Module> --describe
-  --yes --no-interaction`, once.
+  --yes --no-interaction`, once (add `--upgrade` for a module made with the template's fields, as v0.12 made them: the command then
+  makes the module again, and shows you the diff first). To keep a module's own description out for good, keep `<Plural>Mcp.php`
+  and its tag in the provider, which is what the command looks for, and make the class say nothing (`describe()` answers `null`): `describe_module` then answers from the module's dataset
+  alone, and nothing is rewritten. Deleting the file or the tag does not opt out: the next `kit:make-field` writes them again.
 - `make_module`, `make_field`, `make_block` and `add_locale`: the generators, with their options as a JSON schema. A module comes
   from a JSON spec; every label in every language.
 - `remove_module`, `migrate` and `make_field` in two calls: `{"plan": true}` shows what would change and answers a key,

@@ -20,12 +20,13 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
   `add_locale`), `remove_module`, `migrate` and `make_field` in two steps (a plan with a key, then an apply that is refused if anything
   changed), `run_checks` and `run_tests` that answer structured failures (file, line, message, rule; at most 50 per tool) instead of
   logs, the commands a package declares in its `composer.json` as tools, and four prompts (`build-a-module`, `add-a-field`,
-  `add-a-public-page-block`, `fix-the-checks`). `migrate` only runs on a local database. See [mcp](docs/packages/mcp.md).
+  `add-a-public-page-block`, `fix-the-checks`). `migrate` only runs on a local database (its host, read and write hosts and `DB_URL` are all checked, and the child that migrates must resolve the same one). A test run that matched nothing is not ok, a timeout stops the whole process tree, and a plan takes its dry run and its fingerprint under one lock. See [mcp](docs/packages/mcp.md).
 - **A module describes itself to the MCP server.** `kit:make-module` writes `<Plural>Mcp.php` (Projects has one) and a guarded tag in the
   provider, so `describe_module` answers the module's fields with their labels, types and enum values (`source: declared`).
   `kit:make-field` adds a line for each new field, and `kit:make-field <Module> --describe` gives it to a module made before, with no
-  field and no migration. A package that cannot work (a contributor that throws or answers badly) no longer stops `kit:mcp`: it is left
-  out, said on stderr and listed under `list_packages.errors`.
+  field and no migration. A contributor that throws, answers badly, is not an `McpContributor` or cannot be built no longer stops
+  `kit:mcp`: it is left out, said on stderr and listed under `list_packages.errors`. A class PHP cannot compile (a wrong signature, a
+  missing method) still stops the server, with the error on stderr and never on stdout.
 
 - Guided tours for the sign-in screens: **My profile, Security** (password, connected accounts, two-factor, passkeys) and the admin's **Sign-in**
   (the ways to sign in, a way whose keys are missing, saving). A step about a part that is not on the page (a way switched off) is left out. The

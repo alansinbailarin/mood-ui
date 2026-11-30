@@ -55,7 +55,7 @@ command's own refusal, with the path of the mistake (`fields[2].values[0].label.
 `remove_module`, `migrate` and `make_field` are two calls. `{"plan": true}` changes nothing and answers what would be touched and a
 `planKey`; `{"apply": "<planKey>"}` does exactly that, once. A plan keeps a fingerprint: the files it touches with their hashes, `git
 status` and the pending migrations. Keys live in the server's memory for ten minutes (`kit_mcp.plan_ttl`), so a key is good in the
-process that made it and is forgotten by an apply, whatever its outcome. The check and the run happen under one lock. The refusals,
+process that made it and is forgotten by an apply, whatever its outcome. A plan takes its dry run and its fingerprint under one lock, and an apply checks and runs under one. The refusals,
 word for word:
 
 - "This plan key is unknown, used or older than 10 minutes. Nothing was done. Plan again with {"plan": true}."
@@ -65,8 +65,12 @@ word for word:
 
 `remove_module` runs `kit:remove-module --force` and writes a migration that drops the data; it **does not run it**. `migrate` runs
 `php artisan migrate` and nothing else (never `migrate:fresh`, `--force`, `--seed` or a path), and only when `APP_ENV` is `local` and
-the database host is this machine (`127.0.0.1`, `localhost`, `::1` or a service of `docker-compose.yml`); a migration whose name has
-`drop_` is flagged as one that drops data. `make_field` plans with the command's own diff (it runs without `--yes`, which writes
+the default connection, as Laravel resolves it, is on this machine. That is checked on the host, on the hosts of a read and write
+split, and on `DB_URL`: each must be `localhost`, a loopback address (`127.0.0.0/8`, `::1`), a unix socket, empty (a file database) or
+a service of `docker-compose.yml`; a URL that cannot be read is refused. The child that migrates (`kit:mcp:migrate`, hidden, for the
+tool only) gets exactly the `APP_ENV` and the connection's URL, host, port, database and socket the check approved, and stops without
+migrating if its own config resolves anything else (another `.env`, a cached config). A migration whose name has `drop_` is flagged
+as one that drops data. `make_field` plans with the command's own diff (it runs without `--yes`, which writes
 nothing); `upgrade` and `force` are for when the person said so, and a plan that has to rewrite a template module needs `upgrade:
 true` on the apply.
 
@@ -74,11 +78,11 @@ true` on the apply.
 
 | Tool | Input | Answer |
 | ---- | ----- | ------ |
-| `run_checks` | `kinds` (a list of the kinds below) | `{ok, reports: [{tool, ok, exitCode, total, failures, truncated, seconds, command}]}` |
-| `run_tests` | `suite` (`pest` or `vitest`), `filter?` (a path, or the words of a test's name) | one report |
+| `run_checks` | `kinds` (a list of the kinds below) | `{ok, reports: [{tool, ok, exitCode, failed, failures, truncated, seconds, command}]}` |
+| `run_tests` | `suite` (`pest` or `vitest`), `filter?` (a path, or the words of a test's name) | one report, with `ran` (the tests that ran) |
 
-A failure is `{tool, file, line, message, rule}`, `file` from the kit's root, at most 50 per tool with the total beside them, never the
-log. When a tool's output cannot be read (cut JSON, a crash before the tool ran) the report says so in one failure with the command to
+A failure is `{tool, file, line, message, rule}`, `file` from the kit's root, at most 50 per tool with `failed` (how many there are) beside them, never the
+log. A test run where no test ran is not ok and says "No test matched the filter <x>." When a tool's output cannot be read (cut JSON, a crash before the tool ran) the report says so in one failure with the command to
 run by hand, and at most ten lines that look like an error.
 
 | Kind | What it runs | Read from |
@@ -96,7 +100,7 @@ run by hand, and at most ten lines that look like an error.
 
 Timeouts: checks 600 s, tests 1200 s, generators 120 s, and 300 s where Composer runs (`make_module` and the apply of
 `remove_module`). One run at a time in a kit, behind a lock on `backend/storage/app/mcp/run.lock`: a second one waits up to 30 s and
-then says "Another check or generator is running in this kit; try again when it ends." Output is cut at 2 MiB before it is read.
+then says "Another check or generator is running in this kit; try again when it ends." A run that passes its timeout is stopped with everything it started (pnpm's vitest or nuxt included). Output is cut at 2 MiB before it is read.
 
 #### Search
 
@@ -202,14 +206,20 @@ relation. `describe_module` lays it over what the module's dataset says, so a de
 not (a field of a module made before, or added by hand) stays as the dataset says, and `source` is `declared`. Its provider tags it
 only behind `interface_exists(McpContributor::class)`, as above, so a production install never loads it. `kit:make-field` adds a line
 at the anchor `kit:fields:mcp.fields` for each new field; a module made before gets the file and the guarded tag with
-`php artisan kit:make-field <Module> --describe --yes --no-interaction`, or with its next field. Its `docs()` is the module's page
+`php artisan kit:make-field <Module> --describe --yes --no-interaction` (with `--upgrade` for a module made with the template's
+fields, which it makes again), or with its next field. Its `docs()` is the module's page
 in `docs/packages`, and its `tools()` and `prompts()` are empty lists for you to fill.
 
 ### A package that is broken
 
-A contributor that cannot be built, is not an `McpContributor`, throws, or answers something the server cannot take (a tool that
-does not extend `Laravel\Mcp\Server\Tool`, a tool or prompt name an earlier contributor has, docs that are not a list of paths) is left
-out whole: a warning goes to stderr, `list_packages` lists it under `errors`, and the server starts without it.
+A contributor that cannot be built, does not implement `McpContributor`, throws, or answers something the server cannot take (a tool
+that does not extend `Laravel\Mcp\Server\Tool`, a tool or prompt name an earlier contributor has, docs that are not a list of paths) is
+left out whole: a warning goes to stderr, `list_packages` lists it under `errors`, and the server starts without it.
+
+One failure cannot be skipped: a class PHP cannot compile, such as a contributor with a method whose signature the contract does not
+allow, or one that lacks a method. That is a fatal error nothing can catch, so the server stops. It never writes it to stdout, which is the
+protocol's: `kit:mcp` sends PHP's errors and the rendered exception to stderr, where your agent's log shows them, and exits with an error.
+The contract is frozen (a test fails if a method is added or changed), so a package that implements it today keeps compiling.
 
 ## Configuration
 
