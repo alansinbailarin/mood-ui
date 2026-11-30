@@ -31,12 +31,16 @@ The command asks for the key. What you type is hidden. For a script, give it on 
 variable `KIT_ADDON_KEY_INPUT`:
 
 ```bash
-read -rs KIT_ADDON_KEY_INPUT && export KIT_ADDON_KEY_INPUT
+read -rs KIT_ADDON_KEY_INPUT
+export KIT_ADDON_KEY_INPUT
+[ -n "$KIT_ADDON_KEY_INPUT" ] && echo set || echo empty
 php artisan kit:add-on ai
 unset KIT_ADDON_KEY_INPUT
 ```
 
-`read -rs` asks for the key with the typing hidden and keeps it out of your shell history. The command reads the variable once and removes
+Run the lines one at a time. Run `read -rs` first. The terminal then waits, and what you paste next is the key: paste the key only once it is waiting, then press Enter. Nothing shows while you type. The third line prints `set` or `empty` without
+showing the key: if it says `empty`, run `read -rs KIT_ADDON_KEY_INPUT` again and paste the key alone (an extra line break in the paste ends
+the read too soon). `read -rs` keeps the typing hidden and the key out of your shell history. The command reads the variable once and removes
 it from its own environment, and unsets it for everything it starts, but it stays in your shell until you `unset` it, so do that
 straight after. Do not export the key under another name: only `KIT_ADDON_KEY_INPUT` is hidden from the programs the command runs.
 If your terminal cannot hide typing, the command says so instead of showing the key. `--stdin` with a key typed on a terminal shows

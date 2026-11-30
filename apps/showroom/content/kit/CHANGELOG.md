@@ -8,6 +8,56 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-11-30
+
+### Fixed
+
+- `php artisan kit:add-on ai`, run by hand in a terminal, printed a raw line of git output and then said the add-on had no release yet.
+  It now finds the release; you can still be asked for git credentials when it downloads.
+- The guide for the add-on's license key splits the key line in two and adds a check that tells you whether the variable is set, for terminals
+  (zsh on macOS) where a pasted line ended the prompt too soon and left the key empty.
+- Rector's cache is now inside your project (`backend/storage/framework/cache/rector`) instead of a fixed folder of the system temp
+  folder, which every copy of the kit on one machine shared: `composer refactor:check` in one copy could report the files of another.
+- Vitest gives a suite's setup 60 seconds (it was 10) and a test 30: Nuxt takes about 11 seconds to start on a busy machine, and a layer's
+  tests timed out before they began.
+
+## [0.13.0] - 2026-11-30
+
+The biggest release since 0.9. In short, you get:
+
+- **More ways to sign in**: Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X and any OpenID Connect provider; a code by email;
+  passkeys; two-factor with an authenticator app and recovery codes; and the same providers on your clients' portal, with client self-signup.
+- **Your own domain** for each workspace (Settings, Domains), with a certificate issued for you.
+- **A public site you build on the page**: several pages, sections made of columns and elements, drag and drop, a theme with seven typefaces,
+  an appearance for every block, a contact form with its inbox, a history of publications and ready-made sections.
+- **A dashboard you arrange**: a layout per person and per role, views (figure, line, area, bars, donut, list), a period, a custom chart built from
+  any dataset, and four new widgets.
+- **Modules with your fields**: `kit:make-module` takes your fields (sixteen types, files and relations included), CSV export and import and a
+  limit per plan; `kit:make-field` adds fields later; `kit:remove-module` takes a module out.
+- **Your coding agent knows the kit**: an MCP server (`kit:mcp`) with the docs, the rules and tools to build and check.
+- **Guided tours** of the main pages, a logo for dark backgrounds, and a search palette that takes commands.
+- **The Mood Kit AI add-on goes on sale**: `php artisan kit:add-on ai` installs it with its Polar license key (the add-on needs this version or later).
+
+### Updating from 0.12.2
+
+Merge the tag, then, in this order (details of each feature are in **Upgrading** below):
+
+1. `composer install` in `backend/` and `pnpm install` at the root (new packages: Socialite, `web-auth/webauthn-lib`, `pragmarx/google2fa`,
+   `bacon/bacon-qr-code`, `laravel/mcp` in development, six `@fontsource-variable/*` fonts, `@simplewebauthn/browser`).
+2. `php artisan migrate`, `php artisan rbac:sync`, `php artisan plans:sync` and `php artisan notifications:sync`.
+3. Restart the app, the queue worker and Reverb (`docker compose up -d --build` on a server; then `docker compose restart caddy`, because the
+   Caddyfile changed). The scheduler gains `domains:check` and `public-page:prune-messages`.
+4. Check your `.env` against `.env.example` (and `deploy/.env` against `deploy/.env.example`). New variables, all optional unless said:
+   `PLATFORM_ADMIN_TWO_FACTOR` (true: every super admin sets up two-factor at their next sign-in; a public demo sets it to `false`),
+   `AUTH_PASSKEYS_RP_ID`, the provider keys `AUTH_<PROVIDER>_*` (Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X, OIDC;
+   `AUTH_GITLAB_HOST`, `AUTH_OIDC_ISSUER` and `AUTH_OIDC_NAME`), `PUBLIC_PAGE_FORMS_REQUIRE_CAPTCHA` (set Turnstile in production),
+   `DOMAINS_SERVER_IP`, `DOMAINS_SERVER_IPV6`, `DOMAINS_CNAME_TARGET`, `DOMAINS_TXT_PREFIX`, `DOMAINS_DNS_AUTHORITATIVE`,
+   `DOMAINS_INTERNAL_HOSTS`, `NUXT_PUBLIC_TOURS_AUTO_START`, `NUXT_BRAND_SHELL_TTL_MS` and `REVERB_ALLOWED_ORIGINS` (when unset it now accepts your
+   root domain and its workspaces instead of any origin).
+5. If you added a third language: `php artisan i18n:check` lists the new messages to translate.
+
+Nothing you published stops working: with the new sign-in methods, domains and flags off, screens and answers are what they were.
+
 ### Added
 
 - **The kit's MCP server** for your coding agent (Claude Code, Cursor, VS Code Copilot, Codex, Windsurf): `php artisan kit:mcp:install`
