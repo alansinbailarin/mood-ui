@@ -8,7 +8,7 @@
 import { Button, Tooltip, Typography } from "mood-ui";
 import { ArrowRightIcon, PlusIcon } from "@heroicons/vue/24/outline";
 import { useI18n } from "vue-i18n";
-import { KIT_AI_PATH, KIT_BUY_URL, KIT_FAQ_IDS, KIT_PLANS, KIT_SUPPORT_EMAIL, KIT_TECH } from "~/utils/kit-config";
+import { KIT_BUY_URL, KIT_FAQ_IDS, KIT_PLANS, KIT_SUPPORT_EMAIL, KIT_TECH } from "~/utils/kit-config";
 import { KIT_LANDING, KIT_TERMS, routeForSlug } from "~/utils/kit-docs";
 
 // The whole width, with the site's header and no docs sidebar: the header's Docs button leads to the kit's docs.
@@ -152,17 +152,6 @@ function go(e: MouseEvent, path: string) {
             </template>
           </i18n-t>
         </Typography>
-      </div>
-    </section>
-
-    <!-- Add-ons -->
-    <section class="px-3 py-12 sm:px-4 lg:px-6" aria-labelledby="kit-addons">
-      <div :class="['mx-auto flex max-w-3xl flex-col items-start gap-3 border border-border bg-background px-6 py-6', shape.card.value]">
-        <Typography id="kit-addons" as="h2" variant="display" size="small" weight="semibold">{{ t("kit.landing.addOns.title") }}</Typography>
-        <Typography as="p" variant="body" size="small" color="muted" class="text-pretty">{{ t("kit.landing.addOns.text") }}</Typography>
-        <Button as="a" variant="outline" :href="localePath(KIT_AI_PATH)" @click="go($event, KIT_AI_PATH)">
-          {{ t("kit.landing.addOns.cta") }}
-        </Button>
       </div>
     </section>
 

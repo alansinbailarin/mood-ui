@@ -402,11 +402,6 @@
         },
         "addons": "Add-ons are sold separately and work with any plan. {ai} costs 49.99 USD.",
         "addonsLink": "Mood Kit AI"
-      },
-      "addOns": {
-        "title": "Add-ons",
-        "text": "Mood Kit AI adds a business assistant to every workspace's dashboard. It is a separate purchase, 49.99 USD, and it installs with one command.",
-        "cta": "See Mood Kit AI"
       }
     },
     "templatesCard": {

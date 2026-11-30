@@ -35,12 +35,11 @@ describe("the add-on page", () => {
     for (const id of KIT_AI_WHAT_IDS) expect(ai.what[id].title && ai.what[id].text).toBeTruthy();
     for (const id of KIT_AI_STEP_IDS) expect(ai.steps[id].title && ai.steps[id].text).toBeTruthy();
     for (const id of KIT_AI_FAQ_IDS) expect(ai.faq[id].q && ai.faq[id].a).toBeTruthy();
-    for (const key of ["title", "text", "cta"]) expect(kit.landing.addOns[key], `${code}.kit.landing.addOns.${key}`).toBeTruthy();
   });
 
   it.each(["en", "es"])("%s copy has no em or en dash and no emoji", (code) => {
     const kit = locale(code).kit;
-    for (const text of [...strings(kit.ai), ...strings(kit.landing.addOns)]) expect(text).not.toMatch(FORBIDDEN);
+    for (const text of strings(kit.ai)) expect(text).not.toMatch(FORBIDDEN);
   });
 
   it("states the same price and the same minimum kit in both languages", () => {
