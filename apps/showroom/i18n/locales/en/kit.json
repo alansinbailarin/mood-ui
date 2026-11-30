@@ -15,121 +15,21 @@
     "landing": {
       "seo": {
         "title": "Vue and Nuxt SaaS Boilerplate with a Laravel API",
-        "description": "Laravel + Nuxt SaaS starter kit: multi-tenant workspaces on subdomains with Postgres row-level security, roles, Stripe billing, notifications and an admin.",
+        "description": "Laravel + Nuxt SaaS starter kit: multi-tenant workspaces with Postgres row-level security, social and passkey sign-in, 2FA, roles, Stripe billing and an admin.",
         "ogTitle": "Mood Kit: Laravel + Vue/Nuxt SaaS starter kit"
       },
-      "overline": "Mood Kit",
-      "h1": "The multi-tenant SaaS kit your AI agent can't easily break",
-      "lead": "Laravel and Nuxt, a subdomain per customer, data isolated in Postgres, billing and roles done. 11,000+ tests and an AGENTS.md keep every change, yours or your agent's, inside the rules. Nuxt is Vue 3 with routing and server rendering on top, so if you write Vue you already know the frontend.",
       "ctaDocs": "Read the docs",
       "ctaBuy": "Get Mood Kit",
       "ctaStart": "Run it locally in 15 minutes",
       "ctaDemo": "See the live demo",
-      "pricingNote": "One payment, lifetime updates, as many projects as you want.",
       "demoNote": "The demo is a full install that resets every day at 04:00 Tijuana time. Its sign-in screens show shared accounts (owner and super admin), so nothing you do there lasts.",
       "termsNote": "Read the {terms} before you pay.",
       "termsLink": "terms of sale",
       "supportNote": "Questions before buying? Write to {email}.",
-      "factsTitle": "What it is, in four lines",
-      "facts": {
-        "api": "A Laravel 13 JSON API, versioned under /api/v1, with one response envelope and a code for every error.",
-        "app": "A Nuxt 4 frontend built from Nuxt layers, with server rendering and the mood-ui components.",
-        "tenancy": "Workspaces on subdomains, one database, row-level security on every tenant table.",
-        "checks": "Architecture rules enforced by Deptrac, Pest and ESLint, so the code stays the shape the docs describe."
-      },
       "forTitle": "Who it is for",
       "forBody": "Teams that are building a B2B product where each customer is an organization with its own people, roles, plan and data: a booking tool, a CRM, a back office, a vertical SaaS. It also suits agencies that build the same kind of product for several clients, and Laravel developers who want a separate Vue front end instead of Inertia.",
       "notForTitle": "Who it is not for",
       "notForBody": "If you want a landing page and a login for a weekend MVP, a lighter Nuxt template will get you there sooner. If you want a single-user app with no workspaces, the tenancy layer is more than you need.",
-      "includedTitle": "What is included",
-      "includedLead": "Everything below exists in the kit today and has a documentation page.",
-      "features": {
-        "tenancy": {
-          "title": "Multi-tenancy with row-level security",
-          "text": "Workspaces on acme.yourdomain.com. The tenant is set per database session and enforced by Postgres policies, with a runtime role that cannot bypass them. A command fails the deploy if it can."
-        },
-        "auth": {
-          "title": "Sign-in and workspace switching",
-          "text": "Bearer-token login across subdomains, password reset, a captcha with Cloudflare Turnstile, and moving between the workspaces a person belongs to."
-        },
-        "rbac": {
-          "title": "Roles, permissions and the menu",
-          "text": "Roles and permissions per workspace, role templates, a permission middleware and a menu that follows what the person may do."
-        },
-        "billing": {
-          "title": "Plans, quotas and Stripe Billing",
-          "text": "A catalog of plans with quota limits and feature flags, checkout, plan changes, the Customer Portal and a webhook, plus an admin editor for the catalog."
-        },
-        "notifications": {
-          "title": "Notifications",
-          "text": "Event types, templates per language, an in-app inbox with live updates, email deliveries with bounce handling, and daily digests."
-        },
-        "onboarding": {
-          "title": "Onboarding and workspace templates",
-          "text": "A wizard and a checklist for a new workspace, steps your modules can add, and templates a workspace starts from."
-        },
-        "team": {
-          "title": "Team, branches and clients",
-          "text": "Invitations, working hours and skills; branches on a map with opening hours; clients with tags, duplicate merging, CSV import and export, privacy rights and a client portal."
-        },
-        "platform": {
-          "title": "A platform admin on its own host",
-          "text": "Super admins on admin.yourdomain.com: workspaces, plans, signup mode, impersonating a member, and an audit trail nobody can edit."
-        },
-        "brand": {
-          "title": "Brand per workspace",
-          "text": "Each workspace sets its name, logo and colors, and each member picks a theme. The platform has its own brand for emails and public screens."
-        },
-        "ops": {
-          "title": "The production plumbing",
-          "text": "Queues and a scheduler, Reverb for realtime, Sentry with secrets scrubbed, S3 or R2 storage, and a checklist with the commands to run on every deploy."
-        }
-      },
-      "stackTitle": "The stack",
-      "stackLead": "Nothing exotic. You can read every layer.",
-      "stack": {
-        "backend": {
-          "name": "Backend",
-          "value": "Laravel 13, PHP 8.4, Sanctum tokens, Pest"
-        },
-        "frontend": {
-          "name": "Frontend",
-          "value": "Vue 3 on Nuxt 4, TypeScript, mood-ui"
-        },
-        "database": {
-          "name": "Database",
-          "value": "PostgreSQL with row-level security, Redis for cache and queue"
-        },
-        "payments": {
-          "name": "Payments",
-          "value": "Stripe Billing"
-        },
-        "realtime": {
-          "name": "Realtime",
-          "value": "Laravel Reverb"
-        },
-        "storage": {
-          "name": "Storage and mail",
-          "value": "S3-compatible (MinIO, Cloudflare R2); SMTP, SES, Postmark or Resend"
-        },
-        "quality": {
-          "name": "Quality gates",
-          "value": "Pint, Deptrac, Larastan, Rector, ESLint, Vitest, Playwright, gitleaks"
-        },
-        "agents": {
-          "name": "For agents",
-          "value": "AGENTS.md with the rules, enforced by those gates"
-        }
-      },
-      "docsTitle": "Start with the docs",
-      "docsLead": "The documentation is public. It is the same text the kit repository ships.",
-      "docsLinks": {
-        "start": "Getting started",
-        "concepts": "Architecture and multi-tenancy",
-        "setup": "Set up each service: local and production",
-        "agents": "Working with agents",
-        "guides": "Guides: add a permission, a plan limit, a language"
-      },
       "faqTitle": "Questions",
       "faq": {
         "template": {
@@ -144,13 +44,17 @@
           "q": "How are tenants isolated?",
           "a": "All workspaces share one database. Every tenant table has a row-level security policy, the app connects as a role that cannot bypass it, and php artisan tenancy:verify-rls fails the deploy if the setup could let rows leak. A forgotten where clause does not show another customer's data."
         },
+        "signin": {
+          "q": "Does it have social login, passkeys and two-factor?",
+          "a": "Yes, all included and off until you switch them on. Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X and any OpenID Connect provider, a code by email, passkeys, and two-factor with an authenticator app or a passkey. You put each provider's keys in .env and turn it on from the platform admin. Each workspace also picks which providers its clients can use in the portal. With everything off, sign-in is email and password."
+        },
         "requirements": {
           "q": "What do I need to run it?",
           "a": "Node 22 or 24 with pnpm 10, PHP 8.4 with a few extensions, Composer 2 and Docker. Docker runs Postgres, Redis, Mailpit and MinIO. Getting started takes about 15 minutes, most of it installing dependencies."
         },
         "agents": {
           "q": "Can I build on it with Claude Code or Cursor?",
-          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
+          "a": "Yes, that is a design goal. AGENTS.md at the repository root holds the rules, and each rule names the check that enforces it. php artisan kit:mcp:install connects Claude Code, Cursor, VS Code and Codex to a local server with the kit's docs, generators and checks. The docs have a prompt for each common task and say which steps an agent can do alone and which need you."
         },
         "demo": {
           "q": "Is there a demo?",
@@ -158,7 +62,15 @@
         },
         "license": {
           "q": "How is it licensed and delivered?",
-          "a": "One payment of 149 USD, or 99 USD with the launch discount for the first 100 buyers. You can use it in as many of your own and your clients' projects as you want, and every future version is included. You get read access to the private GitHub repository and a license key, both from Polar right after paying."
+          "a": "One payment, with no subscription. Individual is 149 USD, or 99 USD with the launch discount for the first 100 buyers, and covers 1 developer. Team is 349 USD for up to 5 developers. Company is 799 USD for unlimited developers in one company, with priority support and an invoice. Every plan includes unlimited projects, for you and for your clients, and every future version. You get read access to the private GitHub repository and a license key, both from Polar right after paying."
+        },
+        "plans": {
+          "q": "Which plan do I need?",
+          "a": "Count the developers who will work on the kit. One developer, Individual. Up to 5, Team. A company with more than 5 developers, Company. The code, the updates and the number of projects are the same in the three plans. Add-ons such as Mood Kit AI, 49 USD, are sold separately and work with any of them."
+        },
+        "developers": {
+          "q": "How do I add the other developers on Team or Company?",
+          "a": "Buy the plan, then write to support{'@'}mood-ui.com with their GitHub usernames. We add them to the private repository by hand, so it is not instant. Team covers up to 5 developers, and Company covers any number of developers in one company."
         },
         "refunds": {
           "q": "Can I get a refund?",
@@ -166,13 +78,331 @@
         },
         "support": {
           "q": "How does support work?",
-          "a": "By email at support{'@'}mood-ui.com, in English or Spanish. It is best effort, and there is no response time promise."
+          "a": "By email at support{'@'}mood-ui.com, in English or Spanish. On Individual and Team we answer within business days. Company has priority support, answered before the others."
         }
       },
       "ctaTitle": "Run it before you decide",
       "ctaBody": "The quickest check is the docs: Getting started takes you to a running workspace, with the demo sign-in, on your own machine.",
-      "backToTemplates": "Part of Templates",
-      "proof": "11,000+ automated tests · Runs on your machine in 15 minutes · One payment, unlimited projects, lifetime updates"
+      "announcement": {
+        "text": "Mood Kit is 99 USD for the first 100 buyers and 149 USD after that. Team and Company plans from 349 USD",
+        "cta": "See the plans"
+      },
+      "docsButton": "Docs",
+      "docsTooltip": "Open the kit's docs",
+      "hero": {
+        "proof": "Already used by 20+ builders",
+        "title": "Your SaaS live",
+        "titleAccent": "in under a week",
+        "subtitle": "A Laravel and Nuxt SaaS boilerplate with multi-tenancy, Stripe billing, roles and an admin already built, and your AI agent adds the modules you're missing with commands we already tested so everything fits",
+        "note": "One payment, unlimited projects and lifetime updates",
+        "imageAlt": "A workspace's home with its team, its branches, its clients and how much of its plan it uses"
+      },
+      "tech": {
+        "title": "Built on tools you already know"
+      },
+      "capabilitiesTitle": "Everything your SaaS needs comes built in",
+      "capabilitiesSubtitle": "Sign-in, billing, teams, permissions, branches and a public page per business, with commands so your agent adds the rest without breaking anything",
+      "cardTooltip": "Open the docs",
+      "extrasTitle": "And also",
+      "extrasSubtitle": "The rest of what comes in the kit, with nothing else to install",
+      "cards": {
+        "commands": {
+          "title": "Commands made for your AI agent",
+          "text": "kit:make-module builds a whole module with fields of any type, relations, export, import and a limit per plan, tests included. kit:make-block adds a block to the public page, kit:add-locale a new language, and kit:make-field or kit:remove-module change a module later",
+          "alt": "A terminal generating the invoices module, with the module ready line highlighted, and the module's table already working",
+          "link": "See how a module is built"
+        },
+        "tours": {
+          "title": "Guided tours",
+          "text": "The main pages come with a tour that each person can replay from their menu. Add-ons bring their own steps, and kit:make-module generates the tour of each new module",
+          "alt": "A page under a dimmed scrim, a cut-out that highlights the New client button, and the tour's card at step 2 of 4",
+          "link": "See how to add a tour"
+        },
+        "payments": {
+          "title": "Billing and plans with Stripe",
+          "text": "Checkout, plan changes, free trials and the customer portal come wired in, and the admin can give a plan without charge. Each plan's limits are edited from the admin",
+          "alt": "Two plans with their monthly price and the active subscription, highlighted",
+          "link": "See billing"
+        },
+        "roles": {
+          "title": "Team, roles and permissions",
+          "text": "You invite people by email with a role and tune every permission per role, and each person has a profile with their photo, language and open sessions. Every change lands in the audit log",
+          "alt": "The team with their roles and the table of permissions per role, with one permission just turned on highlighted",
+          "link": "See roles"
+        },
+        "branches": {
+          "title": "Branches and clients",
+          "text": "Every branch with its address on a map and its hours, and your clients with a portal where they fix their own details",
+          "alt": "A map with three branches, one highlighted, and the list with their hours",
+          "link": "See branches"
+        },
+        "public": {
+          "title": "A public page for each business",
+          "text": "Each workspace builds its own in a block editor, with its logo, color and address, and a contact form whose messages arrive in an inbox. Files live in private storage with links that expire, and Google reads the whole page",
+          "alt": "A business's public page with its button highlighted and the color and corner pickers",
+          "link": "See the public page"
+        },
+        "ai": {
+          "title": "An AI assistant add-on",
+          "text": "It answers about each business's data with charts and proposes actions the person confirms, for 49 USD",
+          "link": "See the add-on",
+          "alt": "A question to the assistant, its answer with bars, and an action with its confirm button highlighted"
+        },
+        "admin": {
+          "title": "One admin for your whole platform",
+          "text": "You see every workspace with its plan, turn features on or off per business, sign in as one of their members to help them, and read the audit log and the history of each setting",
+          "alt": "The list of workspaces with their plan and status, and the highlighted note that you signed in as a member",
+          "link": "See the admin"
+        },
+        "tenancy": {
+          "title": "Multi-tenancy with isolated data",
+          "text": "Each business gets its workspace on its own subdomain, with its brand and team, and one person can belong to several and switch in a click. Postgres row-level security keeps every workspace to its own rows, and thousands of tests make sure it stays that way",
+          "alt": "A business on its own subdomain, the switcher between workspaces, and the command that checks the isolation, highlighted",
+          "link": "See how it works"
+        },
+        "signin": {
+          "title": "Sign-in",
+          "text": "Google, Apple, Microsoft and six more providers, a code by email and passkeys, all included. Two-factor with an app or a passkey, and each workspace decides who has to use it.",
+          "alt": "A workspace's sign-in with its providers, a passkey prompt, and a six digit two-factor code filling in, highlighted",
+          "link": "See how to set it up"
+        },
+        "agent": {
+          "title": "Works with your coding agent",
+          "text": "Claude Code, Cursor, VS Code and Codex read the kit's rules, build with its generators and run its checks through one local MCP server on your machine. What they write has to pass the same gates yours does",
+          "link": "Connect your agent",
+          "alt": "A coding agent makes an appointments module, migrates it and runs the checks, which pass"
+        },
+        "domains": {
+          "title": "Custom domains",
+          "text": "Each business connects its own domain, like reservas.tusalon.com, with the DNS records for its registrar ready to copy and a certificate that is issued by itself",
+          "link": "See custom domains",
+          "alt": "A business's own domain with the verified mark highlighted, its DNS records and its certificate"
+        }
+      },
+      "extras": {
+        "mobile": {
+          "title": "Made for the phone",
+          "text": "A floating action button, filters in a sheet and a compact pagination"
+        },
+        "dashboard": {
+          "title": "A home with widgets",
+          "text": "Each module adds its figures to the home and its shortcut to the create menu"
+        },
+        "notifications": {
+          "title": "Real-time notifications",
+          "text": "Email and a bell that updates right away, editable templates and a delivery log"
+        },
+        "search": {
+          "title": "Cmd+K search",
+          "text": "Find clients, modules and pages from any screen, and run commands"
+        },
+        "brand": {
+          "title": "Your brand for each business",
+          "text": "Logo, colors and corners per workspace, with mood-ui included as the design system"
+        },
+        "locales": {
+          "title": "Several languages",
+          "text": "Spanish and English out of the box, and kit:add-locale adds another"
+        },
+        "signup": {
+          "title": "Protected sign up and onboarding",
+          "text": "Email verification, captcha, open, waitlist or closed access, and guided steps with templates to start with data"
+        },
+        "deploy": {
+          "title": "Ready for production",
+          "text": "Docker, Caddy, a guide to put it on a VPS and a demo mode"
+        },
+        "security": {
+          "title": "Web security",
+          "text": "Security headers and rate limits from day one"
+        },
+        "quality": {
+          "title": "Quality and tests",
+          "text": "Thousands of tests, static analysis, CI and rules that keep the standards"
+        },
+        "datasets": {
+          "title": "Data the AI understands",
+          "text": "Each module declares what can be read and which actions exist"
+        },
+        "docs": {
+          "title": "Full documentation",
+          "text": "A guide for every package and every task, also on mood-ui.com"
+        }
+      },
+      "tooltips": {
+        "demo": "Open the live demo",
+        "buy": "Buy on Polar",
+        "start": "Open Getting started"
+      },
+      "mock": {
+        "agent": {
+          "you": "You",
+          "prompt": "Make an appointments module with a date, a client and notes",
+          "made": "Appointments, 3 fields",
+          "migrated": "1 table",
+          "checked": "8 checks",
+          "passed": "Passed"
+        },
+        "commands": {
+          "files": "{n} files",
+          "tests": "Tests written",
+          "testsCount": "120 Pest, 77 Vitest",
+          "title": "Invoices",
+          "new": "New invoice",
+          "number": "Number",
+          "client": "Client",
+          "amount": "Amount",
+          "status": "Status",
+          "paid": "Paid",
+          "sent": "Sent",
+          "overdue": "Overdue",
+          "done": "Module ready: 148 files and 197 tests"
+        },
+        "tours": {
+          "domain": "northwind.yourapp.com/clients",
+          "navHome": "Home",
+          "navClients": "Clients",
+          "navTeam": "Team",
+          "navSettings": "Settings",
+          "title": "Clients",
+          "count": "248 clients",
+          "import": "Import",
+          "new": "New client",
+          "step": "2 of 4",
+          "cardTitle": "Add a client",
+          "cardText": "Add them with their details, and find them here later.",
+          "back": "Back",
+          "next": "Next"
+        },
+        "payments": {
+          "pending": "Pending",
+          "starterTag": "For a small team",
+          "growthTag": "For a team that grows",
+          "month": "/ month",
+          "trial": "14 days free",
+          "stripe": "Checkout and invoices by Stripe",
+          "members": "{n} members",
+          "branches": "{n} branches",
+          "branch": "1 branch",
+          "unlimited": "Unlimited clients",
+          "active": "Active",
+          "renews": "Growth, renews on Dec 24",
+          "plans": "Plans",
+          "subscription": "Your subscription"
+        },
+        "roles": {
+          "owner": "Owner",
+          "manager": "Manager",
+          "staff": "Staff",
+          "permission": "Permission",
+          "seeClients": "See clients",
+          "changeClients": "Change clients",
+          "invite": "Invite the team",
+          "billing": "Billing"
+        },
+        "branches": {
+          "downtown": "Downtown",
+          "airport": "Airport",
+          "north": "North Side",
+          "hoursDowntown": "Mon to Sat, 9:00 to 19:00",
+          "hoursAirport": "Every day, 7:00 to 22:00",
+          "hoursNorth": "Mon to Fri, 10:00 to 18:00",
+          "people": "{n} person | {n} people"
+        },
+        "public": {
+          "color": "Color",
+          "corners": "Corners",
+          "tagline": "Cleanings, braces and check-ups in two branches",
+          "book": "Book a visit",
+          "domain": "northwind.yourapp.com"
+        },
+        "ai": {
+          "question": "Which branch sold the most this month?",
+          "answer": "Downtown, with 92 sales",
+          "downtown": "Downtown",
+          "airport": "Airport",
+          "north": "North Side",
+          "confirmText": "Create the project \"Q1 promo\" in Downtown?",
+          "later": "Not now",
+          "confirm": "Confirm"
+        },
+        "tenancy": {
+          "own": "Its own data, brand and team",
+          "yours": "Your workspaces",
+          "domainNorthwind": "northwind.yourapp.com",
+          "domainHarbor": "harbor.yourapp.com",
+          "domainLumen": "lumen.yourapp.com",
+          "verified": "Every workspace table is forced to its own rows",
+          "passed": "{n} backend tests pass"
+        },
+        "admin": {
+          "title": "Workspaces",
+          "workspace": "Workspace",
+          "plan": "Plan",
+          "status": "Status",
+          "active": "Active",
+          "trial": "Trial",
+          "pastDue": "Past due",
+          "signedIn": "Signed in as a member of Northwind Dental",
+          "leave": "Leave"
+        },
+        "signin": {
+          "domain": "northwind.yourapp.com/login",
+          "title": "Sign in",
+          "with": "Continue with",
+          "or": "or",
+          "sendCode": "Email me a code",
+          "passkeyTitle": "Passkey",
+          "passkeySub": "Fingerprint or face",
+          "twofaTitle": "Two-factor code",
+          "twofaSub": "From your authenticator app",
+          "verified": "Verified"
+        },
+        "domains": {
+          "waiting": "Waiting for DNS",
+          "verified": "Verified",
+          "site": "Aurora Salon",
+          "siteSub": "Book your visit online",
+          "records": "DNS records",
+          "cert": "Certificate issued, renews by itself"
+        }
+      },
+      "pricing": {
+        "title": "One payment, every future version",
+        "subtitle": "Pick by how many developers will work on the kit. The code, the updates and the projects are the same in every plan.",
+        "individual": {
+          "name": "Individual",
+          "badge": "Launch price",
+          "who": "1 developer",
+          "wasLabel": "Regular price",
+          "note": "99 USD is the launch discount for the first 100 buyers. After that the price is 149 USD.",
+          "cta": "Buy Individual"
+        },
+        "team": {
+          "name": "Team",
+          "who": "Up to 5 developers",
+          "note": "After you buy, write to support and we add the GitHub accounts of the other developers.",
+          "cta": "Buy Team"
+        },
+        "company": {
+          "name": "Company",
+          "who": "Unlimited developers in one company",
+          "note": "Priority support and an invoice. After you buy, write to support and we add the GitHub accounts of your developers.",
+          "cta": "Buy Company"
+        },
+        "soon": "Coming soon",
+        "soonTooltip": "This plan is not on sale yet",
+        "includesTitle": "Every plan includes",
+        "includes": {
+          "payment": "One payment, no subscription",
+          "updates": "Every future version, for life",
+          "projects": "Unlimited projects, for yourself and for your clients",
+          "repo": "Read access to the private GitHub repository",
+          "key": "A license key"
+        },
+        "addons": "Add-ons are sold separately and work with any plan. {ai} costs 49 USD.",
+        "addonsLink": "Mood Kit AI"
+      }
     },
     "templatesCard": {
       "title": "Mood Kit",
@@ -194,16 +424,20 @@
         "title": "What you buy",
         "body": "A license to Mood Kit, as written in the LICENSE file of the kit repository. That file is the full text and the one that governs. This page only summarizes it.",
         "points": {
-          "payment": "One payment, and the license is perpetual.",
-          "products": "As many End Products as you want, for yourself or for your clients.",
-          "developers": "Every developer who works on those End Products may use the kit for that work.",
-          "redistribution": "You may not redistribute the kit as a template, boilerplate or starter kit.",
-          "updates": "Every future version is included for life. Modules and add-ons sold separately, such as Booking, are not part of the kit."
+          "payment": "One payment, no subscription. The license is perpetual.",
+          "products": "Unlimited projects, for yourself and for your clients.",
+          "developers": "The plan sets how many developers may use the kit: 1 in Individual, up to 5 in Team, and any number in one company in Company.",
+          "redistribution": "You may not resell or redistribute the kit's source, as a template, boilerplate or starter kit.",
+          "updates": "Every future version is included for life, in every plan. Add-ons sold separately, such as Mood Kit AI, are not part of the kit."
         }
       },
       "price": {
         "title": "Price",
-        "body": "One payment in USD, with the price shown at checkout. The price is 149 USD, or 99 USD with the launch discount for the first 100 buyers."
+        "body": "One payment in USD, with the price shown at checkout. Individual is 149 USD, or 99 USD with the launch discount for the first 100 buyers, for 1 developer. Team is 349 USD, for up to 5 developers. Company is 799 USD, for unlimited developers in one company, with priority support and an invoice. Add-ons are sold separately and work with any plan: Mood Kit AI is 49 USD."
+      },
+      "extra": {
+        "title": "Extra developers on Team and Company",
+        "body": "The checkout gives access to the GitHub account of the buyer. To add the other developers, write to {email} after paying and send their GitHub usernames. We add them to the private repository by hand, up to 5 in Team and any number inside one company in Company."
       },
       "payment": {
         "title": "Payment and taxes",
@@ -219,7 +453,7 @@
       },
       "support": {
         "title": "Support",
-        "body": "Support is by email, in English or Spanish, on a best effort basis. There is no response time promise. Write to {email}."
+        "body": "Support is by email, in English or Spanish. Individual and Team are answered within business days. Company has priority support, answered before the other plans. Write to {email}."
       },
       "changes": {
         "title": "Changes to these terms",

@@ -49,6 +49,10 @@ You can run it again at any time. It never overwrites a `.env` that exists and n
 `Activate your license now? [y/N]` only in a terminal and only while `KIT_LICENSE_KEY` is empty; pass `--no-activate` to
 skip the question. See [Activate your license](#activate-your-license).
 
+At its end it also offers to connect your coding agent (Claude Code, Cursor, VS Code, Codex, Windsurf) to the kit's MCP server;
+pass `--no-agent` to skip that question, or do it later with `php artisan kit:mcp:install`. See
+[Connect your coding agent](guides/connect-your-coding-agent.md).
+
 The root `.env` is the only env file. Docker Compose, Laravel and Nuxt all read it, and its defaults work
 locally as they are. See [The `.env` file](configuration/environment.md) for what each setting does.
 

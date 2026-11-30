@@ -10,6 +10,40 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Added
 
+- **The kit's MCP server** for your coding agent (Claude Code, Cursor, VS Code Copilot, Codex, Windsurf): `php artisan kit:mcp:install`
+  connects it, and the agent gets `search_docs`, `rules_for`, `list_packages`, `describe_package` and `describe_module`, and every doc page
+  as a resource. It runs on your machine only (`kit:mcp`, stdio), reads no `.env` and no database, and is not installed in production
+  (`mood-kit/mcp` and `laravel/mcp` are in `require-dev`). Packages add tools and docs with the `McpContributor` contract or
+  `extra.mood-kit.mcp` in their `composer.json`. `scripts/setup.sh` offers it at the end (`--no-agent` skips it). See
+  [Connect your coding agent](docs/guides/connect-your-coding-agent.md).
+- **The MCP server builds and verifies**: the generators as tools (`make_module` from a JSON spec, `make_field`, `make_block`,
+  `add_locale`), `remove_module`, `migrate` and `make_field` in two steps (a plan with a key, then an apply that is refused if anything
+  changed), `run_checks` and `run_tests` that answer structured failures (file, line, message, rule; at most 50 per tool) instead of
+  logs, the commands a package declares in its `composer.json` as tools, and four prompts (`build-a-module`, `add-a-field`,
+  `add-a-public-page-block`, `fix-the-checks`). `migrate` only runs on a local database (its host, read and write hosts and `DB_URL` are all checked, and the child that migrates must resolve the same one). A test run that matched nothing is not ok, a timeout stops the whole process tree, and a plan takes its dry run and its fingerprint under one lock. See [mcp](docs/packages/mcp.md).
+- **The MCP server, last fixes.** `remove_module` asks a fresh process who points at a module (one made after the server started is seen);
+  `rules_for` summaries are whole sentences with the label after a separator; plans work on any database (only `migrate` insists on a local
+  one); an answer always fits 24 KB (lists trimmed with `truncated`, a diff loses whole files); `run_checks` with `module` says its `scope`
+  and never lints the whole kit for it; generator messages are kept whole up to 2 KB; a failed child forwards no `.env` value.
+- **The MCP server's walkthrough, fixed.** What an agent did in one long session (make a module, migrate it, remove it) found: the
+  migrate plan and `describe_module` read what the server booted with, so a module made or removed in the session was not seen; they are
+  read by a fresh child (`kit:mcp:fresh`) now, and the migrate plan's SQL shows the `DROP TABLE` of a removal. Answers are capped
+  (a `make_field` plan lists its files with their lines and 6 KB of diffs, a long list of paths is summed up by folder, every answer is
+  cut at 24 KB), a refusal says what to do next, `run_checks` runs pint in parallel with its cache (57 s to 11 s the first time, 1 s
+  after) and takes a `module` to look at its folders only, `search_docs` ranks the guide of a task first, and `make_module` lists the
+  valid icons. A module with a relation no longer fails its own lint, and its page tests no longer expect an Undo button.
+- **A module describes itself to the MCP server.** `kit:make-module` writes `<Plural>Mcp.php` (Projects has one) and a guarded tag in the
+  provider, so `describe_module` answers the module's fields with their labels, types and enum values (`source: declared`).
+  `kit:make-field` adds a line for each new field, and `kit:make-field <Module> --describe` gives it to a module made before, with no
+  field and no migration. A contributor that throws, answers badly, is not an `McpContributor` or cannot be built no longer stops
+  `kit:mcp`: it is left out, said on stderr and listed under `list_packages.errors`. A class PHP cannot compile (a wrong signature, a
+  missing method) still stops the server, with the error on stderr and never on stdout.
+
+- Guided tours for the sign-in screens: **My profile, Security** (password, connected accounts, two-factor, passkeys) and the admin's **Sign-in**
+  (the ways to sign in, a way whose keys are missing, saving). A step about a part that is not on the page (a way switched off) is left out. The
+  settings' tour now points at the tabs and has steps for **Security** and **Client portal** (it starts again for everyone: its `version` is 2).
+  Core gains `anchorOnPage()`, `showSettingsSection()` and `restoreSettingsSection()` for steps like these.
+
 - Review fixes of the portal's providers and signup. Strings that are no signup ticket no longer use up the workspace's hourly signups; a
   provider the platform stopped offering no longer blocks saving **Settings, Client portal** (it stays inert and the page drops it on the next
   save); a signup that lands on a client who now exists mails them about the provider account it links; the codes of people signing up have a
@@ -376,6 +410,15 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Changed
 
+- `kit:make-module` writes one more file, `<Plural>Mcp.php`, and a guarded tag in the module's provider (the v0.12.2 compatibility snapshot names
+  both). A module made before is still the template's, never "edited", for `kit:remove-module` and `kit:make-field`.
+- **Settings** shows one tab per section instead of an accordion. The tab of a section with changes shows the unsaved dot; `?section=<slug>` opens
+  a tab (and picking one updates the address without adding history); a save the API refuses shows the tab of the first section refused; on a
+  phone the tabs scroll sideways. Every section stays mounted behind its tab, so what you typed in a tab you left is still there. A section that
+  draws nothing (domains while the flag is off) has no tab. Nothing changes for code: `SettingsSection` keeps its props, slots and `v-model:open`
+  (now "this section is the one shown"), so sections of your layers and add-ons built for 0.12 work as they are. They draw no title or card of
+  their own any more (the tab names them).
+
 - A super admin's sign-in on the admin host now asks for two-factor once the password matched, and walks one who has none through setting it up: a
   successful password sign-in answers `{step}` instead of a token (the failed one is unchanged). A public demo sets `PLATFORM_ADMIN_TWO_FACTOR=false`.
 - `CreatesMembers::create()` takes a null password hash for a person who signs in with a provider, and `IssuesHandoffLinks::handle()` a `$method` for the audit
@@ -625,6 +668,7 @@ merge a release is in [Update to a new version](docs/getting-started.md#update-t
 
 ### Upgrading
 
+- The kit's MCP server: run `composer install` in `backend/` (two new development packages, `mood-kit/mcp` and `laravel/mcp`), then `php artisan kit:mcp:install` if you use a coding agent. Optional, for each module made before: `php artisan kit:make-field <Module> --describe --yes --no-interaction`.
 - Portal providers and signup: run the migrations (`client_identities`, and `client_portal_codes.client_id` nullable) and `php artisan notifications:sync` (two
   new event types).
 - Passkeys: run the migrations (`user_passkeys`), `composer install` and `pnpm install`. They are bound to `TENANCY_ROOT_DOMAIN`: choose it before

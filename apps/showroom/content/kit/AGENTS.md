@@ -60,6 +60,17 @@ The rules broken most often:
    facade, a dispatcher or `X::dispatch()`, by type; `tests/Architecture/EventsAfterCommitTest.php` checks every class of
    an `Events\` namespace. Queued jobs are sent after the commit too (`after_commit`).
 
+## The kit's MCP server
+
+If your tools include the `mood-kit` MCP server (`php artisan kit:mcp`, connected with `php artisan kit:mcp:install`; see
+[docs/guides/connect-your-coding-agent.md](docs/guides/connect-your-coding-agent.md)), use it first: `rules_for(area)` before you write
+code in an area, `search_docs(query)` before you read files to learn how the kit does something, and `describe_package` or
+`describe_module` to see what a package declares. Build with `make_module`, `make_field`, `make_block` and `add_locale`, verify with
+`run_checks` and `run_tests`, and use the plan-then-apply calls of `remove_module`, `migrate` and `make_field`, showing the person the
+plan first. Its answers come from this file, `docs/` and the kit's registries, so they agree with
+the rules below. Without the server, read this file as before. The server runs where you develop only and is not installed in
+production *(convention)*.
+
 ## Layout
 
 ```text
@@ -1344,7 +1355,7 @@ own is generated from, so what it does is the standard, and a change to a standa
   `--allow-untranslated-phrases` is for a person to use, never an agent. `pnpm lint:dup` flags a phrase file that is still a copy;
   translate it, never add it to `.jscpd.json` (see [docs/guides/add-a-locale.md](docs/guides/add-a-locale.md#the-module-phrase-file)).
 - **Never edit the anchors.** A module made **with fields** has `// kit:fields:<slot>` (and `<!-- kit:fields:<slot> -->`) in its
-  generated files, after each list of fields; a module made with no fields, and the template modules (Projects and the kit's own),
+  generated files, after each list of fields (`<Plural>Mcp.php`, the module's description for the MCP server, has one too); a module made with no fields, and the template modules (Projects and the kit's own),
   have none. They are how `kit:make-field` finds its place: do not edit, move or delete an anchor line, and do not add fields by
   hand around them (see the next rule). The frontend of such a module says each field in one line of `app/utils/<singular>-fields.ts`,
   which the form, the detail, the table and the draft read through core (`KitFormField`, `KitFieldValue`, `utils/kit-field.ts`), and each
@@ -1936,7 +1947,7 @@ storage tests use the bucket `<ASSETS_BUCKET>-test`, which they create. It also 
   for each field, with a label in the screen's language and a format from core (`formatAsText`, `formatAsColor`,
   `formatAsTimezone`, `formatAsCurrency`, `formatAsLanguage`, `formatAsList`, `formatAsSet`). The page's `dirty` comes
   from it (`changes.isDirty`, or a group's `isDirty`), never from a copy of its own. A part of the page with changes
-  shows core's `UnsavedDot` (a settings section in its header, open or closed; a profile card beside its title;
+  shows core's `UnsavedDot` (a settings section on its tab; a profile card beside its title;
   "Unsaved changes" in its tooltip and aria label), and the bar's Review changes opens a dialog that lists every change before → after by group, with Close and
   Save changes. A value that saves at once (the logo) is not a field. *(tested in core: `useChangeSet.test.ts`,
   `changeFormats.test.ts`, `settingsSection.test.ts`, `unsavedDot.test.ts`, `changeReviewDialog.test.ts`; registering a page's fields is
@@ -2166,8 +2177,9 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
   which give it versions, conflicts, confirmations, the guard on leaving and its fields in the page's change set
   (`useSettingsForm`'s `label` and `fields`: each key's label and format). A section has no Save: `useSettingsForm`
   registers it with the page's `provideSettingsSaver()`, whose `PageActionBar` sends one PATCH per section with changes, in
-  the page's order; a refused one opens (`open`, bound to `SettingsSection`'s `v-model:open`) and shows why while the
-  others keep their save. The `settings` layer's `IdentitySection.vue` and `LocalizationSection.vue` are the model
+  the page's order; the first one refused is shown, its tab selected (`open`, bound to `SettingsSection`'s `v-model:open`, means
+  "this section is the one shown"), and shows why while the others keep their save. The page is mood-ui's `Tabs`, one per group
+  with every section mounted in its panel; `?section=<slug>` selects a tab. The `settings` layer's `IdentitySection.vue` and `LocalizationSection.vue` are the model
   (`docs/guides/add-a-settings-group.md`).
 - A dashboard page the menu does not list names its crumb with `definePageMeta({ breadcrumb: '<i18n key>' })`,
   declared in `layers/core/app/types/page-meta.d.ts`.
@@ -2204,13 +2216,11 @@ gateway's HTML page) gets one chosen by what went wrong: `core.errors.network`, 
   - `Sidebar`'s collapse button has a fixed English aria label ("Collapse sidebar" / "Expand sidebar") and no prop
     to replace it, so a screen reader reads it in English whatever the locale. Needs `collapseAriaLabel` /
     `expandAriaLabel` props, like its other aria label props.
-  - `Accordion`'s header holds a title alone, no line under it: a settings section shows its group's description at
-    the top of the open panel, and a permission module puts its count after its name. Needs a `description` (or a
-    header slot).
+  - `Accordion`'s header holds a title alone, no line under it: a permission module puts its count after its name. Needs a
+    `description` (or a header slot).
   - `Accordion` keeps a closed panel in the page, folded to no height: its fields can still take the focus.
-  - `Accordion`'s header has no slot for anything after the title either: `SettingsSection` lays its unsaved dot over
-    the header's right end, left of the chevron, sized to the header at mood-ui's medium size (`h-11`, `pr-11`). At
-    another size the dot is off centre. Needs a header slot (or a `badge` on the item).
+  - `Tabs` has no slot for a tab's label and its `badge` is text, so the settings page's unsaved dot is the tab's leading
+    `icon` (a decorative component that draws core's `UnsavedDot`). Needs a label slot, or a `badge` that takes a node.
   - `FileInput`'s drop area always draws its own Browse button and a medium-weight label, and its one-line variant
     (`inline`) has a fixed height that its two lines (name and the `accept` / size hint) do not fit: the hint sits on
     the dashed border and Browse pokes out of the frame. The logo uploader uses the drop area (`area`, `size="medium"`)

@@ -105,6 +105,9 @@ The options:
   a field goes at the **end of its section**. If the field is not found in a region, the field goes to the end of its section and the
   command says so.
 - `--yes`: apply without asking. With no terminal it is needed.
+- `--describe`: add no field, only the module's description for a coding agent (`<Plural>Mcp.php` and the guarded tag in its provider)
+  that a module made before the kit's MCP server lacks. No migration; it refuses a module that has it ("has its description already"). A
+  template module is made again first, as with `--upgrade`.
 - `--upgrade`: make a template module again (see [Modules made by v0.12.x](#modules-made-by-v012x)). It is the only way to do that with no
   terminal; `--yes` and `--force` never do it.
 - `--force`: edit even when the module has uncommitted changes, or when git cannot tell.

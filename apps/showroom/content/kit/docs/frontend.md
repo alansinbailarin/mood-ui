@@ -967,7 +967,7 @@ With a change set, the page's `PageActionBar` offers **Review changes**: core's 
 (the group's name only when the page has more than one), each field's label and its value before (muted) → after
 (emphasised), a color as its swatch, a set as added and removed badges, and two actions: Close (nothing happens) and
 Save changes (the page's save). A part of the page with changes shows core's `UnsavedDot` (`group`): a warning dot (core's `StatusDot`: round, with a pulse that stops for `prefers-reduced-motion`) named
-"Unsaved changes" by its tooltip and aria label. `SettingsSection` uses it in its header, open or closed; My profile's
+"Unsaved changes" by its tooltip and aria label. The settings page puts it on the tab of a section with changes; My profile's
 cards beside their title. The settings sections register through `useSettingsForm`'s `label` and
 `fields`, and the role editor through `useRoleEditor(id, { changes })`. A value that is saved the moment it is chosen
 (the logo) is not a field.
@@ -1214,10 +1214,10 @@ difference):
   page: the canvas's hidden input is opened through its inner `input`, which is not part of mood-ui's API.
 - There is no floating toolbar component: the canvas's toolbar is a bordered card positioned by `placeToolbar` over the selected node.
 - `Popover` takes a pick in the list of a `Select` inside it (the list is drawn outside the popover) for a click outside, and closes before the pick lands (always, with reduced motion). The dashboard's widget options keep it open when the pointer goes down on a `[role='listbox']` (`DashboardWidgetMenu`).
-- `Accordion`'s header has a title only: settings sections show their description inside the open panel.
+- `Accordion`'s header has a title only: the role editor puts a permission module's count after its name.
 - `Accordion` keeps closed panels in the page, folded.
-- `Accordion`'s header has no slot after the title: `SettingsSection` lays its unsaved dot over the header's right end,
-  sized to mood-ui's medium header.
+- `Tabs` has no slot for a tab's label and its `badge` is text: the settings page's unsaved dot is the tab's leading `icon`
+  (a decorative component that draws core's `UnsavedDot`), and the tab's `ariaLabel` says "Unsaved changes".
 - `FileInput`'s drop area always has its own Browse button; its one-line variant does not fit its hint and Browse in
   its frame, so the logo uploader uses the drop area in both states. It has no slot for the file it holds and no way to open
   the picker from outside, so a logo that is already there is core's `LogoPreview` (centered, with its trash button at the

@@ -21,7 +21,7 @@ import {
 import { renderKitMarkdown } from "../utils/kit-markdown";
 import { agentBlockFor, agentPrompt, AGENT_PAGE_SLUGS } from "../utils/kit-agents";
 import { kitDocRoutes, kitPageList, kitSteps, kitGroups, kitSectionSlugs } from "../utils/kit-nav";
-import { KIT_BUY_URL, KIT_FAQ_IDS } from "../utils/kit-config";
+import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
 
 const ROOT = resolve(__dirname, "../content");
 
@@ -222,6 +222,24 @@ describe("Let an agent do it", () => {
 });
 
 describe("landing", () => {
+  it("links every card with a slug to a synced page", () => {
+    for (const card of KIT_CARDS.filter((c) => c.slug)) expect(known.has(card.slug!), card.id).toBe(true);
+  });
+  it("has the coding agent card after the commands card, with its words in both languages", () => {
+    const ids = KIT_CARDS.map((c) => c.id);
+    expect(ids.indexOf("agent")).toBe(ids.indexOf("commands") + 1);
+    for (const l of ["en", "es"]) {
+      const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
+      const card = kit.landing.cards.agent;
+      expect(card.title && card.text && card.link && card.alt, l).toBeTruthy();
+      expect(Object.keys(kit.landing.mock.agent), l).toEqual(["you", "prompt", "made", "migrated", "checked", "passed"]);
+      expect(JSON.stringify(kit.landing.cards.agent) + JSON.stringify(kit.landing.mock.agent), l).not.toMatch(/[\u2013\u2014]/);
+      // The card and the FAQ name the same four agents.
+      const four = l === "en" ? "Claude Code, Cursor, VS Code and Codex" : "Claude Code, Cursor, VS Code y Codex";
+      expect(card.text, l).toContain(four);
+      expect(kit.landing.faq.agents.a, l).toContain(four);
+    }
+  });
   it("sends buyers to the Polar checkout, and has Spanish copy for every FAQ", () => {
     expect(KIT_BUY_URL).toMatch(/^https:\/\/buy\.polar\.sh\//);
     for (const l of ["en", "es"]) {
@@ -232,6 +250,27 @@ describe("landing", () => {
       }
       expect(kit.agent.title).toBe(l === "es" ? "Hazlo con un agente" : "Let an agent do it");
       expect(kit.landing.seo.description.length).toBeLessThanOrEqual(165);
+    }
+  });
+});
+
+describe("pricing", () => {
+  it("has the three plans at their prices, copy in both languages for plans and terms, and no em or en dashes", () => {
+    expect(KIT_PLANS.map((p) => [p.id, p.price])).toEqual([["individual", 99], ["team", 349], ["company", 799]]);
+    expect(KIT_PLANS[0].was).toBe(149);
+    for (const l of ["en", "es"]) {
+      const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
+      const pricing = kit.landing.pricing;
+      for (const p of KIT_PLANS) {
+        for (const key of ["name", "who", "note", "cta"]) expect(pricing[p.id][key], `${l}.${p.id}.${key}`).toBeTruthy();
+      }
+      for (const id of KIT_PLAN_INCLUDES) expect(pricing.includes[id], `${l}.includes.${id}`).toBeTruthy();
+      for (const id of KIT_TERMS_IDS) {
+        expect(kit.terms[id].title, `${l}.terms.${id}`).toBeTruthy();
+        expect(kit.terms[id].body, `${l}.terms.${id}`).toBeTruthy();
+      }
+      for (const id of KIT_TERMS_POINT_IDS) expect(kit.terms.license.points[id], `${l}.points.${id}`).toBeTruthy();
+      expect(JSON.stringify([pricing, kit.terms, kit.landing.faq])).not.toMatch(/[\u2013\u2014]/);
     }
   });
 });

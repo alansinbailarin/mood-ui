@@ -6,49 +6,95 @@
  */
 export const KIT_BUY_URL = "https://buy.polar.sh/polar_cl_JH81D3Yqkdb3aHHKX45X2u21jOSk5EypVt7AV0taXXZ";
 export const KIT_PRICE_USD: string | null = "99";
+/**
+ * Polar checkout links of the Team and Company plans. TODO: paste them when the products exist in Polar. While one is
+ * empty, its button on the landing is disabled and says "Muy pronto" / "Coming soon".
+ */
+export const POLAR_TEAM_URL = "";
+export const POLAR_COMPANY_URL = "";
 /** The live demo: a full install that resets every day at 04:00 Tijuana time. */
 export const KIT_DEMO_URL = "https://demo.mood-ui.com";
 export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
 
-/** Ids of the landing's i18n lists, in display order. */
-export const KIT_FEATURE_IDS = [
-  "tenancy",
-  "auth",
-  "rbac",
-  "billing",
+/**
+ * The landing's cards, in display order. `size` is how much of a row a card takes from md up: the whole row, 7 of
+ * its 12 columns or 5, so each row pairs a large and a small one and the next row swaps them. `slug` is the kit docs page
+ * its button opens, `path` a page of this site. The words are under `kit.landing.cards.<id>`.
+ */
+export interface KitCard {
+  id: string;
+  size: "wide" | "large" | "small";
+  slug?: string;
+  path?: string;
+}
+export const KIT_CARDS: KitCard[] = [
+  { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
+  { id: "signin", size: "wide", slug: "guides/set-up-sign-in" },
+  { id: "payments", size: "large", slug: "packages/billing" },
+  { id: "commands", size: "small", slug: "guides/build-a-module" },
+  { id: "agent", size: "wide", slug: "guides/connect-your-coding-agent" },
+  { id: "tours", size: "wide", slug: "guides/add-a-tour" },
+  { id: "domains", size: "small", slug: "configuration/custom-domains" },
+  { id: "admin", size: "large", slug: "packages/platform" },
+  { id: "roles", size: "large", slug: "packages/rbac" },
+  { id: "public", size: "small", slug: "packages/public-page" },
+  { id: "branches", size: "small", slug: "packages/branches" },
+  { id: "ai", size: "large", path: "/kit/add-ons/ai" },
+];
+/**
+ * The plans on the landing, in display order. `price` is what the checkout charges today (Individual: the launch price,
+ * `was` the regular one), `url` the Polar link, empty while it does not exist. The words are under `kit.landing.pricing.<id>`.
+ */
+export interface KitPlan {
+  id: "individual" | "team" | "company";
+  price: number;
+  was?: number;
+  url: string;
+  featured?: boolean;
+}
+export const KIT_PLANS: KitPlan[] = [
+  { id: "individual", price: 99, was: 149, url: KIT_BUY_URL, featured: true },
+  { id: "team", price: 349, url: POLAR_TEAM_URL },
+  { id: "company", price: 799, url: POLAR_COMPANY_URL },
+];
+/** What every plan includes, shown once under the cards: `kit.landing.pricing.includes.<id>`. */
+export const KIT_PLAN_INCLUDES = ["payment", "updates", "projects", "repo", "key"] as const;
+/** The "and also" list under the cards, in display order: words under `kit.landing.extras.<id>`. */
+export const KIT_EXTRA_IDS = [
+  "mobile",
+  "dashboard",
   "notifications",
-  "onboarding",
-  "team",
-  "platform",
+  "search",
   "brand",
-  "ops",
-] as const;
-export const KIT_STACK_IDS = [
-  "backend",
-  "frontend",
-  "database",
-  "payments",
-  "realtime",
-  "storage",
+  "locales",
+  "signup",
+  "deploy",
+  "security",
   "quality",
-  "agents",
+  "datasets",
+  "docs",
 ] as const;
+/** The band of tools under the hero. Names, never translated. */
+export const KIT_TECH = ["Laravel 13", "PHP 8.4", "Nuxt 4", "Vue 3", "TypeScript", "PostgreSQL 18", "Redis", "Stripe", "Docker", "Tailwind CSS"] as const;
 export const KIT_FAQ_IDS = [
   "template",
   "why",
   "isolation",
+  "signin",
   "requirements",
   "agents",
   "demo",
   "license",
+  "plans",
+  "developers",
   "refunds",
   "support",
 ] as const;
-export const KIT_FACT_IDS = ["api", "app", "tenancy", "checks"] as const;
 /** Sections of the terms of sale page, in display order, and the points of the first one. */
 export const KIT_TERMS_IDS = [
   "license",
   "price",
+  "extra",
   "payment",
   "delivery",
   "refunds",

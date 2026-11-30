@@ -81,6 +81,7 @@ const BLOCKS: Record<string, AgentBlock> = {
     ],
     humanMust: [
       "Create the DNS record for domains.<root domain> (DNS only if the zone is on Cloudflare).",
+      "Open ports 80 and 443 on the server.",
       "Turn the Custom domains flag on in the admin and give the feature to a plan.",
     ],
   },
@@ -268,8 +269,8 @@ const PAGE_TO_BLOCK: Record<string, string> = {
   "getting-started": "getting-started",
   "configuration/environment": "environment",
   "configuration/domains": "domains",
-  "configuration/custom-domains": "custom-domains",
   "configuration/admin-host": "admin-host",
+  "configuration/custom-domains": "custom-domains",
   "configuration/mail": "mail",
   "configuration/captcha": "captcha",
   "configuration/storage": "storage",

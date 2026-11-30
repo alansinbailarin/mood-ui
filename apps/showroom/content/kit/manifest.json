@@ -1,6 +1,6 @@
 {
   "source": {
-    "commit": "2b9fdee71006",
+    "commit": "353057f71044",
     "ref": "HEAD",
     "dirty": false
   },
@@ -218,6 +218,13 @@
           "description": "The home of the dashboard: a card for each thing a person may want to know at a glance. Dashboard keeps one table, dashboard_layouts (the layouts of the…"
         },
         {
+          "slug": "packages/mcp",
+          "file": "docs/packages/mcp.md",
+          "title": "Mcp",
+          "label": "Mcp",
+          "description": "A local MCP server for your coding agent. php artisan kit:mcp speaks the Model Context Protocol on stdin and stdout and answers questions about the kit (its…"
+        },
+        {
           "slug": "frontend",
           "file": "docs/frontend.md",
           "title": "Frontend",
@@ -361,6 +368,13 @@
           "title": "Add fields to a module",
           "label": "Add fields to a module",
           "description": "kit:make-field adds fields to a module that kit:make-module made. It does what you would do by hand, in the same places, and shows you the whole diff before…"
+        },
+        {
+          "slug": "guides/connect-your-coding-agent",
+          "file": "docs/guides/connect-your-coding-agent.md",
+          "title": "Connect your coding agent",
+          "label": "Connect your coding agent",
+          "description": "The kit ships a small MCP server, kit:mcp, for the coding agent you work with (Claude Code, Cursor, VS Code Copilot, Codex, Windsurf). Once connected, the…"
         },
         {
           "slug": "guides/remove-a-module",

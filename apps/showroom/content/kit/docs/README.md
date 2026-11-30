@@ -3,9 +3,9 @@
 These pages cover Mood Kit as it ships today: a Laravel 13 API in `backend/` and a Nuxt 4 frontend in
 `frontend/`, with workspaces on subdomains or on their own domains, sign-in, roles and permissions, an audit trail, self-service signup (with a
 waitlist and invitations), plans and billing through Stripe, a team, branches and clients, workspace settings and brand,
-notifications, the global search, the dashboard's home and the platform's admin panel. That is twenty-one backend packages
+notifications, the global search, the dashboard's home and the platform's admin panel. That is twenty-two backend packages
 (Support, Tenancy, Auth, Rbac, Audit, Signup, Settings, Plans, Billing, Notifications, Onboarding, Team, Branches, Clients,
-Geocoding, Search, Data, Dashboard, Platform, PublicPage and Domains, plus Projects, the example module) and twenty frontend layers (`core`, `marketing` for the landing, and one for each package but Support, Audit,
+Geocoding, Search, Data, Dashboard, Platform, PublicPage, Domains and Mcp (development only), plus Projects, the example module) and twenty frontend layers (`core`, `marketing` for the landing, and one for each package but Support, Audit,
 Geocoding and Data). Start with [Getting started](getting-started.md) if you have not run the kit yet.
 
 For the rules the code itself follows (layers, boundaries, what each gate checks), read
@@ -66,6 +66,7 @@ Each backend package, with the frontend layer that pairs with it.
 - [Domains](packages/domains.md) and the `domains` layer: a workspace's own domain, its DNS checks and the certificate question.
 - [Dashboard](packages/dashboard.md): the home's cards: the widgets each package declares, with the permission and the plan
   feature each needs, and the route that works them out.
+- [Mcp](packages/mcp.md): the local MCP server for your coding agent: the kit's docs, rules and declarations as tools.
 - [Frontend](frontend.md): the Nuxt layers, `core`, calling the API, hooks, design rules, i18n and visual
   tests.
 
@@ -102,6 +103,7 @@ Each backend package, with the frontend layer that pairs with it.
   DNS, certificate, R2, mail, build and verify, with `deploy/server-setup.sh` and `deploy/make-env`.
 - [Build a module](guides/build-a-module.md): `kit:make-module` with your fields (guided, options or JSON), languages, the list's toolbar and what it already registers
 - [Add fields to a module](guides/add-fields-to-a-module.md): `kit:make-field` adds fields to a generated module (or to an unedited template one) with a migration of its own, a diff to confirm and a fallback to paste by hand
+- [Connect your coding agent](guides/connect-your-coding-agent.md): `kit:mcp:install` for Claude Code, Cursor, VS Code, Codex and Windsurf
 - [Remove a module](guides/remove-a-module.md): `kit:remove-module` takes out a module that `kit:make-module` made (with fields or with the template's), and writes the migration that drops its data (not run)
 - [Install the AI add-on](guides/install-the-ai-add-on.md): `kit:add-on ai` installs, updates and removes the paid Mood Kit AI add-on with its own license key, and rolls back on a failure
 - [Add a permission and a menu entry](guides/add-a-permission-and-menu-entry.md)

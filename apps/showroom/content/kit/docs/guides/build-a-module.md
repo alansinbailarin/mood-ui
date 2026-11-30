@@ -507,6 +507,7 @@ The JSON the agent writes looks like the complete example in [The JSON spec](#th
 | An end-to-end spec and its stub of the API (the stub is found by its file name: no file of the e2e harness is edited) | `frontend/tests/e2e/<name>.spec.ts`, `frontend/tests/e2e/support/modules/stub-<name>.ts` |
 | With `--with`: the export, the import and the limit, each with its tests and its end-to-end spec ([below](#export-import-and-limit)) | `backend/packages/<Name>` and `frontend/layers/<name>` |
 | With `--tour`: the list page's guided tour, its test and its words | `frontend/layers/<name>/app/plugins/<name>-tours.ts`, `tests/<name>Tour.test.ts`, `i18n/locales/<locale>.json` |
+| What the module tells a coding agent through the kit's MCP server (`describe_module`): its fields with types, labels and values, tagged only where the MCP package is installed | `backend/packages/<Name>/src/<Name>Mcp.php` |
 | A page for the docs | `docs/packages/<name>.md` |
 | The package in `backend/composer.json` (`require` and the path repository's `versions`) | and `composer update mood-kit/<name>` is run for you |
 | The module's two folders in the `ignore` list of `.jscpd.json` | a copy of the template repeats it on purpose; delete the two lines when the module no longer looks like it |
@@ -622,6 +623,18 @@ Projects (a standard changed), change the same line in its stub. The test skips 
 
 Run `php artisan kit:make-field <Name>`: see [Add fields to a module](add-fields-to-a-module.md). It writes a migration of its own, puts each
 field at the anchors, shows the diff and asks.
+
+### Modules made before the MCP description
+
+A module made before this version has no `<Name>Mcp.php`: the MCP server describes it anyway, from its dataset. To give it its own
+description (the labels and the values of its enums), run once, in `backend/`:
+
+```bash
+php artisan kit:make-field <Name> --describe --yes --no-interaction
+```
+
+Any `kit:make-field` run that adds a field brings it too. The fields the module had stay as its dataset says them; each field added
+from then on gets its line in `<Name>Mcp.php`, at its anchor.
 
 ## Taking a module out
 

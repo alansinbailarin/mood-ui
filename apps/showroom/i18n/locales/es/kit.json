@@ -15,121 +15,21 @@
     "landing": {
       "seo": {
         "title": "Boilerplate SaaS con Vue, Nuxt y Laravel: kit multi-tenant",
-        "description": "Kit de inicio SaaS con Laravel y Nuxt: workspaces en subdominios aislados con row-level security de Postgres, roles, Stripe, notificaciones y panel de admin.",
+        "description": "Kit de inicio SaaS con Laravel y Nuxt: workspaces aislados con row-level security de Postgres, acceso social y con passkey, 2FA, roles, Stripe y panel de admin.",
         "ogTitle": "Mood Kit: kit SaaS con Laravel y Vue/Nuxt"
       },
-      "overline": "Mood Kit",
-      "h1": "Lanza tu SaaS en días, no en meses",
-      "lead": "El kit en Laravel y Nuxt donde cada cliente tiene su subdominio, su equipo y sus datos aislados. Inicio de sesión, roles, cobros con Stripe y panel de administración ya hechos, con más de 11,000 pruebas que te avisan si algo se rompe. Nuxt es Vue 3 con rutas y render en servidor, así que si escribes Vue ya conoces el frontend.",
       "ctaDocs": "Leer la documentación",
       "ctaBuy": "Conseguir Mood Kit",
       "ctaStart": "Córrelo en local en 15 minutos",
       "ctaDemo": "Ver la demo en vivo",
-      "pricingNote": "Un solo pago, actualizaciones de por vida y proyectos sin límite.",
       "demoNote": "La demo es una instalación completa que se reinicia todos los días a las 04:00, hora de Tijuana. Sus pantallas de inicio de sesión muestran cuentas compartidas (propietario y super admin), así que nada de lo que hagas ahí se conserva.",
       "termsNote": "Lee los {terms} antes de pagar.",
       "termsLink": "términos de venta",
       "supportNote": "¿Dudas antes de comprar? Escribe a {email}.",
-      "factsTitle": "Qué es, en cuatro líneas",
-      "facts": {
-        "api": "Una API JSON en Laravel 13, versionada en /api/v1, con un solo formato de respuesta y un código para cada error.",
-        "app": "Un frontend en Nuxt 4 armado con layers de Nuxt, con renderizado en servidor y los componentes de mood-ui.",
-        "tenancy": "Workspaces en subdominios, una sola base de datos, row-level security en cada tabla de tenant.",
-        "checks": "Reglas de arquitectura vigiladas por Deptrac, Pest y ESLint, para que el código conserve la forma que describe la documentación."
-      },
       "forTitle": "Para quién es",
       "forBody": "Equipos que construyen un producto B2B donde cada cliente es una organización con su gente, sus roles, su plan y sus datos: una herramienta de reservas, un CRM, un back office, un SaaS vertical. También sirve a agencias que construyen el mismo tipo de producto para varios clientes, y a desarrolladores Laravel que quieren un front Vue separado en lugar de Inertia.",
       "notForTitle": "Para quién no es",
       "notForBody": "Si quieres una landing y un login para un MVP de fin de semana, una plantilla de Nuxt más ligera te llevará antes. Si quieres una app de un solo usuario sin workspaces, la capa de tenancy es más de lo que necesitas.",
-      "includedTitle": "Qué incluye",
-      "includedLead": "Todo lo de abajo existe hoy en el kit y tiene su página de documentación.",
-      "features": {
-        "tenancy": {
-          "title": "Multi-tenancy con row-level security",
-          "text": "Workspaces en acme.tudominio.com. El tenant se fija por sesión de base de datos y lo aplican políticas de Postgres, con un rol de ejecución que no puede saltárselas. Un comando hace fallar el despliegue si puede."
-        },
-        "auth": {
-          "title": "Inicio de sesión y cambio de workspace",
-          "text": "Login con token entre subdominios, recuperación de contraseña, captcha con Cloudflare Turnstile y cambio entre los workspaces a los que pertenece una persona."
-        },
-        "rbac": {
-          "title": "Roles, permisos y menú",
-          "text": "Roles y permisos por workspace, plantillas de rol, un middleware de permisos y un menú que sigue lo que la persona puede hacer."
-        },
-        "billing": {
-          "title": "Planes, cuotas y Stripe Billing",
-          "text": "Un catálogo de planes con límites de cuota y feature flags, checkout, cambios de plan, el Customer Portal y un webhook, más un editor del catálogo en el admin."
-        },
-        "notifications": {
-          "title": "Notificaciones",
-          "text": "Tipos de evento, plantillas por idioma, una bandeja en la app con actualización en vivo, envíos por correo con manejo de rebotes y resúmenes diarios."
-        },
-        "onboarding": {
-          "title": "Onboarding y plantillas de workspace",
-          "text": "Un asistente y una lista de pasos para un workspace nuevo, pasos que tus módulos pueden añadir y plantillas desde las que arranca un workspace."
-        },
-        "team": {
-          "title": "Equipo, sucursales y clientes",
-          "text": "Invitaciones, horarios y habilidades; sucursales en un mapa con horarios de apertura; clientes con etiquetas, fusión de duplicados, importación y exportación CSV, derechos de privacidad y un portal del cliente."
-        },
-        "platform": {
-          "title": "Un admin de plataforma en su propio host",
-          "text": "Super admins en admin.tudominio.com: workspaces, planes, modo de registro, suplantar a un miembro y una auditoría que nadie puede editar."
-        },
-        "brand": {
-          "title": "Marca por workspace",
-          "text": "Cada workspace define su nombre, logo y colores, y cada miembro elige un tema. La plataforma tiene su propia marca para correos y pantallas públicas."
-        },
-        "ops": {
-          "title": "Lo necesario para producción",
-          "text": "Colas y un scheduler, Reverb para tiempo real, Sentry con secretos filtrados, almacenamiento S3 o R2 y una lista de verificación con los comandos de cada despliegue."
-        }
-      },
-      "stackTitle": "El stack",
-      "stackLead": "Nada exótico. Puedes leer cada capa.",
-      "stack": {
-        "backend": {
-          "name": "Backend",
-          "value": "Laravel 13, PHP 8.4, tokens de Sanctum, Pest"
-        },
-        "frontend": {
-          "name": "Frontend",
-          "value": "Vue 3 sobre Nuxt 4, TypeScript, mood-ui"
-        },
-        "database": {
-          "name": "Base de datos",
-          "value": "PostgreSQL con row-level security, Redis para caché y cola"
-        },
-        "payments": {
-          "name": "Pagos",
-          "value": "Stripe Billing"
-        },
-        "realtime": {
-          "name": "Tiempo real",
-          "value": "Laravel Reverb"
-        },
-        "storage": {
-          "name": "Archivos y correo",
-          "value": "Compatible con S3 (MinIO, Cloudflare R2); SMTP, SES, Postmark o Resend"
-        },
-        "quality": {
-          "name": "Controles de calidad",
-          "value": "Pint, Deptrac, Larastan, Rector, ESLint, Vitest, Playwright, gitleaks"
-        },
-        "agents": {
-          "name": "Para agentes",
-          "value": "AGENTS.md con las reglas, vigiladas por esos controles"
-        }
-      },
-      "docsTitle": "Empieza por la documentación",
-      "docsLead": "La documentación es pública. Es el mismo texto que trae el repositorio del kit.",
-      "docsLinks": {
-        "start": "Inicio rápido (Getting started)",
-        "concepts": "Arquitectura y multi-tenancy",
-        "setup": "Configurar cada servicio: local y producción",
-        "agents": "Trabajar con agentes",
-        "guides": "Guías: añadir un permiso, un límite de plan, un idioma"
-      },
       "faqTitle": "Preguntas",
       "faq": {
         "template": {
@@ -144,13 +44,17 @@
           "q": "¿Cómo se aíslan los tenants?",
           "a": "Todos los workspaces comparten una base de datos. Cada tabla de tenant tiene una política de row-level security, la app se conecta con un rol que no puede saltársela, y php artisan tenancy:verify-rls hace fallar el despliegue si la configuración permitiría filtrar filas. Un where olvidado no muestra los datos de otro cliente."
         },
+        "signin": {
+          "q": "¿Trae inicio de sesión social, passkeys y verificación en dos pasos?",
+          "a": "Sí, todo incluido y apagado hasta que lo enciendes. Google, Apple, Microsoft, Facebook, GitHub, GitLab, LinkedIn, X y cualquier proveedor OpenID Connect, un código por correo, passkeys y verificación en dos pasos con una app de autenticación o una passkey. Pones las llaves de cada proveedor en .env y lo enciendes desde el admin de la plataforma. Cada workspace elige además qué proveedores pueden usar sus clientes en el portal. Con todo apagado, el inicio de sesión es correo y contraseña."
+        },
         "requirements": {
           "q": "¿Qué necesito para correrlo?",
           "a": "Node 22 o 24 con pnpm 10, PHP 8.4 con algunas extensiones, Composer 2 y Docker. Docker corre Postgres, Redis, Mailpit y MinIO. Getting started toma unos 15 minutos, casi todo instalando dependencias."
         },
         "agents": {
           "q": "¿Puedo construir sobre él con Claude Code o Cursor?",
-          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
+          "a": "Sí, es un objetivo de diseño. AGENTS.md en la raíz del repositorio tiene las reglas, y cada regla nombra el control que la vigila. Con php artisan kit:mcp:install conectas Claude Code, Cursor, VS Code y Codex a un servidor local con la documentación, los generadores y las revisiones del kit. La documentación trae un prompt para cada tarea común e indica qué pasos puede hacer un agente solo y cuáles necesitan de ti."
         },
         "demo": {
           "q": "¿Hay una demo?",
@@ -158,7 +62,15 @@
         },
         "license": {
           "q": "¿Cómo se licencia y se entrega?",
-          "a": "Un solo pago de 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores. Lo usas en todos tus proyectos y en los de tus clientes, sin límite, y todas las versiones futuras están incluidas. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
+          "a": "Un solo pago, sin suscripción. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, y cubre a 1 desarrollador. Equipo cuesta 349 USD para hasta 5 desarrolladores. Empresa cuesta 799 USD para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Todos los planes incluyen proyectos ilimitados, tuyos y de tus clientes, y todas las versiones futuras. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
+        },
+        "plans": {
+          "q": "¿Qué plan necesito?",
+          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Individual. Hasta 5, Equipo. Una empresa con más de 5 desarrolladores, Empresa. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49 USD, se venden aparte y funcionan con cualquiera de ellos."
+        },
+        "developers": {
+          "q": "¿Cómo agrego a los demás desarrolladores en Equipo o Empresa?",
+          "a": "Compra el plan y escribe a support{'@'}mood-ui.com con sus usuarios de GitHub. Los agregamos al repositorio privado a mano, así que no es instantáneo. Equipo cubre hasta 5 desarrolladores, y Empresa cubre cualquier número de desarrolladores de una empresa."
         },
         "refunds": {
           "q": "¿Puedo pedir un reembolso?",
@@ -166,13 +78,331 @@
         },
         "support": {
           "q": "¿Cómo funciona el soporte?",
-          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. Es con el mejor esfuerzo y no prometemos un tiempo de respuesta."
+          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. En Individual y Equipo respondemos en días hábiles. Empresa tiene soporte prioritario, que se responde antes que los demás."
         }
       },
       "ctaTitle": "Pruébalo antes de decidir",
       "ctaBody": "La forma más rápida es la documentación: Getting started te lleva a un workspace en marcha, con el usuario de demo, en tu propia máquina.",
-      "backToTemplates": "Parte de Plantillas",
-      "proof": "Más de 11,000 pruebas automáticas · Corre en tu máquina en 15 minutos · Un solo pago, proyectos ilimitados y actualizaciones de por vida"
+      "announcement": {
+        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD. Los planes Equipo y Empresa, desde 349 USD",
+        "cta": "Ver los planes"
+      },
+      "docsButton": "Docs",
+      "docsTooltip": "Abrir la documentación del kit",
+      "hero": {
+        "proof": "Ya lo usan más de 20 creadores",
+        "title": "Tu SaaS listo",
+        "titleAccent": "en menos de una semana",
+        "subtitle": "Un boilerplate de SaaS en Laravel y Nuxt con multi-tenancy, cobros con Stripe, roles y un admin ya hechos, y tu agente de IA crea los módulos que te falten con comandos que ya probamos para que todo encaje",
+        "note": "Un solo pago, proyectos ilimitados y actualizaciones de por vida",
+        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan"
+      },
+      "tech": {
+        "title": "Hecho con herramientas que ya conoces"
+      },
+      "capabilitiesTitle": "Todo lo que tu SaaS necesita ya viene armado",
+      "capabilitiesSubtitle": "Inicio de sesión, cobros, equipos, permisos, sucursales y una página pública por negocio, con comandos para que tu agente agregue el resto sin romper nada",
+      "cardTooltip": "Abrir la documentación",
+      "extrasTitle": "Y además",
+      "extrasSubtitle": "Lo demás que trae el kit, sin instalar nada aparte",
+      "cards": {
+        "commands": {
+          "title": "Comandos hechos para tu agente de IA",
+          "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, relaciones, exportar, importar y límite por plan, y con sus pruebas. kit:make-block suma un bloque a la página pública, kit:add-locale un idioma nuevo, y con kit:make-field o kit:remove-module cambias un módulo después",
+          "alt": "Una terminal que genera el módulo de facturas, con la línea de módulo listo resaltada, y la tabla del módulo ya funcionando",
+          "link": "Ver cómo se arma un módulo"
+        },
+        "tours": {
+          "title": "Recorridos guiados",
+          "text": "Las páginas principales traen un recorrido que cada persona vuelve a ver desde su menú. Los add-ons suman sus propios pasos y kit:make-module genera el recorrido de cada módulo nuevo",
+          "alt": "Una página con el fondo oscurecido, un recorte que resalta el botón Nuevo cliente y la tarjeta del recorrido en el paso 2 de 4",
+          "link": "Ver cómo se agrega un recorrido"
+        },
+        "payments": {
+          "title": "Cobros y planes con Stripe",
+          "text": "Checkout, cambio de plan, días de prueba y portal del cliente ya conectados, y el admin puede dar un plan sin cobro. Los límites de cada plan se editan desde el admin",
+          "alt": "Dos planes con su precio mensual y la suscripción activa, resaltada",
+          "link": "Ver los cobros"
+        },
+        "roles": {
+          "title": "Equipo, roles y permisos",
+          "text": "Invitas por correo con un rol y ajustas cada permiso por rol, y cada persona tiene su perfil con foto, idioma y sesiones abiertas. Todo cambio queda en la auditoría",
+          "alt": "El equipo con su rol y la tabla de permisos por rol, con un permiso recién prendido resaltado",
+          "link": "Ver los roles"
+        },
+        "branches": {
+          "title": "Sucursales y clientes",
+          "text": "Cada sucursal con su dirección en un mapa y su horario, y tus clientes con un portal donde corrigen sus propios datos",
+          "alt": "Un mapa con tres sucursales, una resaltada, y la lista con sus horarios",
+          "link": "Ver las sucursales"
+        },
+        "public": {
+          "title": "Una página pública por negocio",
+          "text": "Cada workspace arma la suya en un editor de bloques, con su logo, su color y su dirección, y un formulario de contacto cuyos mensajes llegan a una bandeja. Los archivos viven en un almacenamiento privado con enlaces que vencen, y Google lee la página completa",
+          "alt": "La página pública de un negocio con su botón resaltado y los selectores de color y esquinas",
+          "link": "Ver la página pública"
+        },
+        "ai": {
+          "title": "Asistente de IA como add-on",
+          "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49 USD",
+          "link": "Ver el add-on",
+          "alt": "Una pregunta al asistente, su respuesta con barras y una acción con el botón de confirmar resaltado"
+        },
+        "admin": {
+          "title": "Un admin para toda tu plataforma",
+          "text": "Ves cada workspace con su plan, prendes o apagas funciones por negocio, entras como uno de sus miembros para darle soporte, y lees la auditoría y el historial de cada ajuste",
+          "alt": "La lista de workspaces con su plan y estado, y el aviso resaltado de que entraste como miembro",
+          "link": "Ver el admin"
+        },
+        "tenancy": {
+          "title": "Multi-tenancy con datos aislados",
+          "text": "Cada negocio tiene su workspace en su propio subdominio, con su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic. La seguridad por filas de Postgres hace que cada workspace solo vea las suyas, y miles de pruebas cuidan que siga así",
+          "alt": "Un negocio en su propio subdominio, el selector entre workspaces y el comando que verifica el aislamiento, resaltado",
+          "link": "Ver cómo funciona"
+        },
+        "signin": {
+          "title": "Inicio de sesión",
+          "text": "Google, Apple, Microsoft y seis proveedores más, código por correo y passkeys, todo incluido. Dos pasos con app o passkey, y cada workspace decide a quién se la pide.",
+          "alt": "El inicio de sesión de un workspace con sus proveedores, una passkey y un código de seis dígitos de verificación en dos pasos que se completa, resaltado",
+          "link": "Ver cómo se configura"
+        },
+        "agent": {
+          "title": "Funciona con tu agente de código",
+          "text": "Claude Code, Cursor, VS Code y Codex leen las reglas del kit, arman con sus generadores y corren sus revisiones desde un servidor MCP local en tu máquina. Lo que escriben tiene que pasar las mismas pruebas que lo tuyo",
+          "link": "Conecta tu agente",
+          "alt": "Un agente de código crea un módulo de citas, lo migra y corre las revisiones, que pasan"
+        },
+        "domains": {
+          "title": "Dominios propios",
+          "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
+          "link": "Ver los dominios propios",
+          "alt": "El dominio propio de un negocio con la marca de verificado resaltada, sus registros DNS y su certificado"
+        }
+      },
+      "extras": {
+        "mobile": {
+          "title": "Hecho para el teléfono",
+          "text": "Botón de acción flotante, filtros en una hoja y paginación compacta"
+        },
+        "dashboard": {
+          "title": "Inicio con widgets",
+          "text": "Cada módulo suma sus cifras al inicio y su acceso al menú de crear"
+        },
+        "notifications": {
+          "title": "Notificaciones en tiempo real",
+          "text": "Correo y una campana que se actualiza al momento, plantillas editables y un registro de envíos"
+        },
+        "search": {
+          "title": "Búsqueda con Cmd+K",
+          "text": "Encuentra clientes, módulos y páginas desde cualquier pantalla, y ejecuta comandos"
+        },
+        "brand": {
+          "title": "Tu marca por negocio",
+          "text": "Logo, colores y esquinas por workspace, con mood-ui incluido como sistema de diseño"
+        },
+        "locales": {
+          "title": "Varios idiomas",
+          "text": "Español e inglés de entrada, y kit:add-locale agrega otro"
+        },
+        "signup": {
+          "title": "Registro protegido y onboarding",
+          "text": "Verificación de correo, captcha, acceso abierto, por lista de espera o cerrado, y pasos guiados con plantillas para arrancar con datos"
+        },
+        "deploy": {
+          "title": "Listo para producción",
+          "text": "Docker, Caddy, una guía para subirlo a un VPS y un modo demo"
+        },
+        "security": {
+          "title": "Seguridad web",
+          "text": "Encabezados de seguridad y límites de intentos desde el primer día"
+        },
+        "quality": {
+          "title": "Calidad y pruebas",
+          "text": "Miles de pruebas, análisis estático, CI y reglas que mantienen los estándares"
+        },
+        "datasets": {
+          "title": "Datos que la IA entiende",
+          "text": "Cada módulo declara qué se puede leer y qué acciones existen"
+        },
+        "docs": {
+          "title": "Documentación completa",
+          "text": "Una guía para cada paquete y cada tarea, también en mood-ui.com"
+        }
+      },
+      "tooltips": {
+        "demo": "Abrir la demo en vivo",
+        "buy": "Comprar en Polar",
+        "start": "Abrir la guía de inicio"
+      },
+      "mock": {
+        "agent": {
+          "you": "Tú",
+          "prompt": "Crea un módulo de citas con fecha, cliente y notas",
+          "made": "Citas, 3 campos",
+          "migrated": "1 tabla",
+          "checked": "8 revisiones",
+          "passed": "Pasaron"
+        },
+        "commands": {
+          "files": "{n} archivos",
+          "tests": "Pruebas escritas",
+          "testsCount": "120 Pest, 77 Vitest",
+          "title": "Facturas",
+          "new": "Nueva factura",
+          "number": "Número",
+          "client": "Cliente",
+          "amount": "Monto",
+          "status": "Estado",
+          "paid": "Pagada",
+          "sent": "Enviada",
+          "overdue": "Vencida",
+          "done": "Módulo listo: 148 archivos y 197 pruebas"
+        },
+        "tours": {
+          "domain": "northwind.tuapp.com/clientes",
+          "navHome": "Inicio",
+          "navClients": "Clientes",
+          "navTeam": "Equipo",
+          "navSettings": "Ajustes",
+          "title": "Clientes",
+          "count": "248 clientes",
+          "import": "Importar",
+          "new": "Nuevo cliente",
+          "step": "2 de 4",
+          "cardTitle": "Agrega un cliente",
+          "cardText": "Lo das de alta con sus datos y desde aquí lo encuentras después.",
+          "back": "Atrás",
+          "next": "Siguiente"
+        },
+        "payments": {
+          "pending": "Pendiente",
+          "starterTag": "Para un equipo chico",
+          "growthTag": "Para un equipo que crece",
+          "month": "/ mes",
+          "trial": "14 días gratis",
+          "stripe": "Cobro y facturas con Stripe",
+          "members": "{n} miembros",
+          "branches": "{n} sucursales",
+          "branch": "1 sucursal",
+          "unlimited": "Clientes sin límite",
+          "active": "Activa",
+          "renews": "Growth, se renueva el 24 de dic",
+          "plans": "Planes",
+          "subscription": "Tu suscripción"
+        },
+        "roles": {
+          "owner": "Dueño",
+          "manager": "Gerente",
+          "staff": "Equipo",
+          "permission": "Permiso",
+          "seeClients": "Ver clientes",
+          "changeClients": "Editar clientes",
+          "invite": "Invitar al equipo",
+          "billing": "Cobros"
+        },
+        "branches": {
+          "downtown": "Centro",
+          "airport": "Aeropuerto",
+          "north": "Zona Norte",
+          "hoursDowntown": "Lun a sáb, 9:00 a 19:00",
+          "hoursAirport": "Todos los días, 7:00 a 22:00",
+          "hoursNorth": "Lun a vie, 10:00 a 18:00",
+          "people": "{n} persona | {n} personas"
+        },
+        "public": {
+          "color": "Color",
+          "corners": "Esquinas",
+          "tagline": "Limpiezas, brackets y revisiones en dos sucursales",
+          "book": "Agendar una cita",
+          "domain": "northwind.tuapp.com"
+        },
+        "ai": {
+          "question": "¿Qué sucursal vendió más este mes?",
+          "answer": "Centro, con 92 ventas",
+          "downtown": "Centro",
+          "airport": "Aeropuerto",
+          "north": "Zona Norte",
+          "confirmText": "¿Crear el proyecto \"Promo T1\" en Centro?",
+          "later": "Ahora no",
+          "confirm": "Confirmar"
+        },
+        "tenancy": {
+          "own": "Sus propios datos, marca y equipo",
+          "yours": "Tus workspaces",
+          "domainNorthwind": "northwind.tuapp.com",
+          "domainHarbor": "harbor.tuapp.com",
+          "domainLumen": "lumen.tuapp.com",
+          "verified": "Cada tabla de un workspace queda forzada a sus propias filas",
+          "passed": "{n} pruebas de backend pasan"
+        },
+        "admin": {
+          "title": "Workspaces",
+          "workspace": "Workspace",
+          "plan": "Plan",
+          "status": "Estado",
+          "active": "Activo",
+          "trial": "Prueba",
+          "pastDue": "Vencido",
+          "signedIn": "Entraste como miembro de Northwind Dental",
+          "leave": "Salir"
+        },
+        "signin": {
+          "domain": "northwind.tuapp.com/login",
+          "title": "Iniciar sesión",
+          "with": "Continuar con",
+          "or": "o",
+          "sendCode": "Enviarme un código",
+          "passkeyTitle": "Passkey",
+          "passkeySub": "Huella o rostro",
+          "twofaTitle": "Código de dos pasos",
+          "twofaSub": "De tu app de autenticación",
+          "verified": "Verificado"
+        },
+        "domains": {
+          "waiting": "Esperando DNS",
+          "verified": "Verificado",
+          "site": "Salón Aurora",
+          "siteSub": "Reserva tu cita en línea",
+          "records": "Registros DNS",
+          "cert": "Certificado emitido, se renueva solo"
+        }
+      },
+      "pricing": {
+        "title": "Un solo pago, todas las versiones futuras",
+        "subtitle": "Elige según cuántos desarrolladores van a trabajar con el kit. El código, las actualizaciones y los proyectos son los mismos en todos los planes.",
+        "individual": {
+          "name": "Individual",
+          "badge": "Precio de lanzamiento",
+          "who": "1 desarrollador",
+          "wasLabel": "Precio normal",
+          "note": "99 USD es el descuento de lanzamiento para los primeros 100 compradores. Después el precio es de 149 USD.",
+          "cta": "Comprar Individual"
+        },
+        "team": {
+          "name": "Equipo",
+          "who": "Hasta 5 desarrolladores",
+          "note": "Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de los demás desarrolladores.",
+          "cta": "Comprar Equipo"
+        },
+        "company": {
+          "name": "Empresa",
+          "who": "Desarrolladores ilimitados en una empresa",
+          "note": "Soporte prioritario y factura. Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de tus desarrolladores.",
+          "cta": "Comprar Empresa"
+        },
+        "soon": "Muy pronto",
+        "soonTooltip": "Este plan todavía no está a la venta",
+        "includesTitle": "Todos los planes incluyen",
+        "includes": {
+          "payment": "Un solo pago, sin suscripción",
+          "updates": "Todas las versiones futuras, de por vida",
+          "projects": "Proyectos ilimitados, para ti y para tus clientes",
+          "repo": "Acceso de lectura al repositorio privado de GitHub",
+          "key": "Una clave de licencia"
+        },
+        "addons": "Los add-ons se venden aparte y funcionan con cualquier plan. {ai} cuesta 49 USD.",
+        "addonsLink": "Mood Kit AI"
+      }
     },
     "templatesCard": {
       "title": "Mood Kit",
@@ -194,16 +424,20 @@
         "title": "Qué compras",
         "body": "Una licencia de Mood Kit, tal como está escrita en el archivo LICENSE del repositorio del kit. Ese archivo es el texto completo y el que manda. Esta página solo lo resume.",
         "points": {
-          "payment": "Un solo pago, y la licencia es perpetua.",
-          "products": "Todos los productos finales que quieras, para ti o para tus clientes.",
-          "developers": "Cada desarrollador que trabaje en esos productos finales puede usar el kit para ese trabajo.",
-          "redistribution": "No puedes redistribuir el kit como plantilla, boilerplate o starter kit.",
-          "updates": "Todas las versiones futuras están incluidas de por vida. Los módulos y complementos que se venden aparte, como Booking, no forman parte del kit."
+          "payment": "Un solo pago, sin suscripción. La licencia es perpetua.",
+          "products": "Proyectos ilimitados, para ti y para tus clientes.",
+          "developers": "El plan define cuántos desarrolladores pueden usar el kit: 1 en Individual, hasta 5 en Equipo y cualquier número dentro de una empresa en Empresa.",
+          "redistribution": "No puedes revender ni redistribuir el código fuente del kit, ni como plantilla, boilerplate o starter kit.",
+          "updates": "Todas las versiones futuras están incluidas de por vida, en todos los planes. Los add-ons que se venden aparte, como Mood Kit AI, no forman parte del kit."
         }
       },
       "price": {
         "title": "Precio",
-        "body": "Un solo pago en USD, con el precio que ves al pagar. El precio es de 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores."
+        "body": "Un solo pago en USD, con el precio que ves al pagar. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Equipo cuesta 349 USD, para hasta 5 desarrolladores. Empresa cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49 USD."
+      },
+      "extra": {
+        "title": "Desarrolladores adicionales en Equipo y Empresa",
+        "body": "El pago da acceso a la cuenta de GitHub de quien compra. Para agregar a los demás desarrolladores, escribe a {email} después de pagar y manda sus usuarios de GitHub. Los agregamos al repositorio privado a mano, hasta 5 en Equipo y cualquier número dentro de una empresa en Empresa."
       },
       "payment": {
         "title": "Pago e impuestos",
@@ -219,7 +453,7 @@
       },
       "support": {
         "title": "Soporte",
-        "body": "El soporte es por correo, en español o inglés, con el mejor esfuerzo. No prometemos un tiempo de respuesta. Escribe a {email}."
+        "body": "El soporte es por correo, en español o inglés. Individual y Equipo se responden en días hábiles. Empresa tiene soporte prioritario, que se responde antes que los de los otros planes. Escribe a {email}."
       },
       "changes": {
         "title": "Cambios en estos términos",

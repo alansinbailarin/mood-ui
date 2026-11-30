@@ -427,7 +427,8 @@ These keys of `backend/packages/Settings/config/settings.php` have no environmen
 ## The `settings` layer
 
 `frontend/layers/settings` holds the page `/dashboard/settings` (needs `settings.view`). It shows a title, a line on
-what is there, and one collapsible section per group of `GET /settings`, in the API's order, closed at first. A group
+what is there, and one tab per group of `GET /settings`, in the API's order, the first one shown (or the one `?section=<slug>`
+names: the address follows the tab picked, without adding history). On a phone the tabs scroll sideways. A group
 shows only when some layer registered the component that edits it, so a group of a module without a screen stays out.
 A member without `settings.edit` sees the sections read-only: the fields and the swatches are disabled, the logo shows
 without the drop area or Remove, and nothing can be changed. Each section follows its group's `canEdit`, so a module's
@@ -435,19 +436,19 @@ group with a permission of its own can be editable on its own; the page has no a
 
 The sections have no Save of their own. For whoever may edit one of them, core's `PageActionBar` ends the page, always visible once
 the groups have loaded (not while they load, when they fail to, or with no section to show), and lets nothing be clicked
-until a section has changes. A section with changes shows a warning dot in its header, open or
-closed ("Unsaved changes" in its tooltip and aria label), and the bar offers Review changes: a dialog that lists each
+until a section has changes. The tab of a section with changes shows a warning dot, whichever tab is shown
+("Unsaved changes" in the tab's aria label), and the bar offers Review changes: a dialog that lists each
 section's changed fields, before → after (the brand color as its swatch and name, the timezone with its offset, the
 currency and the language by their names), with Close and Save changes. Its Save then sends one PATCH per section with
 changes, one after the other in the page's order, each with its own versions, and shows
-one toast; Cancel throws every section's changes away. A section the API refuses is opened and shows why, as below,
+one toast; Cancel throws every section's changes away. The first section the API refuses (in the page's order) is shown and shows why, as below,
 and the sections before and after it keep their save. Enter in a field saves the page the same way. The logo is not part
 of it: an upload or a removal is the workspace's at once.
 
 Each section is built with core's settings pieces, which any layer may use: `useSettingsForm({ group, label, fields,
 schema, onSaved })`, `provideSettingsSaver()` (the page's, which also provides the page's change set), the
-`SettingsSection` card (mood-ui's `Accordion` in its `separated` variant: bordered and filled with the card surface, like
-every other card of the dashboard, in dark mode too) and `SettingsSectionSkeleton`,
+`SettingsSection` (the content of a tab: the page's mood-ui `Tabs` own the tab list and each section sits in its panel, all of them
+mounted, so what was typed in a tab you left stays) and `SettingsSectionSkeleton`, and `provideSettingsTabs()` / `useSettingsTabs()` (which tab is shown),
 `getGroup()` and `saveGroup()` and the group types (`#layers/core/app/types/settings`). `useSettingsForm` reads the
 group, fills a vee-validate form with the values, tracks each key of `fields` (its label and format) in the page's
 change set, and saves only those keys, each with the version it was read at:

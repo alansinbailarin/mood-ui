@@ -164,6 +164,7 @@ entries are the API's.
 | Platform flag | `src/ProjectsPlatformFlags.php` | [Add a platform flag](../guides/add-a-platform-flag.md) |
 | Search source | `src/ProjectsSearchProvider.php`, `src/Search/ProjectsFinder.php` | [Add a search source](../guides/add-a-search-source.md) |
 | Dashboard widget | `src/ProjectsDashboardProvider.php`, `src/Widgets/ProjectsWidget.php` | [Add a dashboard widget](../guides/add-a-dashboard-widget.md) |
+| Description for a coding agent | `src/ProjectsMcp.php` | an `McpContributor` tagged only where the MCP package is installed ([mcp](mcp.md)): `describe_module` answers its fields |
 | Translations | `lang/{en,es}` | every key in both languages, none blank (`ProjectsTranslationsTest`) |
 | Tests | `tests/Feature`, `tests/Unit`, `tests/Support/projects-world.php` | [Testing](../guides/testing.md): the world is Branches' with the flag on |
 

@@ -3,8 +3,8 @@
 A guided tour walks a person through one page: a few cards, each pointing at a part of the page, that say what the place is for and the
 one or two things people do there. It starts by itself the first time someone opens the page (once per version of the tour), can be
 skipped with Esc or the close button, and comes back from "Tour of this page" in the profile menu. This guide gives a page of your own a
-tour. The kit's pages already have theirs: the home, Clients, the public page's editor and inbox, Team, Settings, and the admin's
-overview, workspaces, plans and flags.
+tour. The kit's pages already have theirs: the home, Clients, the public page's editor and inbox, Team, Settings, My profile's Security, and the admin's
+overview, workspaces, plans, Sign-in and flags.
 
 ## Before you start
 
@@ -78,6 +78,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 and `t`. A step whose `when` is false, or whose target is not on the page after 1.5 seconds, is skipped, and the progress ("2 of 4")
 counts only the steps that show; a tour with no step to show does not start. A `before` that fails (or a `when` that throws) skips its
 step and nothing else. Use `before` for a part that is behind a tab: switch to it there, and switch back in `after`.
+For a step about a part that may not be on the page (a way to sign in the platform did not turn on, a settings tab the person does not
+have), give it `when: () => anchorOnPage("<tourId>", "<anchor>")` (core): it asks whether the part is in the page, hidden or not, so
+the step is left out at once instead of waiting 1.5 seconds for a target. The settings page shows a tab by its address: a step about one
+does `before: (ctx) => showSettingsSection(ctx, "<slug>")` and the tour's `after` is `restoreSettingsSection` (what the settings tour and the
+client portal's added step do).
 
 Each registration on `kit:tours` runs on its own: a plugin that throws (or rejects) loses only its own tours, is reported on the
 console in development, and never stops the others.
@@ -93,7 +98,7 @@ widget, not the grid), and let `placement` only choose the alignment.
 ### Remove or replace a kit tour
 
 A tour is identified by its `id`, and the last registration of an id wins. To **replace** a kit tour (`clients.list`, `dashboard.home`,
-`team.list`, `settings.page`, `public_page.editor`, `public_page.inbox`, `platform.home`, `platform.workspaces`, `platform.plans`,
+`team.list`, `settings.page`, `auth.security`, `public_page.editor`, `public_page.inbox`, `platform.home`, `platform.workspaces`, `platform.plans`, `platform.sign_in`,
 `platform.flags`), register your own with the same id from a plugin of your layer: layers load after the kit's, so yours comes later.
 To **remove** one, register that id with `autoStart: false` and a `route` that never matches, for instance
 `route: () => false`; its steps may be one placeholder step (a tour needs at least one). To keep the tour but not start it by itself,

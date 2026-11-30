@@ -96,12 +96,16 @@ The page passes the component the group from `GET /settings` as its `group` prop
   `settings.confirmation_required`, and tells the page when there are changes not saved, so leaving asks first. Each
   key in `fields` has its label and, optionally, a format (core's `formatAsText`, `formatAsColor`, `formatAsTimezone`,
   `formatAsCurrency`, `formatAsLanguage`, `formatAsList`, `formatAsSet`); `label` is the group's name. They are the
-  section's fields in the page's change set: the section's header shows a warning dot while it has changes, and the
+  section's fields in the page's change set: the section's tab shows a warning dot while it has changes, and the
   action bar's Review changes lists them before → after under that name. It registers the section with the
-  page's `PageActionBar`, whose Save sends every section with changes, and gives `open` and `onSubmit` for the card
-  and the form: a save the API refuses opens the section, and Enter in a field saves the page.
-- `SettingsSection` is the collapsible card, with the warning dot in its header while its group has changes;
-  `SettingsSectionSkeleton` shows while the group loads the first time. A section has no Save button: the page's action bar is the only one. Its `#actions` slot is for actions of its own that
+  page's `PageActionBar`, whose Save sends every section with changes, and gives `open` and `onSubmit` for the tab
+  and the form: a save the API refuses shows the section's tab, and Enter in a field saves the page.
+- `SettingsSection` is the content of the group's tab: the group's line, then your form, then your `#actions`. The page owns
+  the tabs (one per group, named by the group's `label`, with the warning dot while its group has changes), so a section draws
+  no title or card of its own; `open` keeps its meaning, "this section is the one shown" (the page sets it, and a section that
+  sets it asks the page to show its tab). A section that draws nothing (a flag is off) has no tab. Every section stays mounted while
+  its tab is hidden, so a form keeps what was typed. `/dashboard/settings?section=<slug>` opens the tab with that slug: link to it
+  from your own screens. `SettingsSectionSkeleton` shows while the group loads the first time. A section has no Save button: the page's action bar is the only one. Its `#actions` slot is for actions of its own that
   take effect at once, if any.
 
 ```vue
