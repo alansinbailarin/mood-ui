@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { h } from 'vue';
 import { mount } from '@vue/test-utils';
 import ModoProvider from '../../../src/components/ModoProvider.vue';
@@ -270,5 +270,73 @@ describe('Table', () => {
         const selectBtn = pager.find('button[aria-label="Rows per page"], .modo-field-wrapper');
         expect(selectBtn.text()).toContain('3');
         expect(selectBtn.text()).not.toContain('Select');
+    });
+
+    describe('empty row in a table that scrolls sideways', () => {
+        let roCallbacks: Array<() => void> = [];
+        let width = 375;
+        let widthSpy: ReturnType<typeof vi.spyOn>;
+
+        beforeEach(() => {
+            roCallbacks = [];
+            width = 375;
+            vi.stubGlobal('ResizeObserver', class {
+                constructor(cb: () => void) { roCallbacks.push(cb); }
+                observe() {}
+                unobserve() {}
+                disconnect() {}
+            });
+            widthSpy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+        });
+        afterEach(() => {
+            widthSpy.mockRestore();
+            vi.unstubAllGlobals();
+        });
+
+        const wideCols = Array.from({ length: 8 }, (_, i) => ({ key: `c${i}`, header: `Col ${i}`, minWidth: 160 }));
+        const mountEmpty = (overflow: 'scroll' | 'truncate') => mount(Table, {
+            props: { data: [], columns: wideCols, rowKey: 'id', overflow },
+            slots: { empty: '<span class="msg">Nothing here</span>' },
+            attachTo: document.body,
+        });
+
+        it('pins the empty content to the left edge with the visible width', async () => {
+            const wrapper = mountEmpty('scroll');
+            await wrapper.vm.$nextTick();
+            const box = wrapper.find('.modo-table-empty-row .modo-table-empty-box');
+            expect(box.exists()).toBe(true);
+            const style = (box.element as HTMLElement).style;
+            expect(style.position).toBe('sticky');
+            expect(style.left).toBe('0px');
+            expect(style.width).toBe('375px');
+            expect(box.find('.msg').exists()).toBe(true);
+            wrapper.unmount();
+        });
+
+        it('follows the viewport when it is resized', async () => {
+            const wrapper = mountEmpty('scroll');
+            await wrapper.vm.$nextTick();
+            width = 320;
+            roCallbacks.forEach((cb) => cb());
+            await wrapper.vm.$nextTick();
+            expect((wrapper.find('.modo-table-empty-box').element as HTMLElement).style.width).toBe('320px');
+            wrapper.unmount();
+        });
+
+        it('never pins a 0px width before it is measured', () => {
+            width = 0;
+            const wrapper = mountEmpty('scroll');
+            // jsdom drops `min()`; what matters is that it is not a measured 0px.
+            expect((wrapper.find('.modo-table-empty-box').element as HTMLElement).style.width).not.toBe('0px');
+            wrapper.unmount();
+        });
+
+        it('leaves the empty row untouched when the table does not scroll', async () => {
+            const wrapper = mountEmpty('truncate');
+            await wrapper.vm.$nextTick();
+            const box = wrapper.find('.modo-table-empty-box');
+            expect(box.attributes('style')).toBeUndefined();
+            wrapper.unmount();
+        });
     });
 });

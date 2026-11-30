@@ -991,6 +991,10 @@
           "customCell": {
             "title": "Custom cell slot",
             "desc": "Use the #cell-{key} slot to render any content inside a column. The slot exposes \\{ row, value, index \\}."
+          },
+          "emptyWide": {
+            "title": "Empty state, many columns",
+            "desc": "On a narrow screen the empty message stays centred in the visible part of the table instead of the full scrolling width."
           }
         },
         "types": {

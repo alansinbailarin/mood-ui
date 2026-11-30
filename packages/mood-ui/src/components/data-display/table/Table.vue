@@ -25,7 +25,7 @@
  * Selection / keyboard / aria-rowindex all operate over `visibleData`, 
  * mirroring what the user actually sees on screen. 
  */ 
-import { computed, h, nextTick, ref, useSlots, watch, type VNode } from 'vue'; 
+import { computed, h, nextTick, onBeforeUnmount, ref, useSlots, watch, type VNode } from 'vue'; 
 import type { 
     Table as TableProps, 
     TableSelection, 
@@ -816,7 +816,46 @@ const bodyItems = computed<GroupRenderItem[]>(() => {
  * so the unscrolled and virtualized renders produce identical row 
  * geometry without the host having to specify a number. 
  */ 
-const viewportEl = ref<HTMLElement | null>(null); 
+const viewportEl = ref<HTMLElement | null>(null);
+/**
+ * Visible width of the scroll viewport. A wide table scrolls sideways, so its
+ * empty row (a `td` as wide as the whole table) would centre the message across
+ * columns the person cannot see. The empty content takes this width and stays
+ * at the left edge instead. `null` until measured (SSR, first paint).
+ */
+const viewportWidth = ref<number | null>(null);
+let viewportObserver: ResizeObserver | null = null;
+watch(
+    () => [viewportEl.value, props.overflow] as const,
+    ([el, overflow]) => {
+        viewportObserver?.disconnect();
+        viewportObserver = null;
+        if (!el || overflow !== 'scroll') {
+            viewportWidth.value = null;
+            return;
+        }
+        viewportWidth.value = el.clientWidth;
+        if (typeof ResizeObserver === 'undefined') return;
+        viewportObserver = new ResizeObserver(() => {
+            viewportWidth.value = el.clientWidth;
+        });
+        viewportObserver.observe(el);
+    },
+    { flush: 'post' },
+);
+onBeforeUnmount(() => viewportObserver?.disconnect());
+/** Style of the box that holds the empty content: the visible width, pinned left. */
+const emptyBoxStyle = computed(() => {
+    if (props.overflow !== 'scroll') return undefined;
+    return {
+        position: 'sticky' as const,
+        left: 0,
+        boxSizing: 'border-box' as const,
+        // Before the first measure: never wider than the screen.
+        width: viewportWidth.value ? `${viewportWidth.value}px` : 'min(100%, 100vw)',
+    };
+});
+ 
  
 const defaultRowHeight = computed<number>(() => { 
     // Self-contained mirror of `rowHeightClass` so we don't depend on 
@@ -2207,6 +2246,7 @@ watch(
                 <tbody v-else-if="sortedData.length === 0" class="modo-table-body"> 
                     <tr class="modo-table-empty-row"> 
                         <td :colspan="colCount" class="text-center text-muted-foreground py-10"> 
+                            <div class="modo-table-empty-box" :style="emptyBoxStyle"> 
                             <slot 
                                 v-if="showNoResults" 
                                 name="noResults" 
@@ -2227,6 +2267,7 @@ watch(
                             <slot v-else name="empty" :message="emptyText"> 
                                 <span class="text-body">{{ emptyText }}</span> 
                             </slot> 
+                            </div> 
                         </td> 
                     </tr> 
                 </tbody> 
