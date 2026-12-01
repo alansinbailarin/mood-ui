@@ -7,13 +7,13 @@
 export const KIT_BUY_URL = "https://buy.polar.sh/polar_cl_JH81D3Yqkdb3aHHKX45X2u21jOSk5EypVt7AV0taXXZ";
 export const KIT_PRICE_USD: string | null = "99";
 /**
- * Polar checkout links of the Team and Company plans. TODO: paste them when the products exist in Polar. While one is
- * empty, its button on the landing is disabled and says "Muy pronto" / "Coming soon".
+ * Polar checkout links of the Team and Company plans. While one is empty, its button on the landing is disabled and says
+ * "Muy pronto" / "Coming soon".
  */
-export const POLAR_TEAM_URL = "";
-export const POLAR_COMPANY_URL = "";
-/** Same for the AI add-on (49.99 USD). TODO: paste its Polar link. While empty the add-on page shows "On sale soon" and no Offer. */
-export const POLAR_AI_URL = "";
+export const POLAR_TEAM_URL = "https://buy.polar.sh/polar_cl_hGWDb0klgdYeRwrolRmsV2K8v9Y4cZBbEJvee3UHq2Y";
+export const POLAR_COMPANY_URL = "https://buy.polar.sh/polar_cl_OofasAJispwQoKZmrqCt4SnxSi5ERh1WQ0hsC2qvKSz";
+/** Same for the AI add-on (49.99 USD). While empty the add-on page shows "On sale soon" and no Offer. */
+export const POLAR_AI_URL = "https://buy.polar.sh/polar_cl_kF87L691jUXURgF4v12tifdb5AcDSDXFQ1xqc245F6b";
 /** The live demo: a full install that resets every day at 04:00 Tijuana time. */
 export const KIT_DEMO_URL = "https://demo.mood-ui.com";
 export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
