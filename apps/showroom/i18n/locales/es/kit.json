@@ -94,53 +94,7 @@
         "titleAccent": "en menos de una semana",
         "subtitle": "Un boilerplate de SaaS en Laravel y Nuxt con multi-tenancy, cobros con Stripe, roles y un admin ya hechos, y tu agente de IA crea los módulos que te falten con comandos que ya probamos para que todo encaje",
         "note": "Un solo pago, proyectos ilimitados y actualizaciones de por vida",
-        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan",
-        "mock": {
-          "workspace": "Demo",
-          "search": "Buscar...",
-          "nav": {
-            "groupWorkspace": "Workspace",
-            "groupAdmin": "Administración",
-            "home": "Inicio",
-            "clients": "Clientes",
-            "team": "Equipo",
-            "branches": "Sucursales",
-            "roles": "Roles",
-            "publicPage": "Página pública",
-            "settings": "Ajustes",
-            "subscription": "Suscripción",
-            "members": "Miembros"
-          },
-          "welcome": "Te damos la bienvenida, {name}",
-          "lead": "Así va tu workspace.",
-          "card": {
-            "team": {
-              "label": "Equipo",
-              "value": "2",
-              "note": "1 invitación en espera"
-            },
-            "branches": {
-              "label": "Sucursales",
-              "value": "3",
-              "note": "Todas reciben trabajo"
-            },
-            "clients": {
-              "label": "Clientes",
-              "value": "46",
-              "note": "En total"
-            },
-            "newClients": {
-              "label": "Clientes nuevos",
-              "value": "36",
-              "delta": "+260%",
-              "note": "En los últimos 30 días"
-            }
-          },
-          "plan": {
-            "title": "Tu plan",
-            "body": "Estás en Pro"
-          }
-        }
+        "imageAlt": "El inicio de un workspace con su equipo, sus sucursales, sus clientes y el uso de su plan"
       },
       "tech": {
         "title": "Hecho con herramientas que ya conoces"
@@ -154,74 +108,74 @@
         "commands": {
           "title": "Comandos hechos para tu agente de IA",
           "text": "Con kit:make-module sale un módulo completo con campos de cualquier tipo, relaciones, exportar, importar y límite por plan, y con sus pruebas. kit:make-block suma un bloque a la página pública, kit:add-locale un idioma nuevo, y con kit:make-field o kit:remove-module cambias un módulo después",
-          "alt": "Una terminal que genera el módulo de facturas, con la línea de módulo listo resaltada, y la tabla del módulo ya funcionando",
+          "alt": "El módulo de facturas que escribió kit:make-module, con cada factura, su cliente, monto, vencimiento y estado",
           "link": "Ver cómo se arma un módulo"
         },
         "tours": {
           "title": "Recorridos guiados",
           "text": "Las páginas principales traen un recorrido que cada persona vuelve a ver desde su menú. Los add-ons suman sus propios pasos y kit:make-module genera el recorrido de cada módulo nuevo",
-          "alt": "Una página con el fondo oscurecido, un recorte que resalta el botón Nuevo cliente y la tarjeta del recorrido en el paso 2 de 4",
+          "alt": "La página de Clientes oscurecida bajo su recorrido, en el paso 2 de 4, con el botón Importar recortado",
           "link": "Ver cómo se agrega un recorrido"
         },
         "payments": {
           "title": "Cobros y planes con Stripe",
           "text": "Checkout, cambio de plan, días de prueba y portal del cliente ya conectados, y el admin puede dar un plan sin cobro. Los límites de cada plan se editan desde el admin",
-          "alt": "Dos planes con su precio mensual y la suscripción activa, resaltada",
+          "alt": "Los planes de un workspace en Gratis, con sus límites y el botón para probar Pro 14 días",
           "link": "Ver los cobros"
         },
         "roles": {
           "title": "Equipo, roles y permisos",
           "text": "Invitas por correo con un rol y ajustas cada permiso por rol, y cada persona tiene su perfil con foto, idioma y sesiones abiertas. Todo cambio queda en la auditoría",
-          "alt": "El equipo con su rol y la tabla de permisos por rol, con un permiso recién prendido resaltado",
+          "alt": "El rol Miembro con sus permisos agrupados por área y uno de ellos dado",
           "link": "Ver los roles"
         },
         "branches": {
           "title": "Sucursales y clientes",
           "text": "Cada sucursal con su dirección en un mapa y su horario, y tus clientes con un portal donde corrigen sus propios datos",
-          "alt": "Un mapa con tres sucursales, una resaltada, y la lista con sus horarios",
+          "alt": "La dirección de una sucursal en el mapa con su pin, y su horario abajo",
           "link": "Ver las sucursales"
         },
         "public": {
           "title": "Una página pública por negocio",
           "text": "Cada workspace arma la suya en un editor de bloques, con su logo, su color y su dirección, y un formulario de contacto cuyos mensajes llegan a una bandeja. Los archivos viven en un almacenamiento privado con enlaces que vencen, y Google lee la página completa",
-          "alt": "La página pública de un negocio con su botón resaltado y los selectores de color y esquinas",
+          "alt": "El editor de la página pública de un negocio, con los ajustes del sitio junto a la vista previa",
           "link": "Ver la página pública"
         },
         "ai": {
           "title": "Asistente de IA como add-on",
           "text": "Responde sobre los datos de cada negocio con gráficas y propone acciones que la persona confirma, por 49.99 USD",
           "link": "Ver el add-on",
-          "alt": "Una pregunta al asistente, su respuesta con barras y una acción con el botón de confirmar resaltado"
+          "alt": "Una pregunta al asistente de IA sobre clientes nuevos, su respuesta y su gráfica de clientes nuevos por sucursal"
         },
         "admin": {
           "title": "Un admin para toda tu plataforma",
           "text": "Ves cada workspace con su plan, prendes o apagas funciones por negocio, entras como uno de sus miembros para darle soporte, y lees la auditoría y el historial de cada ajuste",
-          "alt": "La lista de workspaces con su plan y estado, y el aviso resaltado de que entraste como miembro",
+          "alt": "La lista del administrador con todos los workspaces, su estado, plan y miembros",
           "link": "Ver el admin"
         },
         "tenancy": {
           "title": "Multi-tenancy con datos aislados",
           "text": "Cada negocio tiene su workspace en su propio subdominio, con su marca y su equipo, y una misma persona puede estar en varios y cambiar entre ellos en un clic. La seguridad por filas de Postgres hace que cada workspace solo vea las suyas, y miles de pruebas cuidan que siga así",
-          "alt": "Un negocio en su propio subdominio, el selector entre workspaces y el comando que verifica el aislamiento, resaltado",
+          "alt": "El menú de la cuenta de Ana Morales, que está en tres workspaces: Northwind, Harbor Fitness y Lumen Studio",
           "link": "Ver cómo funciona"
         },
         "signin": {
           "title": "Inicio de sesión",
           "text": "Google, Apple, Microsoft y seis proveedores más, código por correo y passkeys, todo incluido. Dos pasos con app o passkey, y cada workspace decide a quién se la pide.",
-          "alt": "El inicio de sesión de un workspace con sus proveedores, una passkey y un código de seis dígitos de verificación en dos pasos que se completa, resaltado",
+          "alt": "La página para entrar a un workspace con Google, Microsoft y GitHub, un código por correo y una llave de acceso",
           "link": "Ver cómo se configura"
         },
         "agent": {
           "title": "Funciona con tu agente de código",
           "text": "Claude Code, Cursor, VS Code y Codex leen las reglas del kit, arman con sus generadores y corren sus revisiones desde un servidor MCP local en tu máquina. Lo que escriben tiene que pasar las mismas pruebas que lo tuyo",
           "link": "Conecta tu agente",
-          "alt": "Un agente de código crea un módulo de citas, lo migra y corre las revisiones, que pasan"
+          "alt": "La terminal después de php artisan kit:mcp:install, con los archivos MCP que dejó para Claude Code, Cursor y VS Code y las líneas para Codex y Windsurf"
         },
         "domains": {
           "title": "Dominios propios",
           "text": "Cada negocio conecta su propio dominio, como reservas.tusalon.com, con los registros DNS de su registrador listos para copiar y un certificado que se emite solo",
           "link": "Ver los dominios propios",
-          "alt": "El dominio propio de un negocio con la marca de verificado resaltada, sus registros DNS y su certificado"
+          "alt": "El dominio propio de un workspace, book.northwind.com, funcionando, con el registro DNS que prueba que es suyo"
         }
       },
       "extras": {
@@ -278,139 +232,6 @@
         "demo": "Abrir la demo en vivo",
         "buy": "Comprar en Polar",
         "start": "Abrir la guía de inicio"
-      },
-      "mock": {
-        "agent": {
-          "you": "Tú",
-          "prompt": "Crea un módulo de citas con fecha, cliente y notas",
-          "made": "Citas, 3 campos",
-          "migrated": "1 tabla",
-          "checked": "8 revisiones",
-          "passed": "Pasaron"
-        },
-        "commands": {
-          "files": "{n} archivos",
-          "tests": "Pruebas escritas",
-          "testsCount": "120 Pest, 77 Vitest",
-          "title": "Facturas",
-          "new": "Nueva factura",
-          "number": "Número",
-          "client": "Cliente",
-          "amount": "Monto",
-          "status": "Estado",
-          "paid": "Pagada",
-          "sent": "Enviada",
-          "overdue": "Vencida",
-          "done": "Módulo listo: 148 archivos y 197 pruebas"
-        },
-        "tours": {
-          "domain": "northwind.tuapp.com/clientes",
-          "navHome": "Inicio",
-          "navClients": "Clientes",
-          "navTeam": "Equipo",
-          "navSettings": "Ajustes",
-          "title": "Clientes",
-          "count": "248 clientes",
-          "import": "Importar",
-          "new": "Nuevo cliente",
-          "step": "2 de 4",
-          "cardTitle": "Agrega un cliente",
-          "cardText": "Lo das de alta con sus datos y desde aquí lo encuentras después.",
-          "back": "Atrás",
-          "next": "Siguiente"
-        },
-        "payments": {
-          "pending": "Pendiente",
-          "starterTag": "Para un equipo chico",
-          "growthTag": "Para un equipo que crece",
-          "month": "/ mes",
-          "trial": "14 días gratis",
-          "stripe": "Cobro y facturas con Stripe",
-          "members": "{n} miembros",
-          "branches": "{n} sucursales",
-          "branch": "1 sucursal",
-          "unlimited": "Clientes sin límite",
-          "active": "Activa",
-          "renews": "Growth, se renueva el 24 de dic",
-          "plans": "Planes",
-          "subscription": "Tu suscripción"
-        },
-        "roles": {
-          "owner": "Dueño",
-          "manager": "Gerente",
-          "staff": "Equipo",
-          "permission": "Permiso",
-          "seeClients": "Ver clientes",
-          "changeClients": "Editar clientes",
-          "invite": "Invitar al equipo",
-          "billing": "Cobros"
-        },
-        "branches": {
-          "downtown": "Centro",
-          "airport": "Aeropuerto",
-          "north": "Zona Norte",
-          "hoursDowntown": "Lun a sáb, 9:00 a 19:00",
-          "hoursAirport": "Todos los días, 7:00 a 22:00",
-          "hoursNorth": "Lun a vie, 10:00 a 18:00",
-          "people": "{n} persona | {n} personas"
-        },
-        "public": {
-          "color": "Color",
-          "corners": "Esquinas",
-          "tagline": "Limpiezas, brackets y revisiones en dos sucursales",
-          "book": "Agendar una cita",
-          "domain": "northwind.tuapp.com"
-        },
-        "ai": {
-          "question": "¿Qué sucursal vendió más este mes?",
-          "answer": "Centro, con 92 ventas",
-          "downtown": "Centro",
-          "airport": "Aeropuerto",
-          "north": "Zona Norte",
-          "confirmText": "¿Crear el proyecto \"Promo T1\" en Centro?",
-          "later": "Ahora no",
-          "confirm": "Confirmar"
-        },
-        "tenancy": {
-          "own": "Sus propios datos, marca y equipo",
-          "yours": "Tus workspaces",
-          "domainNorthwind": "northwind.tuapp.com",
-          "domainHarbor": "harbor.tuapp.com",
-          "domainLumen": "lumen.tuapp.com",
-          "verified": "Cada tabla de un workspace queda forzada a sus propias filas",
-          "passed": "{n} pruebas de backend pasan"
-        },
-        "admin": {
-          "title": "Workspaces",
-          "workspace": "Workspace",
-          "plan": "Plan",
-          "status": "Estado",
-          "active": "Activo",
-          "trial": "Prueba",
-          "pastDue": "Vencido",
-          "signedIn": "Entraste como miembro de Northwind Dental",
-          "leave": "Salir"
-        },
-        "signin": {
-          "domain": "northwind.tuapp.com/login",
-          "title": "Iniciar sesión",
-          "with": "Continuar con",
-          "or": "o",
-          "sendCode": "Enviarme un código",
-          "passkeyTitle": "Passkey",
-          "passkeySub": "Huella o rostro",
-          "twofaTitle": "Código de dos pasos",
-          "twofaSub": "De tu app de autenticación",
-          "verified": "Verificado"
-        },
-        "domains": {
-          "waiting": "Esperando DNS",
-          "verified": "Verificado",
-          "site": "Salón Aurora",
-          "siteSub": "Reserva tu cita en línea",
-          "records": "Registros DNS",
-          "cert": "Certificado emitido, se renueva solo"
-        }
       },
       "pricing": {
         "title": "Un solo pago, todas las versiones futuras",

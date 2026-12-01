@@ -22,7 +22,7 @@ import {
 import { renderKitMarkdown } from "../utils/kit-markdown";
 import { agentBlockFor, agentPrompt, AGENT_PAGE_SLUGS } from "../utils/kit-agents";
 import { kitDocRoutes, kitPageList, kitSteps, kitGroups, kitSectionSlugs } from "../utils/kit-nav";
-import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_PRIVACY_IDS, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
+import { KIT_BUY_URL, KIT_CARDS, KIT_FAQ_IDS, KIT_FEATURE_VIDEOS, KIT_PLANS, KIT_PLAN_INCLUDES, KIT_PRIVACY_IDS, KIT_TERMS_IDS, KIT_TERMS_POINT_IDS } from "../utils/kit-config";
 
 const ROOT = resolve(__dirname, "../content");
 
@@ -233,12 +233,36 @@ describe("landing", () => {
       const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
       const card = kit.landing.cards.agent;
       expect(card.title && card.text && card.link && card.alt, l).toBeTruthy();
-      expect(Object.keys(kit.landing.mock.agent), l).toEqual(["you", "prompt", "made", "migrated", "checked", "passed"]);
-      expect(JSON.stringify(kit.landing.cards.agent) + JSON.stringify(kit.landing.mock.agent), l).not.toMatch(/[\u2013\u2014]/);
+      expect(JSON.stringify(kit.landing.cards.agent), l).not.toMatch(/[\u2013\u2014]/);
       // The card and the FAQ name the same four agents.
       const four = l === "en" ? "Claude Code, Cursor, VS Code and Codex" : "Claude Code, Cursor, VS Code y Codex";
       expect(card.text, l).toContain(four);
       expect(kit.landing.faq.agents.a, l).toContain(four);
+    }
+  });
+  it("shows every card's real picture in both languages, and a clip only where its files are", () => {
+    const dir = resolve(__dirname, "../public/kit/features");
+    for (const card of KIT_CARDS) {
+      const names = card.englishOnly ? [card.id] : [card.id, `${card.id}.es`];
+      for (const name of names) {
+        expect(existsSync(join(dir, `${name}.jpg`)), `${name}.jpg`).toBe(true);
+        // A picture stays light: at most 300 KB.
+        expect(statSync(join(dir, `${name}.jpg`)).size, `${name}.jpg`).toBeLessThanOrEqual(300 * 1024);
+        if (KIT_FEATURE_VIDEOS.includes(card.id)) {
+          for (const ext of ["webm", "mp4"]) expect(existsSync(join(dir, `${name}.${ext}`)), `${name}.${ext}`).toBe(true);
+        }
+      }
+    }
+    for (const id of KIT_FEATURE_VIDEOS) expect(KIT_CARDS.some((c) => c.id === id), id).toBe(true);
+    for (const l of ["en", "es"]) {
+      const kit = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${l}/kit.json`), "utf8")).kit;
+      for (const card of KIT_CARDS) expect(kit.landing.cards[card.id].alt, `${l}.${card.id}.alt`).toBeTruthy();
+      expect(JSON.stringify(kit.landing.cards)).not.toMatch(/[\u2013\u2014]/);
+    }
+  });
+  it("puts the terms of sale on the landing layout, like the privacy policy", () => {
+    for (const page of ["../pages/kit/terms.vue", "../pages/privacy.vue"]) {
+      expect(readFileSync(resolve(__dirname, page), "utf8"), page).toContain('definePageMeta({ layout: "landing" })');
     }
   });
   it("sends buyers to the Polar checkout, and has Spanish copy for every FAQ", () => {

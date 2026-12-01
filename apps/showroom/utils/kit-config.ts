@@ -21,28 +21,41 @@ export const KIT_SUPPORT_EMAIL = "support@mood-ui.com";
 /**
  * The landing's cards, in display order. `size` is how much of a row a card takes from md up: the whole row, 7 of
  * its 12 columns or 5, so each row pairs a large and a small one and the next row swaps them. `slug` is the kit docs page
- * its button opens, `path` a page of this site. The words are under `kit.landing.cards.<id>`.
+ * its button opens, `path` a page of this site. `ground` is the pattern behind its picture. The words are under
+ * `kit.landing.cards.<id>`.
+ *
+ * Each card shows the product in `public/kit/features/` (see the README there): `<id>.jpg` in English and `<id>.es.jpg` in
+ * Spanish, 1600 by 1000. `englishOnly` cards have one picture for both languages, because what they show prints English.
  */
+export type KitGround = "dots" | "grid" | "diagonal" | "zigzag" | "cross" | "hex";
 export interface KitCard {
   id: string;
   size: "wide" | "large" | "small";
+  ground: KitGround;
   slug?: string;
   path?: string;
+  englishOnly?: boolean;
 }
 export const KIT_CARDS: KitCard[] = [
-  { id: "tenancy", size: "wide", slug: "concepts/multi-tenancy" },
-  { id: "signin", size: "wide", slug: "guides/set-up-sign-in" },
-  { id: "payments", size: "large", slug: "packages/billing" },
-  { id: "commands", size: "small", slug: "guides/build-a-module" },
-  { id: "agent", size: "wide", slug: "guides/connect-your-coding-agent" },
-  { id: "tours", size: "wide", slug: "guides/add-a-tour" },
-  { id: "domains", size: "small", slug: "configuration/custom-domains" },
-  { id: "admin", size: "large", slug: "packages/platform" },
-  { id: "roles", size: "large", slug: "packages/rbac" },
-  { id: "public", size: "small", slug: "packages/public-page" },
-  { id: "branches", size: "small", slug: "packages/branches" },
-  { id: "ai", size: "large", path: "/kit/add-ons/ai" },
+  { id: "tenancy", size: "wide", ground: "cross", slug: "concepts/multi-tenancy" },
+  { id: "signin", size: "wide", ground: "dots", slug: "guides/set-up-sign-in" },
+  { id: "payments", size: "large", ground: "zigzag", slug: "packages/billing" },
+  { id: "commands", size: "small", ground: "grid", slug: "guides/build-a-module" },
+  { id: "agent", size: "wide", ground: "diagonal", slug: "guides/connect-your-coding-agent", englishOnly: true },
+  { id: "tours", size: "wide", ground: "hex", slug: "guides/add-a-tour" },
+  { id: "domains", size: "small", ground: "dots", slug: "configuration/custom-domains" },
+  { id: "admin", size: "large", ground: "grid", slug: "packages/platform" },
+  { id: "roles", size: "large", ground: "diagonal", slug: "packages/rbac" },
+  { id: "public", size: "small", ground: "cross", slug: "packages/public-page" },
+  { id: "branches", size: "small", ground: "grid", slug: "packages/branches" },
+  { id: "ai", size: "large", ground: "hex", path: "/kit/add-ons/ai" },
 ];
+/**
+ * The cards whose clip is in `public/kit/features/`: `<id>.webm` and `<id>.mp4`, and `<id>.es.webm` and `<id>.es.mp4` unless
+ * the card is `englishOnly`. A card listed here plays its clip, muted and looping, once it scrolls near the screen; the
+ * others, and everyone who asks for less motion, see the picture. Empty until the clips are cut from the launch film.
+ */
+export const KIT_FEATURE_VIDEOS: readonly string[] = [];
 /**
  * The plans on the landing, in display order. `price` is what the checkout charges today (Individual: the launch price,
  * `was` the regular one), `url` the Polar link, empty while it does not exist. The words are under `kit.landing.pricing.<id>`.
