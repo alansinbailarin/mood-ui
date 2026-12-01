@@ -53,9 +53,22 @@ export const KIT_CARDS: KitCard[] = [
 /**
  * The cards whose clip is in `public/kit/features/`: `<id>.webm` and `<id>.mp4`, and `<id>.es.webm` and `<id>.es.mp4` unless
  * the card is `englishOnly`. A card listed here plays its clip, muted and looping, once it scrolls near the screen; the
- * others, and everyone who asks for less motion, see the picture. Empty until the clips are cut from the launch film.
+ * others, and everyone who asks for less motion, see the picture.
  */
-export const KIT_FEATURE_VIDEOS: readonly string[] = [];
+export const KIT_FEATURE_VIDEOS: readonly string[] = [
+  "tenancy",
+  "signin",
+  "payments",
+  "commands",
+  "agent",
+  "tours",
+  "domains",
+  "admin",
+  "roles",
+  "public",
+  "branches",
+  "ai",
+];
 /**
  * The plans on the landing, in display order. `price` is what the checkout charges today (Individual: the launch price,
  * `was` the regular one), `url` the Polar link, empty while it does not exist. The words are under `kit.landing.pricing.<id>`.
