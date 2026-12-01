@@ -62,15 +62,15 @@
         },
         "license": {
           "q": "¿Cómo se licencia y se entrega?",
-          "a": "Un solo pago, sin suscripción. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, y cubre a 1 desarrollador. Equipo cuesta 349 USD para hasta 5 desarrolladores. Empresa cuesta 799 USD para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Todos los planes incluyen proyectos ilimitados, tuyos y de tus clientes, y todas las versiones futuras. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
+          "a": "Un solo pago, sin suscripción. Pro cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, y cubre a 1 desarrollador. Team cuesta 349 USD para hasta 5 desarrolladores. Company cuesta 799 USD para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Todos los planes incluyen proyectos ilimitados, tuyos y de tus clientes, y todas las versiones futuras. Recibes acceso de lectura al repositorio privado de GitHub y una clave de licencia, las dos desde Polar justo después de pagar."
         },
         "plans": {
           "q": "¿Qué plan necesito?",
-          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Individual. Hasta 5, Equipo. Una empresa con más de 5 desarrolladores, Empresa. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49.99 USD, se venden aparte y funcionan con cualquiera de ellos."
+          "a": "Cuenta los desarrolladores que van a trabajar con el kit. Uno, Pro. Hasta 5, Team. Una empresa con más de 5 desarrolladores, Company. El código, las actualizaciones y el número de proyectos son los mismos en los tres planes. Los add-ons como Mood Kit AI, 49.99 USD, se venden aparte y funcionan con cualquiera de ellos."
         },
         "developers": {
-          "q": "¿Cómo agrego a los demás desarrolladores en Equipo o Empresa?",
-          "a": "Compra el plan y escribe a support{'@'}mood-ui.com con sus usuarios de GitHub. Los agregamos al repositorio privado a mano, así que no es instantáneo. Equipo cubre hasta 5 desarrolladores, y Empresa cubre cualquier número de desarrolladores de una empresa."
+          "q": "¿Cómo agrego a los demás desarrolladores en Team o Company?",
+          "a": "Compra el plan y escribe a support{'@'}mood-ui.com con sus usuarios de GitHub. Los agregamos al repositorio privado a mano, así que no es instantáneo. Team cubre hasta 5 desarrolladores, y Company cubre cualquier número de desarrolladores de una empresa."
         },
         "refunds": {
           "q": "¿Puedo pedir un reembolso?",
@@ -78,13 +78,13 @@
         },
         "support": {
           "q": "¿Cómo funciona el soporte?",
-          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. En Individual y Equipo respondemos en días hábiles. Empresa tiene soporte prioritario, que se responde antes que los demás."
+          "a": "Por correo a support{'@'}mood-ui.com, en español o inglés. En Pro y Team respondemos en días hábiles. Company tiene soporte prioritario, que se responde antes que los demás."
         }
       },
       "ctaTitle": "Pruébalo antes de decidir",
       "ctaBody": "La forma más rápida es la documentación: Getting started te lleva a un workspace en marcha, con el usuario de demo, en tu propia máquina.",
       "announcement": {
-        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD. Los planes Equipo y Empresa, desde 349 USD",
+        "text": "Mood Kit cuesta 99 USD para los primeros 100 compradores y luego 149 USD. Los planes Team y Company, desde 349 USD",
         "cta": "Ver los planes"
       },
       "docsButton": "Docs",
@@ -416,24 +416,24 @@
         "title": "Un solo pago, todas las versiones futuras",
         "subtitle": "Elige según cuántos desarrolladores van a trabajar con el kit. El código, las actualizaciones y los proyectos son los mismos en todos los planes.",
         "individual": {
-          "name": "Individual",
+          "name": "Pro",
           "badge": "Precio de lanzamiento",
           "who": "1 desarrollador",
           "wasLabel": "Precio normal",
           "note": "99 USD es el descuento de lanzamiento para los primeros 100 compradores. Después el precio es de 149 USD.",
-          "cta": "Comprar Individual"
+          "cta": "Comprar Pro"
         },
         "team": {
-          "name": "Equipo",
+          "name": "Team",
           "who": "Hasta 5 desarrolladores",
           "note": "Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de los demás desarrolladores.",
-          "cta": "Comprar Equipo"
+          "cta": "Comprar Team"
         },
         "company": {
-          "name": "Empresa",
+          "name": "Company",
           "who": "Desarrolladores ilimitados en una empresa",
           "note": "Soporte prioritario y factura. Después de comprar, escribe a soporte y agregamos las cuentas de GitHub de tus desarrolladores.",
-          "cta": "Comprar Empresa"
+          "cta": "Comprar Company"
         },
         "soon": "Muy pronto",
         "soonTooltip": "Este plan todavía no está a la venta",
@@ -471,18 +471,18 @@
         "points": {
           "payment": "Un solo pago, sin suscripción. La licencia es perpetua.",
           "products": "Proyectos ilimitados, para ti y para tus clientes.",
-          "developers": "El plan define cuántos desarrolladores pueden usar el kit: 1 en Individual, hasta 5 en Equipo y cualquier número dentro de una empresa en Empresa.",
+          "developers": "El plan define cuántos desarrolladores pueden usar el kit: 1 en Pro, hasta 5 en Team y cualquier número dentro de una empresa en Company.",
           "redistribution": "No puedes revender ni redistribuir el código fuente del kit, ni como plantilla, boilerplate o starter kit.",
           "updates": "Todas las versiones futuras están incluidas de por vida, en todos los planes. Los add-ons que se venden aparte, como Mood Kit AI, no forman parte del kit."
         }
       },
       "price": {
         "title": "Precio",
-        "body": "Un solo pago en USD, con el precio que ves al pagar. Individual cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Equipo cuesta 349 USD, para hasta 5 desarrolladores. Empresa cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49.99 USD."
+        "body": "Un solo pago en USD, con el precio que ves al pagar. Pro cuesta 149 USD, o 99 USD con el descuento de lanzamiento para los primeros 100 compradores, para 1 desarrollador. Team cuesta 349 USD, para hasta 5 desarrolladores. Company cuesta 799 USD, para desarrolladores ilimitados en una empresa, con soporte prioritario y factura. Los add-ons se venden aparte y funcionan con cualquier plan: Mood Kit AI cuesta 49.99 USD."
       },
       "extra": {
-        "title": "Desarrolladores adicionales en Equipo y Empresa",
-        "body": "El pago da acceso a la cuenta de GitHub de quien compra. Para agregar a los demás desarrolladores, escribe a {email} después de pagar y manda sus usuarios de GitHub. Los agregamos al repositorio privado a mano, hasta 5 en Equipo y cualquier número dentro de una empresa en Empresa."
+        "title": "Desarrolladores adicionales en Team y Company",
+        "body": "El pago da acceso a la cuenta de GitHub de quien compra. Para agregar a los demás desarrolladores, escribe a {email} después de pagar y manda sus usuarios de GitHub. Los agregamos al repositorio privado a mano, hasta 5 en Team y cualquier número dentro de una empresa en Company."
       },
       "payment": {
         "title": "Pago e impuestos",
@@ -498,7 +498,7 @@
       },
       "support": {
         "title": "Soporte",
-        "body": "El soporte es por correo, en español o inglés. Individual y Equipo se responden en días hábiles. Empresa tiene soporte prioritario, que se responde antes que los de los otros planes. Escribe a {email}."
+        "body": "El soporte es por correo, en español o inglés. Pro y Team se responden en días hábiles. Company tiene soporte prioritario, que se responde antes que los de los otros planes. Escribe a {email}."
       },
       "changes": {
         "title": "Cambios en estos términos",
