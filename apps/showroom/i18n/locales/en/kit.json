@@ -519,7 +519,7 @@
       "backToKit": "Back to Mood Kit",
       "seller": {
         "title": "Who is responsible",
-        "body": "The site and the sale are run by mood-ui. For any question about this policy, write to {email}."
+        "body": "The site and the sale are run by mood-ui, a project of Alan Gustavo Pacheco Salgado, based in Tijuana, Baja California, Mexico, who is responsible for the personal data described here. For any question about this policy, write to {email}."
       },
       "site": {
         "title": "This site",
@@ -557,9 +557,17 @@
         "title": "Sharing and sale of data",
         "body": "We do not sell your data. It is shared only with Polar, GitHub and the hosting provider, as described above, to take the payment, give access to the repository and serve the site."
       },
+      "retention": {
+        "title": "How long we keep it",
+        "body": "Support emails are kept for 2 years and then deleted. The GitHub usernames with access to the repository are kept while that access lasts. Purchase records, receipts and invoices are kept by Polar under its own policy."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can ask to see the personal data we hold about you, to correct it or to delete it, and you can withdraw your consent to its use, by writing to {email}. We answer within 20 business days. Deleting your data does not remove the records Polar must keep by law, and removing your GitHub username ends your access to the repository."
+      },
       "changes": {
         "title": "Changes to this policy",
-        "body": "A change to this policy applies from the day it is published."
+        "body": "Last updated on November 30, 2026. A change to this policy applies from the day it is published, and this date changes with it."
       }
     },
     "ai": {

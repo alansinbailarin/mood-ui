@@ -116,6 +116,8 @@ export const KIT_PRIVACY_IDS = [
   "support",
   "demo",
   "sharing",
+  "retention",
+  "rights",
   "changes",
 ] as const;
 /** Privacy policies the page links to. */

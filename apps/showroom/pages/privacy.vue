@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Privacy policy of the site, of buying Mood Kit and of the live demo. Written once per language (kit.privacy in the
- * locale files), linked next to the terms of sale. A draft: the OWNER comments in the template list what only the owner can
- * state. It sits at the site root because it covers mood-ui.com as a whole, so it uses the landing layout, without the docs sidebar.
+ * locale files), linked next to the terms of sale. The OWNER comment in the template lists what is still open. It sits at
+ * the site root because it covers mood-ui.com as a whole, so it uses the landing layout, without the docs sidebar.
  */
 import { Typography } from "mood-ui";
 import { useI18n } from "vue-i18n";
@@ -54,19 +54,13 @@ const linkClass = "text-primary underline underline-offset-4";
 
 <template>
   <!--
-    OWNER: points only the owner can settle. None of them is visible text; fill them in the locale files (kit.privacy) when decided.
-    - Legal name, postal address and jurisdiction of the controller. The terms of sale say only "The seller is mood-ui", and so does the "seller" section here.
-    - Retention periods: how long support emails, GitHub usernames of added developers and purchase records are kept, and what is erased on request.
-    - Rights of the person (access, correction, deletion) and the legal basis for each use: not stated, pending the lawyer. Add a visible section when decided.
-    - Cookie banner: the site code sets no cookies and has no analytics, so none is needed as written. Revisit if analytics, ads or a sign-in are ever added.
-    - Hosting: the policy says Vercel because the build preset is vercel-static. Confirm it is still the host and whether its access logs are kept.
-    - Polar and GitHub links: confirm the URLs in KIT_PRIVACY_LINKS (utils/kit-config.ts) still point at their current privacy policies.
-    - What Polar passes to mood-ui after a sale (email, name, country?) and where mood-ui stores it: not in this repo, so the policy does not claim it.
-    - Demo: the kit docs say the daily reset wipes the data but does not undo uploaded files (capped per person and hour). Confirm how uploads are deleted.
-    - Demo: confirm whether it offers Google sign-in. If Google's OAuth consent screen is for it or for another app, the policy must also describe the
-      Google user data that app reads and how it uses it (Google's limited use rules). This site itself has no Google sign-in.
-    - International transfers and children: not addressed, pending the lawyer.
-    - Effective date: none shown. Add one when the policy is final.
+    OWNER: points still open, none of them visible text; fill them in the locale files (kit.privacy) when decided.
+    - Hosting: the policy says Vercel because the build preset is vercel-static. Confirm whether its access logs are kept.
+    - Demo: provider sign-in stays off for now. If Google sign-in is turned on, describe the Google user data it reads (name,
+      email, photo) and how it is used (Google's limited use rules) before it goes live.
+    - Demo: the daily reset wipes the data but does not undo uploaded files (capped per person and hour). Confirm how uploads are deleted.
+    - International transfers and children: not addressed, pending a lawyer's review.
+    - When the policy changes, update the date in kit.privacy.changes.
   -->
   <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
     <article class="flex flex-col gap-10 pb-16">

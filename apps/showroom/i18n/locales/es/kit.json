@@ -519,7 +519,7 @@
       "backToKit": "Volver a Mood Kit",
       "seller": {
         "title": "Quién es responsable",
-        "body": "El sitio y la venta los lleva mood-ui. Para cualquier duda sobre esta política, escribe a {email}."
+        "body": "El sitio y la venta los lleva mood-ui, un proyecto de Alan Gustavo Pacheco Salgado, con domicilio en Tijuana, Baja California, México, responsable de los datos personales que se describen aquí. Para cualquier duda sobre esta política, escribe a {email}."
       },
       "site": {
         "title": "Este sitio",
@@ -557,9 +557,17 @@
         "title": "Compartir y vender datos",
         "body": "No vendemos tus datos. Solo se comparten con Polar, GitHub y el proveedor de alojamiento, como se describe arriba, para cobrar el pago, dar acceso al repositorio y servir el sitio."
       },
+      "retention": {
+        "title": "Cuánto tiempo los guardamos",
+        "body": "Los correos de soporte se guardan 2 años y luego se borran. Los usuarios de GitHub con acceso al repositorio se guardan mientras dure ese acceso. Los registros de compra, recibos y facturas los guarda Polar bajo su propia política."
+      },
+      "rights": {
+        "title": "Tus derechos",
+        "body": "Puedes pedir ver los datos personales que tenemos de ti, corregirlos o borrarlos, y puedes retirar tu consentimiento para su uso, escribiendo a {email}. Respondemos en un plazo de 20 días hábiles. Borrar tus datos no elimina los registros que Polar debe conservar por ley, y quitar tu usuario de GitHub termina tu acceso al repositorio."
+      },
       "changes": {
         "title": "Cambios en esta política",
-        "body": "Un cambio en esta política aplica desde el día en que se publica."
+        "body": "Última actualización: 30 de noviembre de 2026. Un cambio en esta política aplica desde el día en que se publica, y esta fecha cambia con él."
       }
     },
     "ai": {
