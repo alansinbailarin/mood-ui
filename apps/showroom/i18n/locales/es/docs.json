@@ -163,6 +163,17 @@
         "description": "Cada release de mood-ui listado de más reciente a más antiguo. Versionado con SemVer, con detalles de nuevos componentes, fixes y breaking changes.",
         "intro": "Cada release listado de más reciente a más antiguo. Seguimos SemVer.",
         "releases": {
+          "v0.15.1": {
+            "title": "Las listas y calendarios ya no cierran los diálogos",
+            "items": [
+              "Corregido: elegir en un MorphSelect, Select, MultiSelect, Combobox, campo de fecha, Menu o DropdownMenu ya no cierra el Dialog, Sheet, Popover, Modal o Drawer donde está.",
+              "Corregido: un clic fuera o Escape cierra solo la capa de arriba, una a la vez. Aplica a todos los overlays, incluidos usePopover, ConfirmDialog y el menú móvil de AppShell.",
+              "Corregido: MorphSelect se cierra con un clic fuera cuando está dentro de un diálogo, y Escape lo cierra antes que al diálogo.",
+              "Corregido: desplazarse hacia arriba en una lista anidada ya no arrastra el Dialog o el Sheet hasta cerrarlo.",
+              "Corregido: un clic en un toast o en la tarjeta de Tour ya no cierra el overlay de abajo, y DropdownMenu devuelve el foco a su botón después de Escape.",
+              "Cambio: si tu código llama preventDefault en Escape, el overlay ahora se queda abierto, igual que cuando Escape solo limpia un SearchInput. Si agregaste un parche que detiene los eventos de puntero en estos paneles, ya lo puedes quitar."
+            ]
+          },
           "v0.15.0": {
             "title": "Tour, un solo borde en los campos, tamaños de Switcher y arreglos de tabla",
             "items": [

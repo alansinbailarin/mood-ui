@@ -163,6 +163,17 @@
         "description": "Every release of mood-ui listed newest first. SemVer-tracked, with highlights of new components, bug fixes and breaking changes.",
         "intro": "Every release listed newest first. We follow SemVer.",
         "releases": {
+          "v0.15.1": {
+            "title": "Lists and calendars stay open inside dialogs",
+            "items": [
+              "Fixed: picking in a MorphSelect, Select, MultiSelect, Combobox, date field, Menu or DropdownMenu no longer closes the Dialog, Sheet, Popover, Modal or Drawer it is in.",
+              "Fixed: a press outside or Escape closes only the layer on top, one at a time. It applies to every overlay, including usePopover, ConfirmDialog and the AppShell mobile drawer.",
+              "Fixed: MorphSelect closes on a press outside it when it is inside a dialog, and Escape closes it before the dialog.",
+              "Fixed: scrolling up in a nested list no longer pulls a Dialog or Sheet closed.",
+              "Fixed: a press on a toast or on the Tour card no longer dismisses the overlay under it, and DropdownMenu gives the focus back to its button after Escape.",
+              "Changed: if your own code calls preventDefault on Escape, the overlay now stays open, and so does one where Escape only clears a SearchInput. If you added a workaround that stops pointer events on these panels, you can remove it."
+            ]
+          },
           "v0.15.0": {
             "title": "Tour, one border for every field, Switcher sizes and table fixes",
             "items": [
