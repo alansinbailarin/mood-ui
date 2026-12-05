@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach } from 'vitest';
+import { defineComponent, nextTick, ref } from 'vue';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import Modal from '../../../src/components/feedback/Modal.vue';
 import AppShell from '../../../src/components/layout/AppShell.vue';
 
 function makeShell(topbarSpan?: 'full' | 'content') {
@@ -59,3 +61,121 @@ describe('AppShell topbarSpan', () => {
     wrapper.unmount();
   });
 });
+
+describe('AppShell mobile drawer Escape', () => {
+  let wrapper: VueWrapper | null = null;
+
+  afterEach(() => {
+    wrapper?.unmount();
+    wrapper = null;
+    document.body.innerHTML = '';
+  });
+
+  async function settle() {
+    for (let i = 0; i < 4; i++) {
+      await flushPromises();
+      await nextTick();
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    }
+  }
+
+  async function openDrawer() {
+    const open = ref(false);
+    const inner = ref(false);
+    const closes: boolean[] = [];
+    const Page = defineComponent({
+      components: { AppShell, Modal },
+      setup: () => ({ open, inner, set: (v: boolean) => { closes.push(v); open.value = v; } }),
+      template: `<button type="button" data-outside>Page</button>
+        <AppShell :mobile-open="open" @update:mobile-open="set">
+          <template #sidebar><p data-body>Menu</p></template>
+        </AppShell>
+        <Modal v-model="inner" title="Confirm">Sure?</Modal>`,
+    });
+    wrapper = mount(Page, { attachTo: document.body }) as VueWrapper;
+    open.value = true;
+    await settle();
+    return { open, inner, closes };
+  }
+
+  const drawer = () => document.querySelector<HTMLElement>('[role="dialog"][aria-label="Navigation menu"]')!;
+
+  async function escape(target: Element = document.activeElement ?? document.body) {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    await settle();
+    return event;
+  }
+
+  function dropFocus() {
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+  }
+
+  it('closes once when nothing holds the focus', async () => {
+    const { open, closes } = await openDrawer();
+    dropFocus();
+
+    const event = await escape();
+
+    expect(open.value).toBe(false);
+    expect(closes).toEqual([false]);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('closes when the focus is on something outside the drawer', async () => {
+    const { open } = await openDrawer();
+    document.querySelector<HTMLElement>('[data-outside]')!.focus();
+
+    await escape();
+
+    expect(open.value).toBe(false);
+  });
+
+  it('closes once on an Escape from inside the drawer', async () => {
+    const { closes } = await openDrawer();
+
+    await escape(drawer().querySelector('[data-body]')!);
+
+    expect(closes).toEqual([false]);
+  });
+
+  it('closes only a Modal opened over it, then itself', async () => {
+    const { open, inner } = await openDrawer();
+    inner.value = true;
+    await settle();
+    dropFocus();
+
+    await escape();
+    expect([open.value, inner.value]).toEqual([true, false]);
+
+    dropFocus();
+    await escape();
+    expect(open.value).toBe(false);
+  });
+
+  it('leaves Escape alone while the breakpoint hides it', async () => {
+    const { closes } = await openDrawer();
+    // What `lg:hidden` gives on a wide screen.
+    drawer().checkVisibility = () => false;
+    dropFocus();
+
+    const event = await escape();
+
+    expect(closes).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('ignores Escape once closed', async () => {
+    const { closes } = await openDrawer();
+    dropFocus();
+    await escape();
+    dropFocus();
+
+    const event = await escape();
+
+    expect(closes).toEqual([false]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+});
+

@@ -443,7 +443,7 @@
 </template> 
  
 <script setup lang="ts"> 
-import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue'; 
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'; 
 import type { AppShell } from '../../interfaces/layout/AppShell.interface'; 
 import { isEscapeFor, useOverlayLayer } from '../../utils/overlayLayers'; 
  
@@ -548,6 +548,17 @@ function onMobileDrawerEscape(e: KeyboardEvent) {
     e.preventDefault(); 
     closeMobile(); 
 } 
+
+// The focus can be outside the drawer, so Escape is heard on `document` too.
+// Not while the breakpoint hides the drawer: nobody can see what would close.
+function onDocumentKeydown(e: KeyboardEvent) {
+    const drawer = mobileDrawerRef.value;
+    if (!drawer || drawer.contains(e.target as Node)) return;
+    if (drawer.checkVisibility?.() === false) return;
+    onMobileDrawerEscape(e);
+}
+onMounted(() => document.addEventListener('keydown', onDocumentKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', onDocumentKeydown));
  
 // --- Breakpoint-driven static class maps ------------------------------------- 
 const desktopFlexClass = computed(() => { 
