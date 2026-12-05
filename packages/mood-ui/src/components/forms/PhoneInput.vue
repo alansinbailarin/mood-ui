@@ -555,7 +555,7 @@ function onTriggerKeydown(e: KeyboardEvent) {
   if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     if (!isOpen.value) openPopover();
-  } else if (e.key === "Escape") {
+  } else if (e.key === "Escape" && isOpen.value) {
     e.preventDefault();
     closePopover();
   }

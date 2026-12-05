@@ -364,7 +364,6 @@ const {
 } = usePopover({
   placement: () => props.placement,
   matchTriggerWidth: () => props.panelWidth === "trigger",
-  closeOnEscape: false,
   onOpen: () => emit("open"),
   onClose: () => {
     searchQuery.value = "";

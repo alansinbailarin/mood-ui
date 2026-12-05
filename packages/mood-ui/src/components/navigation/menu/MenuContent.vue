@@ -6,11 +6,11 @@ import { MENU_PRESET, runMorph } from '../../../utils/morph/morphEngine'
 import {
   adoptTriggerSurface,
   attachCloseScrub,
-  isTopMorphLayer,
   matchesShortcut,
   populateGhost,
   resolvePlacement,
 } from '../../../utils/morph/morphHelpers'
+import { isEscapeFor, ownsWheel, useOverlayLayer } from '../../../utils/overlayLayers'
 import { MENU_CONTEXT_KEY, useMenuContext } from './MenuContext'
 
 defineOptions({
@@ -40,6 +40,10 @@ const ghostRef = ref<HTMLSpanElement | null>(null)
 
 const isVisible = computed(() => phase.value !== 'closed')
 const isActive = computed(() => phase.value === 'opening' || phase.value === 'open')
+const layer = useOverlayLayer(() => isActive.value, {
+  element: () => panelRef.value,
+  anchor: () => triggerEl.value,
+})
 const effectivePreset = computed(() => preset ?? MENU_PRESET)
 
 const ITEM_SELECTOR = '[role="menuitem"]:not([disabled])'
@@ -143,7 +147,9 @@ watch(
 
     const trigger = triggerEl.value
     if (!trigger) return
-    cleanupScrub = attachCloseScrub(panel, trigger, currentPreset, () => setOpen(false))
+    cleanupScrub = attachCloseScrub(panel, trigger, currentPreset, () => setOpen(false), (event) =>
+      ownsWheel(layer, panel, event),
+    )
   },
   { flush: 'post' },
 )
@@ -203,23 +209,14 @@ watch(
     }
 
     const onDocKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (!isTopMorphLayer(panel)) return
+      if (!isEscapeFor(layer, event)) return
       event.stopPropagation()
       event.preventDefault()
       setOpen(false)
     }
 
     const onDocPointerDown = (event: PointerEvent) => {
-      if (!isTopMorphLayer(panel)) return
-      const target = event.target as Node | null
-      if (
-        target &&
-        !panel.contains(target) &&
-        !(triggerEl.value && triggerEl.value.contains(target))
-      ) {
-        setOpen(false)
-      }
+      if (layer.isOutside(event)) setOpen(false)
     }
 
     panel.addEventListener('keydown', onPanelKeyDown)

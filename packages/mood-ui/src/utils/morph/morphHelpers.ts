@@ -195,26 +195,6 @@ export function swallowInertia(quietMs = 160, maxMs = 1500): void {
 }
 
 /* ==========================================================
- * Top-layer stack awareness (Esc / Outside Click)
- * ========================================================== */
-const LAYER_SELECTOR = [
-  '[data-modo-dialog][data-modo-phase="open"]',
-  '[data-modo-dialog][data-modo-phase="opening"]',
-  '[data-modo-sheet][data-modo-phase="open"]',
-  '[data-modo-sheet][data-modo-phase="opening"]',
-  '[data-modo-popover][data-modo-phase="open"]',
-  '[data-modo-popover][data-modo-phase="opening"]',
-  '[data-modo-menu][data-modo-phase="open"]',
-  '[data-modo-menu][data-modo-phase="opening"]',
-].join(", ");
-
-export function isTopMorphLayer(panel: HTMLElement): boolean {
-  if (typeof document === "undefined") return true;
-  const layers = document.querySelectorAll(LAYER_SELECTOR);
-  return layers.length === 0 || layers[layers.length - 1] === panel;
-}
-
-/* ==========================================================
  * Scrub Controller (Pull-to-close on morphing surfaces)
  * ========================================================== */
 const TRAVEL_PX = 260;
@@ -316,6 +296,7 @@ export function attachCloseScrub(
   trigger: HTMLElement,
   preset: MorphPreset | undefined,
   onDismiss: () => void,
+  owns: (event: Event) => boolean = () => true,
 ): () => void {
   if (prefersReducedMotion() || typeof panel.animate !== "function") {
     return () => {};
@@ -334,6 +315,7 @@ export function attachCloseScrub(
 
   const onWheel = (event: WheelEvent) => {
     if (scrub.committed) return event.preventDefault();
+    if (!scrub.active() && !owns(event)) return;
     const inside = panel.contains(event.target as Node);
     if (
       !scrub.active() &&
@@ -439,6 +421,7 @@ export function playPullExit(
 export function attachSheetPullDismiss(
   panel: HTMLElement,
   onDismiss: () => void,
+  owns: (event: Event) => boolean = () => true,
 ): () => void {
   let startY = 0;
   let lastY = 0;
@@ -541,6 +524,7 @@ export function attachSheetPullDismiss(
     ) {
       return;
     }
+    if (wheelOffset === 0 && !owns(event)) return;
     const inside = panel.contains(event.target as Node);
     if (
       wheelOffset === 0 &&

@@ -358,6 +358,7 @@
             > 
                 <div 
                     v-if="mobileOpenModel && (hasMobileSidebar || hasRail)" 
+                    ref="mobileDrawerRef" 
                     :class="[ 
                         'fixed inset-0 z-50 flex', 
                         mobileHiddenClass, 
@@ -366,13 +367,14 @@
                     role="dialog" 
                     aria-modal="true" 
                     :aria-label="drawerAriaLabel ?? 'Navigation menu'" 
-                    @keydown.esc.stop="closeMobile" 
+                    @keydown.esc="onMobileDrawerEscape" 
                 > 
                     <!-- Backdrop --> 
                     <div 
                         class="modo-scrim absolute inset-0 transition-opacity duration-base ease-standard" 
                         aria-hidden="true" 
-                        @click="closeMobile" 
+                        @pointerdown="onMobileBackdropPointerDown" 
+                        @click="onMobileBackdropClick" 
                     /> 
                     <!-- Panel --> 
                     <Transition 
@@ -443,6 +445,7 @@
 <script setup lang="ts"> 
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue'; 
 import type { AppShell } from '../../interfaces/layout/AppShell.interface'; 
+import { isEscapeFor, useOverlayLayer } from '../../utils/overlayLayers'; 
  
 const props = withDefaults(defineProps<AppShell>(), { 
     as: 'div', 
@@ -520,6 +523,31 @@ const hasRail = computed(
     () => props.variant === 'rail' || props.variant === 'dual', 
 ); 
 const hasMobileSidebar = computed(() => !!slots.sidebar); 
+
+// The mobile drawer is an overlay: a select or menu opened from inside it takes
+// the backdrop press and Escape for itself first.
+const mobileDrawerRef = ref<HTMLElement | null>(null); 
+const mobileLayer = useOverlayLayer( 
+    () => !!mobileOpenModel.value && (hasMobileSidebar.value || hasRail.value), 
+    { element: () => mobileDrawerRef.value }, 
+); 
+let backdropPressTakenAbove = false; 
+
+function onMobileBackdropPointerDown(e: PointerEvent) { 
+    backdropPressTakenAbove = !mobileLayer.isTop(e); 
+} 
+
+function onMobileBackdropClick() { 
+    if (!backdropPressTakenAbove) closeMobile(); 
+    backdropPressTakenAbove = false; 
+} 
+
+function onMobileDrawerEscape(e: KeyboardEvent) { 
+    if (!isEscapeFor(mobileLayer, e)) return; 
+    e.stopPropagation(); 
+    e.preventDefault(); 
+    closeMobile(); 
+} 
  
 // --- Breakpoint-driven static class maps ------------------------------------- 
 const desktopFlexClass = computed(() => { 

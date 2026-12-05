@@ -9,6 +9,7 @@
             :style="{ ...zone.style, ...cssVarStyle }"
             role="region"
             :aria-label="loc.toast.region"
+            data-modo-overlay-ignore=""
             aria-live="polite"
         > 
             <TransitionGroup 

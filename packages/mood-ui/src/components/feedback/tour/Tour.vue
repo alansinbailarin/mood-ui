@@ -4,6 +4,7 @@
       <div
         v-if="engine.step.value"
         class="modo-tour"
+        data-modo-overlay-ignore=""
         :data-block="blockTarget ? 'true' : 'false'"
         data-tour-part="shade"
         @pointerdown="swallow"
@@ -27,6 +28,7 @@
       tabindex="-1"
       class="modo-tour__card"
       data-tour-part="card"
+      data-modo-overlay-ignore=""
     >
       <template v-if="engine.step.value">
         <slot name="card" v-bind="slotProps">

@@ -1,4 +1,5 @@
 import { ref, computed, onBeforeUnmount, watch, toValue, type Ref, type MaybeRefOrGetter } from 'vue'; 
+import { isEscapeFor, useOverlayLayer } from '../utils/overlayLayers';
  
 export type PopoverPlacement = 
     | 'bottom-start' | 'bottom-end' | 'bottom-center' 
@@ -113,6 +114,16 @@ export function usePopover(options: UsePopoverOptions = {}) {
         }
         return style;
     }); 
+
+    // The panel is teleported: it joins the layer stack so a dialog or another
+    // popover under it knows a press in it is not an outside press.
+    const layer = useOverlayLayer(() => isOpen.value, {
+        element: () => panelRef.value,
+        anchor: () => triggerRef.value,
+        takesPress: closeOnClickOutside,
+        takesEscape: closeOnEscape,
+        raised: true,
+    });
  
     function measure(): void {
         const trigger = triggerRef.value;
@@ -221,29 +232,29 @@ export function usePopover(options: UsePopoverOptions = {}) {
  
     function onDocumentPointerDown(e: PointerEvent) { 
         if (!isOpen.value || !closeOnClickOutside) return; 
-        const target = e.target as Element | null; 
-        if (!target) return; 
-        if (triggerRef.value?.contains(target)) return; 
-        if (panelRef.value?.contains(target)) return; 
-        // Click landed inside a *different* popover (e.g. a Select's 
-        // dropdown teleported to <body> from a child of our panel). 
-        // Treat any click on a `.modo-popover` ancestor as "inside" so 
-        // nested popovers don't close their parent. The parent will be 
-        // closed normally when the user clicks truly outside. 
-        if (typeof (target as Element).closest === 'function' && (target as Element).closest('.modo-popover')) { 
-            return; 
-        } 
-        close(); 
+        if (layer.isOutside(e)) close(); 
     } 
  
     function onDocumentKeyDown(e: KeyboardEvent) { 
-        if (!isOpen.value) return; 
-        if (closeOnEscape && e.key === 'Escape') { 
-            e.preventDefault(); 
-            close(); 
-            triggerRef.value?.focus?.(); 
-        } 
+        if (!isOpen.value || !closeOnEscape || !isEscapeFor(layer, e)) return; 
+        e.preventDefault(); 
+        // A dialog opened over the list holds the focus: leave it there.
+        const modal = document.activeElement?.closest('[aria-modal="true"]');
+        close(); 
+        if (!modal || modal.contains(triggerRef.value)) focusTrigger(); 
     } 
+
+    // Some triggers are a wrapper round the button (DropdownMenu): the focus
+    // goes to what can take it, so the next Escape reaches the overlay under.
+    function focusTrigger() {
+        const trigger = triggerRef.value;
+        if (!trigger) return;
+        const focusable = 'button, [href], input, select, textarea, [tabindex]';
+        const target = trigger.matches?.(focusable)
+            ? trigger
+            : trigger.querySelector?.<HTMLElement>(focusable) ?? trigger;
+        target.focus?.();
+    }
  
     function onScrollOrResize() { 
         if (isOpen.value) measure(); 
@@ -261,9 +272,9 @@ export function usePopover(options: UsePopoverOptions = {}) {
             // Scroll interno del panel — ignorar.
             return;
         }
-        // Scroll inside a nested popover (Select's option list teleported
-        // to <body>) should not close us either.
-        if (target instanceof Element && target.closest('.modo-popover')) {
+        // Scroll inside something floating above us (a Select's option list
+        // teleported to <body>) should not close us either.
+        if (layer.isAbove(target) || (target instanceof Element && target.closest('.modo-popover'))) {
             return;
         }
         // Reposition instead of closing when the caller opted out of scroll-close.

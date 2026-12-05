@@ -11,8 +11,8 @@ import {
   attachFocusTrap,
   attachSheetExpand,
   attachSheetPullDismiss,
-  isTopMorphLayer,
 } from '../../../utils/morph/morphHelpers'
+import { isEscapeFor, ownsWheel, useOverlayLayer } from '../../../utils/overlayLayers'
 import { useSheetContext } from './SheetContext'
 import { OVERLAY_SCOPE_KEY } from '../dialog/overlayScope'
 
@@ -45,6 +45,7 @@ provide(OVERLAY_SCOPE_KEY, {
 const panelRef = ref<HTMLDivElement | null>(null)
 const isVisible = computed(() => phase.value !== 'closed')
 const isActive = computed(() => phase.value === 'opening' || phase.value === 'open')
+const layer = useOverlayLayer(() => isActive.value, { element: () => panelRef.value })
 
 const ariaLabelledby = ref<string | undefined>(undefined)
 const ariaDescribedby = ref<string | undefined>(undefined)
@@ -123,7 +124,7 @@ watch(
 
     const stopTrap = attachFocusTrap(panel)
     const stopPull = dismissable
-      ? attachSheetPullDismiss(panel, () => setOpen(false))
+      ? attachSheetPullDismiss(panel, () => setOpen(false), (event) => ownsWheel(layer, panel, event))
       : () => {}
     const stopExpand = expandable ? attachSheetExpand(panel) : () => {}
 
@@ -146,19 +147,14 @@ watch(
     if (!active || !dismissable || !panel) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (!isTopMorphLayer(panel)) return
+      if (!isEscapeFor(layer, event)) return
       event.stopPropagation()
       event.preventDefault()
       setOpen(false)
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopMorphLayer(panel)) return
-      const target = event.target as Node | null
-      if (target && !panel.contains(target)) {
-        setOpen(false)
-      }
+      if (layer.isOutside(event)) setOpen(false)
     }
 
     document.addEventListener('keydown', onKeyDown)

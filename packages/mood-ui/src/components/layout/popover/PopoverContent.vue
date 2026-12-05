@@ -6,10 +6,10 @@ import { MENU_PRESET, runMorph } from '../../../utils/morph/morphEngine'
 import {
   adoptTriggerSurface,
   attachCloseScrub,
-  isTopMorphLayer,
   populateGhost,
   resolvePlacement,
 } from '../../../utils/morph/morphHelpers'
+import { isEscapeFor, ownsWheel, useOverlayLayer } from '../../../utils/overlayLayers'
 import { usePopoverContext } from './PopoverContext'
 
 defineOptions({
@@ -36,6 +36,10 @@ const ghostRef = ref<HTMLSpanElement | null>(null)
 
 const isVisible = computed(() => phase.value !== 'closed')
 const isActive = computed(() => phase.value === 'opening' || phase.value === 'open')
+const layer = useOverlayLayer(() => isActive.value, {
+  element: () => panelRef.value,
+  anchor: () => triggerEl.value,
+})
 
 function positionPanel() {
   const panel = panelRef.value
@@ -139,7 +143,9 @@ watch(
 
     const trigger = triggerEl.value
     if (!trigger) return
-    cleanupScrub = attachCloseScrub(panel, trigger, MENU_PRESET, () => setOpen(false))
+    cleanupScrub = attachCloseScrub(panel, trigger, MENU_PRESET, () => setOpen(false), (event) =>
+      ownsWheel(layer, panel, event),
+    )
   },
   { flush: 'post' },
 )
@@ -153,23 +159,14 @@ watch(
     if (!active || !dismissable || !panel) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (!isTopMorphLayer(panel)) return
+      if (!isEscapeFor(layer, event)) return
       event.stopPropagation()
       event.preventDefault()
       setOpen(false)
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopMorphLayer(panel)) return
-      const target = event.target as Node | null
-      if (
-        target &&
-        !panel.contains(target) &&
-        !(triggerEl.value && triggerEl.value.contains(target))
-      ) {
-        setOpen(false)
-      }
+      if (layer.isOutside(event)) setOpen(false)
     }
 
     document.addEventListener('keydown', onKeyDown)

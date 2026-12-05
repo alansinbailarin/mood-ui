@@ -44,7 +44,7 @@ const rootStyle = computed(() => [providerStyle.value, {
 </script>
 <template>
   <Teleport v-if="ready" to="body">
-    <div data-modo-liquid-toast-region="" role="region" :aria-label="ariaLabel ?? loc.liquidToast.region" :data-modo-theme="scopedTheme" :style="rootStyle">
+    <div data-modo-liquid-toast-region="" data-modo-overlay-ignore="" role="region" :aria-label="ariaLabel ?? loc.liquidToast.region" :data-modo-theme="scopedTheme" :style="rootStyle">
       <div aria-live="polite" aria-atomic="true" data-modo-announcer="">{{ !urgent ? announcement : '' }}</div>
       <div aria-live="assertive" aria-atomic="true" data-modo-announcer="">{{ urgent ? announcement : '' }}</div>
       <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">

@@ -4,7 +4,8 @@ import type { MorphSelectContentProps } from '../../../interfaces/forms/MorphSel
 import { useTeleportedModoTheme } from '../../../composables/useTeleportedModoTheme'
 import { useModoLocale } from '../../../composables/useModoConfig'
 import { MENU_PRESET, runMorph } from '../../../utils/morph/morphEngine'
-import { attachCloseScrub, isTopMorphLayer, resolvePlacement } from '../../../utils/morph/morphHelpers'
+import { attachCloseScrub, resolvePlacement } from '../../../utils/morph/morphHelpers'
+import { isEscapeFor, ownsWheel, useOverlayLayer } from '../../../utils/overlayLayers'
 import { CheckIcon } from '@heroicons/vue/24/outline'
 import RenderContent from '../../../utils/RenderContent'
 import { useMorphSelect } from './MorphSelectContext'
@@ -37,6 +38,7 @@ const filter = ref('')
 const shown = computed(() => options.value.filter(option => (option.textValue ?? String(option.label)).toLocaleLowerCase().includes(filter.value.toLocaleLowerCase())))
 const { scopedTheme, providerStyle } = useTeleportedModoTheme({ radius, size })
 const key = useMorphSelectKeyboard(panel, () => setOpen(false))
+const layer = useOverlayLayer(() => phase.value === 'opening' || phase.value === 'open', { element: () => panel.value, anchor: () => trigger.value })
 function position() {
   const p = panel.value, t = trigger.value
   if (!p || !t) return
@@ -67,12 +69,14 @@ watch(phase, async (current, previous, cleanup) => {
 }, { immediate: true })
 watch([() => phase.value === 'open', panel], ([active, el], _, cleanup) => {
   if (!active || !el || !trigger.value) return
-  const stop = attachCloseScrub(el, trigger.value, MENU_PRESET, () => setOpen(false))
+  const stop = attachCloseScrub(el, trigger.value, MENU_PRESET, () => setOpen(false), event => ownsWheel(layer, el, event))
   cleanup(stop)
 }, { flush: 'post' })
 watch(() => phase.value === 'opening' || phase.value === 'open', (active, _, cleanup) => {
   if (!active) return
-  function outside(event: PointerEvent) { const p = panel.value, target = event.target as Node; if (p && isTopMorphLayer(p) && !p.contains(target) && !trigger.value?.contains(target)) setOpen(false, false) }
+  function outside(event: PointerEvent) { if (layer.isOutside(event)) setOpen(false, false) }
+  // Escape with the focus outside the list (on the field, while it opens).
+  function escape(event: KeyboardEvent) { if (!isEscapeFor(layer, event)) return; event.preventDefault(); setOpen(false) }
   // While the search field has focus, a phone opens its keyboard: the
   // viewport resizes and the page scrolls the field into view. Those are not
   // the user leaving the select, so the panel follows instead of closing.
@@ -80,8 +84,8 @@ watch(() => phase.value === 'opening' || phase.value === 'open', (active, _, cle
   function scroll(event: Event) { if (panel.value?.contains(event.target as Node)) return; if (typing()) { position(); return } setOpen(false, false) }
   function resize() { if (typing()) { position(); return } setOpen(false) }
   const vv = window.visualViewport
-  document.addEventListener('pointerdown', outside); document.addEventListener('scroll', scroll, true); window.addEventListener('resize', resize); vv?.addEventListener('resize', resize)
-  cleanup(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', resize); vv?.removeEventListener('resize', resize) })
+  document.addEventListener('pointerdown', outside); document.addEventListener('keydown', escape); document.addEventListener('scroll', scroll, true); window.addEventListener('resize', resize); vv?.addEventListener('resize', resize)
+  cleanup(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); document.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', resize); vv?.removeEventListener('resize', resize) })
 })
 watch([filter, () => props.side, () => props.align, () => options.value.length], () => nextTick(position))
 onBeforeUnmount(() => panel.value?.getAnimations?.().forEach(animation => animation.cancel()))

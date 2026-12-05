@@ -11,10 +11,10 @@ import {
   adoptTriggerSurface,
   attachCloseScrub,
   attachFocusTrap,
-  isTopMorphLayer,
   populateGhost,
   resolveDialogPosition,
 } from '../../../utils/morph/morphHelpers'
+import { isEscapeFor, ownsWheel, useOverlayLayer } from '../../../utils/overlayLayers'
 import { useDialogContext } from './DialogContext'
 import { COLOR_TOKEN_BY_COLOR, OVERLAY_SCOPE_KEY } from './overlayScope'
 
@@ -53,6 +53,7 @@ const ghostRef = ref<HTMLSpanElement | null>(null)
 
 const isVisible = computed(() => phase.value !== 'closed')
 const isActive = computed(() => phase.value === 'opening' || phase.value === 'open')
+const layer = useOverlayLayer(() => isActive.value, { element: () => panelRef.value })
 const effectiveDismissable = computed(() =>
   props.dismissable !== undefined ? props.dismissable : !props.alert,
 )
@@ -196,7 +197,9 @@ watch(
     const trigger = triggerEl.value
     const stopScrub =
       dismissable && trigger
-        ? attachCloseScrub(panel, trigger, currentPreset, () => setOpen(false))
+        ? attachCloseScrub(panel, trigger, currentPreset, () => setOpen(false), (event) =>
+            ownsWheel(layer, panel, event),
+          )
         : () => {}
 
     cleanupOpenListeners = () => {
@@ -217,19 +220,14 @@ watch(
     if (!active || !dismissable || !panel) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (!isTopMorphLayer(panel)) return
+      if (!isEscapeFor(layer, event)) return
       event.stopPropagation()
       event.preventDefault()
       setOpen(false)
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopMorphLayer(panel)) return
-      const target = event.target as Node | null
-      if (target && !panel.contains(target)) {
-        setOpen(false)
-      }
+      if (layer.isOutside(event)) setOpen(false)
     }
 
     document.addEventListener('keydown', onKeyDown)

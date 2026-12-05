@@ -10,6 +10,7 @@
                 ]" 
                 :style="overlayStyle" 
                 :data-modo-theme="scopedTheme || undefined" 
+                @pointerdown="onOverlayPointerDown" 
                 @mousedown="onOverlayMouseDown" 
                 @click="onOverlayClick" 
             > 
@@ -148,6 +149,7 @@ import {
 } from '../../composables/useModoConfig'; 
 import { resolveColorMode } from '../../composables/useColorMode';
 import { lockBodyScroll, unlockBodyScroll } from '../../composables/useBodyScrollLock';
+import { isEscapeFor, useOverlayLayer } from '../../utils/overlayLayers';
 import { palettesToCssVars, semanticTokensFromPalettes } from '../../config/palettes';
 import { hexToOklchString, pickForegroundOklch } from '../../config/colorPrimitives';
 import { surfacesToCssVars } from '../../config/surfaces'; 
@@ -185,6 +187,7 @@ const descriptionId = computed(() => `modo-modal-${autoId}-desc`);
 const overlayRef = ref<HTMLElement | null>(null); 
 const panelRef = ref<HTMLElement | null>(null); 
 const contentRef = ref<HTMLElement | null>(null); 
+const layer = useOverlayLayer(() => props.modelValue, { element: () => overlayRef.value }); 
  
 const resolvedColor = useResolvedColor(() => props.color as ModoColor | undefined); 
 const resolvedRadius = useResolvedRadius(() => props.radius as ModoRadius | undefined); 
@@ -217,8 +220,22 @@ function close() {
  
 /* ---------- Click outside ---------- */ 
 let mouseDownOnOverlay = false; 
+// A select or calendar open above takes the press for itself. Read on
+// `pointerdown`: it has already closed by the time `click` arrives.
+let pressTakenAbove = false;
+function onOverlayPointerDown(e: PointerEvent) {
+    pressTakenAbove = !layer.isTop(e);
+}
+// The list that is closing may hold the focus: it stays in the panel, so the
+// next Escape still reaches it.
+function keepFocus(e: MouseEvent) {
+    e.preventDefault();
+    if (!panelRef.value?.contains(document.activeElement)) panelRef.value?.focus();
+}
 function onOverlayMouseDown(e: MouseEvent) { 
-    mouseDownOnOverlay = e.target === overlayRef.value; 
+    mouseDownOnOverlay = e.target === overlayRef.value && !pressTakenAbove; 
+    if (pressTakenAbove) keepFocus(e);
+    pressTakenAbove = false;
 } 
 function onOverlayClick(e: MouseEvent) { 
     if (!props.closeOnOverlay) return; 
@@ -229,7 +246,8 @@ function onOverlayClick(e: MouseEvent) {
  
 /* ---------- Keydown (Escape + focus trap) ---------- */ 
 function onPanelKeydown(e: KeyboardEvent) { 
-    if (props.closeOnEscape && e.key === 'Escape') { 
+    if (e.key === 'Escape' && props.closeOnEscape) { 
+        if (!isEscapeFor(layer, e)) return;
         e.preventDefault(); 
         close(); 
         return; 
