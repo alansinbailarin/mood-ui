@@ -137,7 +137,7 @@
 </template> 
  
 <script setup lang="ts"> 
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'; 
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'; 
 import { gsap } from 'gsap'; 
 import Typography from '../data-display/Typography.vue'; 
 import type { Drawer } from '../../interfaces/feedback/Drawer.interface'; 
@@ -225,8 +225,8 @@ let pressTakenAbove = false;
 function onOverlayPointerDown(e: PointerEvent) {
     pressTakenAbove = !layer.isTop(e);
 }
-// The list that is closing may hold the focus: it stays in the panel, so the
-// next Escape still reaches it.
+// The list that is closing may hold the focus: it stays in the panel, where
+// Tab is trapped.
 function keepFocus(e: MouseEvent) {
     e.preventDefault();
     if (!panelRef.value?.contains(document.activeElement)) panelRef.value?.focus();
@@ -243,14 +243,22 @@ function onOverlayClick(e: MouseEvent) {
     close(); 
 } 
  
-/* ---------- Keydown (Escape + focus trap) ---------- */ 
-function onPanelKeydown(e: KeyboardEvent) { 
-    if (e.key === 'Escape' && props.closeOnEscape) { 
-        if (!isEscapeFor(layer, e)) return;
-        e.preventDefault(); 
-        close(); 
-        return; 
-    } 
+/* ---------- Keydown (Escape + focus trap) ---------- */
+function onEscapeKeydown(e: KeyboardEvent) {
+    if (!props.closeOnEscape || !isEscapeFor(layer, e)) return;
+    e.preventDefault();
+    close();
+}
+// The focus can leave the panel (a Combobox blurs its field on a pick), so
+// Escape is heard on `document` too. Keys from inside the panel are its own.
+function onDocumentKeydown(e: KeyboardEvent) {
+    if (!panelRef.value?.contains(e.target as Node)) onEscapeKeydown(e);
+}
+onMounted(() => document.addEventListener('keydown', onDocumentKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', onDocumentKeydown));
+
+function onPanelKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') return onEscapeKeydown(e);
     if (e.key === 'Tab' && panelRef.value) { 
         const focusables = getFocusable(panelRef.value); 
         if (focusables.length === 0) { 
