@@ -38,6 +38,7 @@
                     tabindex="-1" 
                     @click.stop 
                     @keydown="onPanelKeydown" 
+                    @focusin="onPanelFocusin" 
                 > 
                     <!-- Inner border layer --> 
                     <span 
@@ -149,7 +150,7 @@ import {
 } from '../../composables/useModoConfig'; 
 import { resolveColorMode } from '../../composables/useColorMode';
 import { lockBodyScroll, unlockBodyScroll } from '../../composables/useBodyScrollLock';
-import { isEscapeFor, useOverlayLayer } from '../../utils/overlayLayers';
+import { isEscapeFor, trapStrayTab, useOverlayLayer } from '../../utils/overlayLayers';
 import { palettesToCssVars, semanticTokensFromPalettes } from '../../config/palettes';
 import { hexToOklchString, pickForegroundOklch } from '../../config/colorPrimitives';
 import { surfacesToCssVars } from '../../config/surfaces'; 
@@ -251,9 +252,16 @@ function onEscapeKeydown(e: KeyboardEvent) {
     close();
 }
 // The focus can leave the panel (a Combobox blurs its field on a pick), so
-// Escape is heard on `document` too. Keys from inside the panel are its own.
+// Escape and Tab are heard on `document` too. Keys from inside are the panel's.
+let lastFocused: HTMLElement | null = null;
+function onPanelFocusin(e: FocusEvent) {
+    lastFocused = e.target as HTMLElement;
+}
 function onDocumentKeydown(e: KeyboardEvent) {
-    if (!panelRef.value?.contains(e.target as Node)) onEscapeKeydown(e);
+    const panel = panelRef.value;
+    if (!panel || panel.contains(e.target as Node)) return;
+    if (e.key !== 'Tab') return onEscapeKeydown(e);
+    trapStrayTab(layer, e, panel, getFocusable(panel), lastFocused);
 }
 onMounted(() => document.addEventListener('keydown', onDocumentKeydown));
 onBeforeUnmount(() => document.removeEventListener('keydown', onDocumentKeydown));
@@ -269,7 +277,7 @@ function onPanelKeydown(e: KeyboardEvent) {
         const first = focusables[0]; 
         const last = focusables[focusables.length - 1]; 
         const active = document.activeElement as HTMLElement | null; 
-        if (e.shiftKey && active === first) { 
+        if (e.shiftKey && (active === first || active === panelRef.value)) { 
             e.preventDefault(); 
             last.focus(); 
         } else if (!e.shiftKey && active === last) { 

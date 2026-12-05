@@ -197,3 +197,27 @@ export function ownsWheel(layer: OverlayLayer, panel: Element, event: Event): bo
 export function isEscapeFor(layer: OverlayLayer, event: KeyboardEvent): boolean {
   return event.key === "Escape" && !event.defaultPrevented && layer.isTop(event);
 }
+
+/**
+ * For a layer that traps Tab: brings back one pressed outside its panel. `items`
+ * are the panel's focusables and `from` the last thing focused in it, where the
+ * Tab carries on. Left alone: a Tab in something floating above the layer.
+ */
+export function trapStrayTab(
+  layer: OverlayLayer,
+  event: KeyboardEvent,
+  panel: HTMLElement,
+  items: HTMLElement[],
+  from: HTMLElement | null,
+): void {
+  if (event.defaultPrevented || !layer.isTop(event) || layer.isAbove(event.target)) return;
+  event.preventDefault();
+  const back = event.shiftKey;
+  const stops = items.filter((item) => item.getAttribute("tabindex") !== "-1");
+  if (back) stops.reverse();
+  const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+  const next = from && panel.contains(from)
+    ? stops.find((stop) => from.compareDocumentPosition(stop) & side)
+    : undefined;
+  (next ?? stops[0] ?? panel).focus();
+}
