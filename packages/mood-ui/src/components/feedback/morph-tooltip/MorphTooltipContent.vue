@@ -5,13 +5,15 @@ import type { ModoColor, ModoRadius } from '../../../config/ModoConfig'
 import { useResolvedColor } from '../../../composables/useModoConfig'
 import { useTeleportedModoTheme } from '../../../composables/useTeleportedModoTheme'
 import { prefersReducedMotion } from '../../../utils/morph/morphEngine'
-import { TOOLTIP_ARROW_SIZE, tooltipArrowCross, tooltipArrowInset } from '../../../utils/tooltipArrow'
+import { tooltipArrowClip, TOOLTIP_ARROW_SIZE, tooltipArrowCross, tooltipArrowInset, tooltipArrowSink, tooltipCornerPx } from '../../../utils/tooltipArrow'
 import { useMorphTooltip } from './MorphTooltipContext'
 import { resolveTooltipPosition, type TooltipSide } from './tooltipPlacement'
 import './morph-tooltip.css'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<MorphTooltipContentProps>(), {
-  side: 'top', align: 'auto', offset: 8, arrow: false, color: 'default', maxWidth: undefined,
+  anchor: undefined, side: 'top', align: 'auto', offset: 8, arrow: false, color: 'default', maxWidth: undefined,
 })
 const { id, phase, trigger, disabled, hide } = useMorphTooltip()
 const panel = ref<HTMLElement | null>(null)
@@ -69,21 +71,49 @@ const SEED_RADIUS_VALUE: Record<ModoRadius, string> = {
 }
 
 /* ---------- Positioning ---------- */
-const pos = ref<{ left: number; top: number; side: TooltipSide; cross: number } | null>(null)
+const pos = ref<{ left: number; top: number; side: TooltipSide; cross: number; sink: number; clip: string } | null>(null)
+/** The panel's height while its content runs past one line, 0 for one line. */
+const tall = ref(0)
+function measureTall(el: HTMLElement, height: number) {
+  const style = getComputedStyle(el)
+  const line = Number.parseFloat(style.lineHeight) || (Number.parseFloat(style.fontSize) || 12) * 1.35
+  const content = height - (Number.parseFloat(style.paddingTop) || 0) - (Number.parseFloat(style.paddingBottom) || 0)
+  tall.value = content > line * 1.6 ? height : 0
+}
+/** A capsule is for one line: taller content would run into the curves. */
+const restRadius = computed(() => {
+  const value = props.radius === undefined && resolvedRadius.value === 'medium' ? '1rem' : RADIUS_VALUE[resolvedRadius.value]
+  return tall.value && value === '9999px' ? '1rem' : value
+})
+/** Past one line the streak starts from a capsule its own size: from 9999px it would look round until it snapped. */
+const seedRadius = computed(() => {
+  const value = SEED_RADIUS_VALUE[resolvedRadius.value]
+  return tall.value && value === '9999px' ? `${Math.round(tall.value / 2)}px` : value
+})
+/** The resting corner in px, for the arrow. */
+function cornerPx(width: number, height: number): number {
+  const value = restRadius.value
+  const px = value === '9999px' ? Number.POSITIVE_INFINITY : value === '1rem' ? 16 : tooltipCornerPx(resolvedRadius.value)
+  return Math.min(px, width / 2, height / 2)
+}
 function position() {
-  const el = panel.value, t = trigger.value
-  if (!el || !t) return
-  const rect = t.getBoundingClientRect()
+  const el = panel.value, t = trigger.value, at = props.anchor
+  if (!el || (!t && !at)) return
+  const rect = at ? { left: at.x, top: at.y, width: 0, height: 0 } : t!.getBoundingClientRect()
   const width = el.offsetWidth, height = el.offsetHeight
+  measureTall(el, height)
   const p = resolveTooltipPosition(rect, { width, height }, { width: innerWidth, height: innerHeight }, props.side, props.align, props.offset)
   const vertical = p.side === 'top' || p.side === 'bottom'
   const edge = vertical ? width : height
+  const radius = cornerPx(width, height)
   const cross = tooltipArrowCross(
     vertical ? rect.left + rect.width / 2 - p.left : rect.top + rect.height / 2 - p.top,
     edge,
-    tooltipArrowInset(resolvedRadius.value, edge),
+    // A capsule has no straight edge to slide along; capped corners do.
+    tooltipArrowInset(tall.value && resolvedRadius.value === 'full' ? 'large' : resolvedRadius.value, edge),
   )
-  pos.value = { ...p, cross }
+  const sink = tooltipArrowSink(cross, edge, radius)
+  pos.value = { ...p, cross, sink, clip: tooltipArrowClip(p.side, cross, edge, radius, sink) }
 }
 
 const panelStyle = computed<Record<string, string | undefined>>(() => {
@@ -100,20 +130,21 @@ const panelStyle = computed<Record<string, string | undefined>>(() => {
     top: p ? `${p.top}px` : '0px',
     maxWidth: props.maxWidth === undefined ? undefined : `${props.maxWidth}px`,
     transformOrigin: origin,
-    '--modo-morph-tooltip-radius': props.radius === undefined && resolvedRadius.value === 'medium' ? '1rem' : RADIUS_VALUE[resolvedRadius.value],
-    '--modo-morph-tooltip-seed-radius': SEED_RADIUS_VALUE[resolvedRadius.value],
+    '--modo-morph-tooltip-radius': restRadius.value,
+    '--modo-morph-tooltip-seed-radius': seedRadius.value,
   }
 })
 const arrowStyle = computed(() => {
   const p = pos.value
   if (!p) return {}
   const cross = `${p.cross - TOOLTIP_ARROW_SIZE / 2}px`
-  const out = `-${TOOLTIP_ARROW_SIZE / 2}px`
+  const out = `${p.sink - TOOLTIP_ARROW_SIZE / 2}px`
+  const clipPath = p.clip
   switch (p.side) {
-    case 'top': return { left: cross, bottom: out }
-    case 'bottom': return { left: cross, top: out }
-    case 'left': return { top: cross, right: out }
-    default: return { top: cross, left: out }
+    case 'top': return { left: cross, bottom: out, clipPath }
+    case 'bottom': return { left: cross, top: out, clipPath }
+    case 'left': return { top: cross, right: out, clipPath }
+    default: return { top: cross, left: out, clipPath }
   }
 })
 // Only the two outward faces of the rotated square get a border (inverted only).
@@ -150,6 +181,8 @@ watch(phase, async (value, _, cleanup) => {
   }
 }, { immediate: true })
 watch([() => props.side, () => props.align, () => props.offset], reposition, { flush: 'post' })
+// A point that moves takes the tooltip along, once the new content is in place.
+watch(() => props.anchor && `${props.anchor.x},${props.anchor.y}`, reposition, { flush: 'post' })
 watch(() => phase.value !== 'closed', (visible, _, cleanup) => {
   if (!visible || typeof document === 'undefined') return
   // Follow the trigger on scroll/resize (like the native Tooltip) instead of closing.
@@ -184,6 +217,8 @@ onBeforeUnmount(() => { clearTimeout(fallback) })
       ref="panel"
       role="tooltip"
       data-modo-morph-tooltip=""
+      :data-modo-anchored="anchor ? '' : undefined"
+      v-bind="$attrs"
       :data-modo-phase="phase"
       :data-modo-color="colorKey"
       :data-modo-size="resolvedSize"

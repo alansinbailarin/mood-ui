@@ -3,6 +3,8 @@ import {
   TOOLTIP_ARROW_SIZE,
   tooltipArrowCross,
   tooltipArrowInset,
+  tooltipArrowSink,
+  tooltipArrowClip,
 } from "../../src/utils/tooltipArrow";
 
 describe("tooltipArrowInset", () => {
@@ -56,6 +58,64 @@ describe("tooltipArrowCross", () => {
         expect(cross - half).toBeGreaterThanOrEqual(0);
         expect(cross + half).toBeLessThanOrEqual(panelSize);
       }
+    }
+  });
+});
+
+describe("tooltipArrowSink", () => {
+  const half = (TOOLTIP_ARROW_SIZE * Math.SQRT2) / 2;
+  /** How far inside the straight line of the edge the rounded outline runs at `x`. */
+  const curve = (x: number, edge: number, radius: number) => {
+    const into = radius - Math.min(x, edge - x);
+    return into > 0 ? radius - Math.sqrt(radius ** 2 - into ** 2) : 0;
+  };
+
+  it("leaves the arrow on a straight stretch of edge where it was", () => {
+    expect(tooltipArrowSink(60, 120, 8)).toBe(0);
+  });
+
+  it("pushes it in until the ends of its base are on the outline, however small the pill", () => {
+    for (const edge of [22, 26, 30, 44]) {
+      const radius = edge / 2;
+      const sink = tooltipArrowSink(edge / 2, edge, radius);
+      expect(sink, `edge ${edge}`).toBeGreaterThan(0);
+      // The side corners of the diamond are no longer past the panel.
+      expect(sink + 0.001).toBeGreaterThanOrEqual(curve(edge / 2 + half, edge, radius));
+    }
+  });
+
+  it("never sinks it so far that no tip shows", () => {
+    expect(tooltipArrowSink(5, 12, 60)).toBeLessThanOrEqual(half - 2);
+  });
+});
+
+describe("tooltipArrowClip", () => {
+  const half = (TOOLTIP_ARROW_SIZE * Math.SQRT2) / 2;
+  const curve = (x: number, edge: number, radius: number) => {
+    const into = radius - Math.max(0, Math.min(x, edge - x));
+    return into > 0 ? radius - Math.sqrt(Math.max(0, radius ** 2 - into ** 2)) : 0;
+  };
+  /** The polygon back on screen: `along` the edge from the arrow's centre, `out` past the straight edge. */
+  const onScreen = (clip: string, side: "top" | "bottom" | "left" | "right", sink: number) =>
+    clip.slice("polygon(".length, -1).split(", ").map((point) => {
+      const [x, y] = point.split(" ").map((part) => ((Number.parseFloat(part) - 50) / 100) * TOOLTIP_ARROW_SIZE) as [number, number];
+      const dx = (x - y) / Math.SQRT2;
+      const dy = (x + y) / Math.SQRT2;
+      const away = side === "top" ? dy : side === "bottom" ? -dy : side === "left" ? dx : -dx;
+      return { along: side === "top" || side === "bottom" ? dx : dy, out: away - sink };
+    });
+
+  it.each(["top", "bottom", "left", "right"] as const)("paints no more than a pixel inside the panel's outline (%s)", (side) => {
+    for (const [edge, radius] of [[22, 11], [30, 15], [120, 8], [120, 60]] as const) {
+      const cross = edge / 2;
+      const sink = tooltipArrowSink(cross, edge, radius);
+      const points = onScreen(tooltipArrowClip(side, cross, edge, radius, sink), side, sink);
+      for (const point of points) {
+        expect(point.out, `edge ${edge} along ${point.along.toFixed(1)}`).toBeGreaterThanOrEqual(-curve(cross + point.along, edge, radius) - 1.1);
+        expect(Math.abs(point.along)).toBeLessThanOrEqual(half + 0.1);
+      }
+      // The tip is still there.
+      expect(Math.max(...points.map((point) => point.out))).toBeCloseTo(half - sink, 0);
     }
   });
 });

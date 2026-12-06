@@ -1,0 +1,5 @@
+/* Rows of data need more air than a one-word hint. */
+[data-modo-morph-tooltip].modo-chart-tooltip {
+  padding: 0.5rem 0.75rem;
+  line-height: 1.35;
+}

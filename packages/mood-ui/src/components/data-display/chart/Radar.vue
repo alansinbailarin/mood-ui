@@ -89,18 +89,16 @@
                 />
             </svg>
 
-            <Tooltip :open="hover && hoverIndex >= 0" :anchor="anchor" placement="top" :offset="12" size="small">
-                <template #content>
+            <ChartTooltip :open="hover && hoverIndex >= 0" :anchor="anchor" :offset="12">
                     <div class="min-w-[7rem]">
-                        <div class="mb-1 font-medium">{{ categories[hoverIndex] }}</div>
+                        <div class="mb-1 font-medium">{{ categories[tipIndex] }}</div>
                         <div v-for="(s, si) in polygons" :key="'tt' + si" class="flex items-center gap-2 leading-tight">
                             <span class="inline-block rounded-full shrink-0" :style="{ width: '8px', height: '8px', background: s.color }" />
                             <span class="opacity-70">{{ s.name }}</span>
-                            <span class="font-semibold tabular-nums ml-auto pl-3">{{ fmtVal(s.values[hoverIndex]) }}</span>
+                            <span class="font-semibold tabular-nums ml-auto pl-3">{{ fmtVal(s.values[tipIndex]) }}</span>
                         </div>
                     </div>
-                </template>
-            </Tooltip>
+            </ChartTooltip>
         </div>
 
         <!-- Legend -->
@@ -116,8 +114,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
-import Tooltip from '../../feedback/Tooltip.vue';
-import { normalize, extent, niceTicks, compact } from './useChart';
+import ChartTooltip from './ChartTooltip.vue';
+import { normalize, extent, niceTicks, compact, useHeld } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'radar',
@@ -212,6 +210,7 @@ const polygons = computed(() =>
 
 /* ---------- hover (nearest axis by angle) ---------- */
 const hoverIndex = ref(-1);
+const tipIndex = useHeld(hoverIndex);
 const anchor = ref({ x: 0, y: 0 });
 let raf = 0; let pe: PointerEvent | null = null;
 function onMove(e: PointerEvent) {

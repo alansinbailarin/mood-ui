@@ -80,9 +80,12 @@ import {
 } from "../../config/colorPrimitives";
 import { surfacesToCssVars } from "../../config/surfaces";
 import {
+  tooltipArrowClip,
   TOOLTIP_ARROW_SIZE,
   tooltipArrowCross,
   tooltipArrowInset,
+  tooltipArrowSink,
+  tooltipCornerPx,
 } from "../../utils/tooltipArrow";
 import type { ModoColor, ModoRadius } from "../../config/ModoConfig";
 
@@ -228,6 +231,9 @@ interface Pos {
   left: number;
   placement: TooltipPlacement;
   arrowCross?: number;
+  /** How far the arrow goes into a curved edge, and the cut that leaves its tip. */
+  arrowSink?: number;
+  arrowClip?: string;
 }
 const position = ref<Pos>({ top: 0, left: 0, placement: props.placement });
 
@@ -301,7 +307,11 @@ function measure() {
     tooltipArrowInset(resolvedRadius.value, edgeSize),
   );
 
-  position.value = { top, left, placement, arrowCross };
+  const corner = Math.min(tooltipCornerPx(resolvedRadius.value), panelW / 2, panelH / 2);
+  const arrowSink = tooltipArrowSink(arrowCross, edgeSize, corner);
+  const arrowClip = tooltipArrowClip(axis2, arrowCross, edgeSize, corner, arrowSink);
+
+  position.value = { top, left, placement, arrowCross, arrowSink, arrowClip };
 }
 
 const panelStyle = computed(() => {
@@ -367,22 +377,22 @@ function transformOriginFromPlacement(pl: TooltipPlacement): string {
 }
 
 const arrowStyle = computed(() => {
-  const { arrowCross, placement } = position.value;
+  const { arrowCross, arrowSink = 0, arrowClip: clipPath, placement } = position.value;
   if (arrowCross === undefined) return {};
   const axis = placement.split("-")[0];
   // `arrowCross` is where the arrow's centre goes; `left`/`top` place its
   // leading edge, hence the half-size shift.
   const cross = `${arrowCross - TOOLTIP_ARROW_SIZE / 2}px`;
-  const out = `-${TOOLTIP_ARROW_SIZE / 2}px`;
+  const out = `${arrowSink - TOOLTIP_ARROW_SIZE / 2}px`;
   switch (axis) {
     case "top": // panel above trigger → arrow on panel bottom
-      return { left: cross, bottom: out };
+      return { left: cross, bottom: out, clipPath };
     case "bottom": // panel below trigger → arrow on panel top
-      return { left: cross, top: out };
+      return { left: cross, top: out, clipPath };
     case "left": // panel left of trigger → arrow on panel right
-      return { top: cross, right: out };
+      return { top: cross, right: out, clipPath };
     case "right": // panel right of trigger → arrow on panel left
-      return { top: cross, left: out };
+      return { top: cross, left: out, clipPath };
   }
   return {};
 });

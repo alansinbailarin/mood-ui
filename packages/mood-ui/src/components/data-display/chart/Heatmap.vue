@@ -73,15 +73,13 @@
                 </template>
             </svg>
 
-            <Tooltip :open="hover && hoverR >= 0" :anchor="anchor" placement="top" :offset="12" size="small">
-                <template #content>
+            <ChartTooltip :open="hover && hoverR >= 0" :anchor="anchor" :offset="12">
                     <div class="flex items-center gap-2 leading-tight">
                         <span class="inline-block rounded-[3px] shrink-0" :style="{ width: '9px', height: '9px', background: hoverFill }" />
-                        <span class="opacity-70">{{ yLabels[hoverR] }} · {{ xLabels[hoverC] }}</span>
+                        <span class="opacity-70">{{ yLabels[tipR] }} · {{ xLabels[tipC] }}</span>
                         <span class="font-semibold tabular-nums ml-auto pl-3">{{ fmtVal(hoverVal) }}</span>
                     </div>
-                </template>
-            </Tooltip>
+            </ChartTooltip>
         </div>
 
         <!-- sequential scale legend -->
@@ -96,8 +94,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
-import Tooltip from '../../feedback/Tooltip.vue';
-import { resolveColor, compact } from './useChart';
+import ChartTooltip from './ChartTooltip.vue';
+import { resolveColor, compact, useHeld } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'heatmap',
@@ -204,6 +202,8 @@ function cellY(r: number): number { return padT + r * cellH.value; }
 /* ---------- hover ---------- */
 const hoverR = ref(-1);
 const hoverC = ref(-1);
+const tipR = useHeld(hoverR);
+const tipC = useHeld(hoverC);
 const anchor = ref({ x: 0, y: 0 });
 let raf = 0; let pe: PointerEvent | null = null;
 function onMove(e: PointerEvent) {
@@ -226,7 +226,7 @@ function onMove(e: PointerEvent) {
 function onLeave() { if (raf) { cancelAnimationFrame(raf); raf = 0; } hoverR.value = -1; hoverC.value = -1; }
 onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf); });
 
-const hoverVal = computed(() => (hoverR.value >= 0 ? matrix.value[hoverR.value]?.[hoverC.value] ?? null : null));
+const hoverVal = computed(() => matrix.value[tipR.value]?.[tipC.value] ?? null);
 const hoverFill = computed(() => fillFor(hoverVal.value));
 function isHover(r: number, c: number): boolean { return hoverR.value === r && hoverC.value === c; }
 

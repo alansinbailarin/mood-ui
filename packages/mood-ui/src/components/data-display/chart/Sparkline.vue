@@ -45,20 +45,18 @@
             </g>
         </svg>
 
-        <Tooltip :open="hover && hoverIndex >= 0" :anchor="anchor" placement="top" :offset="10" size="small">
-            <template #content>
+        <ChartTooltip :open="hover && hoverIndex >= 0" :anchor="anchor" :offset="10">
                 <div class="font-semibold tabular-nums leading-tight">{{ hoverValueText }}</div>
                 <div v-if="hoverLabelText" class="text-[11px] opacity-70 leading-tight">{{ hoverLabelText }}</div>
-            </template>
-        </Tooltip>
+        </ChartTooltip>
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
-import Tooltip from '../../feedback/Tooltip.vue';
-import { resolveColor } from './useChart';
+import ChartTooltip from './ChartTooltip.vue';
+import { resolveColor, useHeld } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'sparkline',
@@ -138,20 +136,21 @@ const areaPath = computed(() => {
 
 /* ---------- Hover / tooltip ---------- */
 const hoverIndex = ref(-1);
+const tipIndex = useHeld(hoverIndex);
 const anchor = ref({ x: 0, y: 0 });
 let raf = 0;
 let pendingX = 0;
 
 const hoverPt = computed(() => (hoverIndex.value >= 0 ? points.value[hoverIndex.value] ?? null : null));
 const hoverValueText = computed(() => {
-    const i = hoverIndex.value;
-    if (i < 0) return '';
+    const i = tipIndex.value;
     const v = data.value[i];
+    if (v === undefined) return '';
     return props.valueFormat ? props.valueFormat(v, i) : String(v);
 });
 const hoverLabelText = computed(() => {
-    const i = hoverIndex.value;
-    if (i < 0 || !props.labels) return '';
+    const i = tipIndex.value;
+    if (!props.labels) return '';
     return String(props.labels[i] ?? '');
 });
 

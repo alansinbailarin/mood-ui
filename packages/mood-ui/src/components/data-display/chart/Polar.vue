@@ -59,17 +59,15 @@
                 </template>
             </svg>
 
-            <Tooltip :open="hover && hoverIndex >= 0 && isPie" :anchor="anchor" placement="top" :offset="10" size="small">
-                <template #content>
+            <ChartTooltip :open="hover && hoverIndex >= 0 && isPie" :anchor="anchor" :offset="10">
                     <div class="flex items-center gap-2 leading-tight">
-                        <span class="inline-block rounded-full shrink-0" :style="{ width: '8px', height: '8px', background: slices[hoverIndex]?.color }" />
-                        <span class="opacity-70">{{ slices[hoverIndex]?.label }}</span>
+                        <span class="inline-block rounded-full shrink-0" :style="{ width: '8px', height: '8px', background: slices[tipIndex]?.color }" />
+                        <span class="opacity-70">{{ slices[tipIndex]?.label }}</span>
                         <span class="font-semibold tabular-nums ml-auto pl-3">
-                            {{ fmtVal(slices[hoverIndex]?.value ?? 0) }} · {{ Math.round((slices[hoverIndex]?.value ?? 0) / (total || 1) * 100) }}%
+                            {{ fmtVal(slices[tipIndex]?.value ?? 0) }} · {{ Math.round((slices[tipIndex]?.value ?? 0) / (total || 1) * 100) }}%
                         </span>
                     </div>
-                </template>
-            </Tooltip>
+            </ChartTooltip>
         </div>
 
         <!-- Legend -->
@@ -85,8 +83,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
-import Tooltip from '../../feedback/Tooltip.vue';
-import { resolveColor, compact, arcPath } from './useChart';
+import ChartTooltip from './ChartTooltip.vue';
+import { resolveColor, compact, arcPath, useHeld } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'donut',
@@ -178,6 +176,7 @@ const rings = computed(() => {
 
 /* ---------- hover ---------- */
 const hoverIndex = ref(-1);
+const tipIndex = useHeld(hoverIndex);
 const anchor = ref({ x: 0, y: 0 });
 let raf = 0; let pe: PointerEvent | null = null;
 function onMove(e: PointerEvent) {

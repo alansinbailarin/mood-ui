@@ -174,7 +174,10 @@
               "Cambio: si tu código llama preventDefault en Escape, el overlay ahora se queda abierto, igual que cuando Escape solo limpia un SearchInput. Si agregaste un parche que detiene los eventos de puntero en estos paneles, ya lo puedes quitar.",
               "Corregido: la tarjeta del Tour ya no salta entre pasos ni al cerrarse, y el fondo conserva el desenfoque mientras se va.",
               "Nuevo: la tarjeta del Tour nace del botón que lo abrió, se estira entre pasos y se pliega de vuelta. El viaje entre pasos pasa de 280 a 420 ms.",
-              "Cambio: las animaciones morph de Dialog, Popover, Menu, MorphSelect, MorphTooltip y LiquidToast ya no se frenan a medio camino. Al abrir, las esquinas cambian poco a poco, la cara del botón sale con la pieza y el contenido entra detrás."
+              "Cambio: las animaciones morph de Dialog, Popover, Menu, MorphSelect, MorphTooltip y LiquidToast ya no se frenan a medio camino. Al abrir, las esquinas cambian poco a poco, la cara del botón sale con la pieza y el contenido entra detrás.",
+              "Cambio: los tooltips de las gráficas ahora son morph, sin flecha y con más espacio, y siguen el punto sin volver a nacer.",
+              "Nuevo: MorphTooltipContent acepta anchor para apuntar a un punto de la pantalla.",
+              "Corregido: la flecha de Tooltip y MorphTooltip ya no enseña sus esquinas en tooltips pequeños. Un MorphTooltip con flecha ahora es sólido como el nativo, y con radius full uno de varias líneas limita sus esquinas."
             ]
           },
           "v0.15.0": {

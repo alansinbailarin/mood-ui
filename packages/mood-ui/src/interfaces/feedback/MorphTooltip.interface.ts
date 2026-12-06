@@ -28,6 +28,13 @@ export interface MorphTooltipTriggerProps {
 }
 
 export interface MorphTooltipContentProps {
+  /**
+   * Virtual anchor: a viewport point `{ x, y }` (client coordinates) to point at
+   * instead of the trigger, as the native `Tooltip` takes it. Pair it with a
+   * controlled `open`; the trigger part can then be left out. The tooltip follows
+   * the point as it moves.
+   */
+  anchor?: { x: number; y: number } | null
   /** Preferred side; flips when it does not fit. @default 'top' */
   side?: MorphTooltipSide
   /** Alignment along the side. @default 'auto' (centered) */

@@ -102,3 +102,16 @@ describe("LiquidToast corners", () => {
     expect(component).toMatch(/const SEED_RADIUS[^\n]*medium: '2rem', large: '2rem', full: '2rem'/);
   });
 });
+
+describe("MorphTooltip arrow", () => {
+  // The published panel lets the page through, so the half of the arrow over it was a second, lighter shade: the arrow looked laid on top
+  // of the box. With an arrow the panel is solid, and the arrow is cut along the panel's outline (see tooltipArrowClip).
+  it("sits on a solid panel, not a translucent one", () => {
+    const source = css("morph-tooltip/morph-tooltip.css");
+    const rule = /\[data-modo-color="default"\]:has\(> \.modo-morph-tooltip__arrow\) \{([^}]*)\}/.exec(source);
+
+    expect(rule, "a rule for the default panel when it has an arrow").not.toBeNull();
+    expect(rule![1]).toContain("background: var(--foreground)");
+    expect(rule![1]).toContain("backdrop-filter: none");
+  });
+});

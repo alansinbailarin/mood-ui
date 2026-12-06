@@ -187,6 +187,7 @@ export interface MorphTooltipTriggerProps {
 }
 
 export interface MorphTooltipContentProps {
+  anchor?: { x: number; y: number } | null;
   side?: MorphTooltipSide;
   align?: MorphTooltipAlign;
   offset?: number;
@@ -206,6 +207,7 @@ const propsList = computed<PropDoc[]>(() => [
   { name: "closeDelay", type: "number", default: "0", description: p("props.closeDelay") },
   { name: "disabled", type: "boolean", default: "false", description: p("props.disabled") },
   { name: "asChild (MorphTooltip.Trigger)", type: "boolean", default: "false", description: p("props.asChild") },
+  { name: "anchor (MorphTooltip.Content)", type: "{ x: number; y: number } | null", description: p("props.anchor") },
   { name: "side (MorphTooltip.Content)", type: "'auto' | 'top' | 'bottom' | 'left' | 'right'", default: "'top'", description: p("props.side") },
   { name: "align (MorphTooltip.Content)", type: "'auto' | 'start' | 'center' | 'end'", default: "'auto'", description: p("props.align") },
   { name: "offset (MorphTooltip.Content)", type: "number", default: "8", description: p("props.offset") },

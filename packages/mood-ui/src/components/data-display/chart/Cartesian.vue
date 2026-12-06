@@ -147,16 +147,14 @@
             </svg>
 
             <!-- Shared tooltip (mood-ui Tooltip, virtual anchor) -->
-            <Tooltip :open="hover && hoverIndex >= 0" :anchor="anchor" placement="top" :offset="12" size="small">
-                <template #content>
-                    <div class="text-[11px] opacity-70 leading-tight mb-0.5">{{ fmtX(norm.categories[hoverIndex], hoverIndex) }}</div>
+            <ChartTooltip :open="hover && hoverIndex >= 0" :anchor="anchor" :offset="12">
+                    <div class="text-[11px] opacity-70 leading-tight mb-0.5">{{ fmtX(norm.categories[tipIndex], tipIndex) }}</div>
                     <div v-for="s in visibleSeries" :key="'tt'+s.key" class="flex items-center gap-2 leading-tight">
                         <span class="inline-block rounded-full shrink-0" :style="{ width: '8px', height: '8px', background: s.color }" />
                         <span v-if="norm.series.length > 1" class="opacity-70">{{ s.name }}</span>
-                        <span class="font-semibold tabular-nums ml-auto pl-3">{{ s.values[hoverIndex] == null ? '—' : fmtVal(s.values[hoverIndex] as number) }}</span>
+                        <span class="font-semibold tabular-nums ml-auto pl-3">{{ s.values[tipIndex] == null ? '—' : fmtVal(s.values[tipIndex] as number) }}</span>
                     </div>
-                </template>
-            </Tooltip>
+            </ChartTooltip>
         </div>
     </div>
 </template>
@@ -164,11 +162,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
-import Tooltip from '../../feedback/Tooltip.vue';
+import ChartTooltip from './ChartTooltip.vue';
 import {
     normalize, extent, stackedExtent, niceTicks, compact, linePath,
-    type ChartPoint, type NormSeries,
-} from './useChart';
+    type ChartPoint, type NormSeries, useHeld } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'line',
@@ -358,6 +355,7 @@ function showXLabel(i: number): boolean {
 
 /* ---------- hover ---------- */
 const hoverIndex = ref(-1);
+const tipIndex = useHeld(hoverIndex);
 const anchor = ref({ x: 0, y: 0 });
 const isBarHover = computed(() => props.type === 'bar');
 let raf = 0; let pendingX = 0;

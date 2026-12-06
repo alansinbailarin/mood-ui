@@ -1381,6 +1381,7 @@
           "asChild": "Binds the behavior to the single slotted element instead of rendering a Button.",
           "side": "Preferred side; flips when it does not fit.",
           "align": "Alignment along the side. 'auto' centers it.",
+          "anchor": "A point of the viewport to point at instead of the trigger. Use it with a controlled open; it follows the point as it moves.",
           "offset": "Distance from the trigger in px.",
           "arrow": "Opt in to an arrow after the chip lands.",
           "color": "Tooltip color. 'default' follows ModoProvider; 'inverted' uses the page surface.",

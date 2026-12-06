@@ -2,6 +2,7 @@
  * Shared chart math + normalization, used by the internal Cartesian / Polar
  * chart renderers behind the public `<Chart type>` component.
  */
+import { ref, watch, type Ref } from 'vue';
 
 export interface ChartPoint {
     x: number;
@@ -228,4 +229,14 @@ export function arcPath(cx: number, cy: number, rOuter: number, rInner: number, 
 
 function f(n: number): string {
     return Number.isFinite(n) ? n.toFixed(2) : '0';
+}
+
+/**
+ * The last point hovered. A tooltip on its way out still shows what it said:
+ * read from the live index it would empty as it left.
+ */
+export function useHeld(index: Ref<number>): Ref<number> {
+    const held = ref(Math.max(0, index.value));
+    watch(index, (now) => { if (now >= 0) held.value = now; }, { flush: 'sync' });
+    return held;
 }

@@ -1381,6 +1381,7 @@
           "asChild": "Aplica el comportamiento al único elemento del slot en lugar de dibujar un Button.",
           "side": "Lado preferido; cambia si no cabe.",
           "align": "Alineación sobre el lado. 'auto' lo centra.",
+          "anchor": "Punto de la pantalla al que apunta en lugar del trigger. Úsalo con open controlado; sigue al punto cuando se mueve.",
           "offset": "Distancia al trigger en px.",
           "arrow": "Activa una flecha opcional al terminar la apertura.",
           "color": "Color del tooltip. 'default' sigue a ModoProvider; 'inverted' usa la superficie de la página.",
