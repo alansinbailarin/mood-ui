@@ -17,10 +17,13 @@
 
         <div
             ref="plotEl"
-            class="modo-chart relative w-full"
+            class="modo-chart relative w-full touch-pan-y"
             :style="{ height: `${height}px` }"
-            @pointermove="onMove"
-            @pointerleave="onLeave"
+            @pointerdown="pointer.down"
+            @pointermove="pointer.move"
+            @pointerup="pointer.up"
+            @pointercancel="pointer.cancel"
+            @pointerleave="pointer.leave"
         >
             <svg
                 v-if="w > 1"
@@ -165,7 +168,7 @@ import type { Chart } from '../../../interfaces/data-display/Chart.interface';
 import ChartTooltip from './ChartTooltip.vue';
 import {
     normalize, extent, stackedExtent, niceTicks, compact, linePath,
-    type ChartPoint, type NormSeries, useHeld } from './useChart';
+    type ChartPoint, type NormSeries, useHeld, useChartPointer } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'line',
@@ -383,6 +386,7 @@ function onMove(e: PointerEvent) {
     });
 }
 function onLeave() { if (raf) { cancelAnimationFrame(raf); raf = 0; } hoverIndex.value = -1; }
+const pointer = useChartPointer({ el: plotEl, move: onMove, leave: onLeave });
 onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf); });
 
 const gradId = (k: string) => `modo-chart-c-${k.replace(/[^a-zA-Z0-9_-]/g, '')}`;

@@ -3,6 +3,8 @@
     ref="triggerRef"
     :class="['inline-flex', wrapperClass]"
     :aria-describedby="isOpen ? tooltipId : undefined"
+    @pointerdown.capture="noteTouch"
+    @pointerup.capture="noteTouch"
     @mouseenter="onTriggerEnter"
     @mouseleave="onTriggerLeave"
     @focusin="onTriggerFocus"
@@ -150,6 +152,10 @@ let openTimer: ReturnType<typeof setTimeout> | null = null;
 let closeTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearTimers() {
+  if (touchTimer) {
+    clearTimeout(touchTimer);
+    touchTimer = null;
+  }
   if (openTimer) {
     clearTimeout(openTimer);
     openTimer = null;
@@ -160,6 +166,22 @@ function clearTimers() {
   }
 }
 
+/*
+ * A tap is followed by the mouse events a browser adds, and they open a hover tooltip; with no cursor to move away, nothing ever ended
+ * it but the next touch. A tooltip opened that way goes by itself once it has been read.
+ */
+const TOUCH_LINGER = 2500;
+const TOUCH_WINDOW = 800;
+let touchedAt = 0;
+let touchTimer: ReturnType<typeof setTimeout> | null = null;
+
+function noteTouch(e: PointerEvent) {
+  if (e.pointerType === "touch") touchedAt = Date.now();
+}
+function fromTouch(): boolean {
+  return Date.now() - touchedAt < TOUCH_WINDOW;
+}
+
 function scheduleOpen() {
   if (props.disabled || isControlled.value) return;
   if (closeTimer) {
@@ -167,10 +189,12 @@ function scheduleOpen() {
     closeTimer = null;
   }
   if (internalOpen.value) return;
+  const byTouch = fromTouch();
   openTimer = setTimeout(() => {
     internalOpen.value = true;
     emit("update:open", true);
     emit("show");
+    if (byTouch) touchTimer = setTimeout(dismiss, TOUCH_LINGER);
   }, props.openDelay);
 }
 function scheduleClose() {
@@ -411,6 +435,10 @@ watch(
 let resizeObserver: ResizeObserver | null = null;
 
 function dismiss() {
+  if (touchTimer) {
+    clearTimeout(touchTimer);
+    touchTimer = null;
+  }
   if (!internalOpen.value) return;
   internalOpen.value = false;
   emit("update:open", false);

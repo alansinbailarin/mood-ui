@@ -87,3 +87,56 @@ describe("Tooltip — dismissal on touch devices", () => {
     expect(panel()).not.toBeNull();
   });
 });
+
+describe("Tooltip — opened by a tap", () => {
+  const touch = (type: "pointerdown" | "pointerup") => new PointerEvent(type, { pointerType: "touch", bubbles: true });
+
+  // A tap is followed by the mouse events a browser adds: with no cursor to move away, nothing ever ended the tooltip it opened.
+  async function tap(wrapper: ReturnType<typeof mountTooltip>) {
+    const trigger = wrapper.find("span").element;
+    trigger.dispatchEvent(touch("pointerdown"));
+    trigger.dispatchEvent(touch("pointerup"));
+    await wrapper.find("span").trigger("mouseenter");
+  }
+
+  it("goes away on its own a moment after a tap opened it", async () => {
+    vi.useFakeTimers();
+    const wrapper = mountTooltip({ openDelay: 200 });
+
+    await tap(wrapper);
+    vi.advanceTimersByTime(200);
+    await wrapper.vm.$nextTick();
+    expect(panel()).not.toBeNull();
+
+    vi.advanceTimersByTime(2499);
+    await wrapper.vm.$nextTick();
+    expect(panel()).not.toBeNull();
+    vi.advanceTimersByTime(1);
+    await wrapper.vm.$nextTick();
+
+    expect(panel()).toBeNull();
+    expect(wrapper.emitted("hide")).toHaveLength(1);
+  });
+
+  it("stays as long as the mouse is on it, as before", async () => {
+    vi.useFakeTimers();
+    const wrapper = mountTooltip({ openDelay: 200 });
+
+    await wrapper.find("span").trigger("mouseenter");
+    vi.advanceTimersByTime(60_000);
+    await wrapper.vm.$nextTick();
+
+    expect(panel()).not.toBeNull();
+  });
+
+  it("does not time out a tooltip the app drives itself", async () => {
+    vi.useFakeTimers();
+    const wrapper = mountTooltip({ open: true });
+    wrapper.find("span").element.dispatchEvent(touch("pointerdown"));
+
+    vi.advanceTimersByTime(60_000);
+    await wrapper.vm.$nextTick();
+
+    expect(panel()).not.toBeNull();
+  });
+});

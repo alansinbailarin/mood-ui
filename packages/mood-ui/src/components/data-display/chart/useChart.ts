@@ -2,7 +2,7 @@
  * Shared chart math + normalization, used by the internal Cartesian / Polar
  * chart renderers behind the public `<Chart type>` component.
  */
-import { ref, watch, type Ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 
 export interface ChartPoint {
     x: number;
@@ -239,4 +239,66 @@ export function useHeld(index: Ref<number>): Ref<number> {
     const held = ref(Math.max(0, index.value));
     watch(index, (now) => { if (now >= 0) held.value = now; }, { flush: 'sync' });
     return held;
+}
+
+/** How long a tooltip stays after the finger that showed it lifts, ms. */
+export const TOUCH_LINGER = 1200;
+
+/**
+ * What a chart does with a pointer. The mouse is as it always was: it follows the pointer and leaves with it. A finger shows the
+ * tooltip when it goes down (a tap sends no pointermove) and drags it along; the tooltip stays a moment after the finger lifts, and goes
+ * at once when the browser takes the gesture for a scroll, when another touch lands elsewhere, or when the page scrolls. The browser
+ * sends a pointerleave after a touch ends, so a touch leave is not one.
+ */
+export function useChartPointer(options: { el: Ref<HTMLElement | null>; move: (e: PointerEvent) => void; leave: () => void }) {
+    let touching = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const touch = (e: PointerEvent) => e.pointerType === 'touch';
+
+    function stop() {
+        clearTimeout(timer);
+        timer = undefined;
+    }
+    function end() {
+        stop();
+        touching = false;
+        options.leave();
+    }
+    function elsewhere(e: PointerEvent) {
+        if (touching && touch(e) && !options.el.value?.contains(e.target as Node)) end();
+    }
+    function scrolled() {
+        if (touching) end();
+    }
+
+    onMounted(() => {
+        document.addEventListener('pointerdown', elsewhere, true);
+        window.addEventListener('scroll', scrolled, true);
+    });
+    onBeforeUnmount(() => {
+        stop();
+        document.removeEventListener('pointerdown', elsewhere, true);
+        window.removeEventListener('scroll', scrolled, true);
+    });
+
+    return {
+        down(e: PointerEvent) {
+            if (!touch(e)) return;
+            stop();
+            touching = true;
+            options.move(e);
+        },
+        move: (e: PointerEvent) => options.move(e),
+        up(e: PointerEvent) {
+            if (!touch(e) || !touching) return;
+            stop();
+            timer = setTimeout(end, TOUCH_LINGER);
+        },
+        cancel(e: PointerEvent) {
+            if (touch(e)) end();
+        },
+        leave(e: PointerEvent) {
+            if (!touch(e)) options.leave();
+        },
+    };
 }

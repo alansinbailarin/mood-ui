@@ -4,8 +4,11 @@
             ref="plotEl"
             class="modo-chart relative w-full flex justify-center"
             :style="{ height: `${height}px` }"
-            @pointermove="onMove"
-            @pointerleave="onLeave"
+            @pointerdown="pointer.down"
+            @pointermove="pointer.move"
+            @pointerup="pointer.up"
+            @pointercancel="pointer.cancel"
+            @pointerleave="pointer.leave"
         >
             <svg
                 v-if="w > 1"
@@ -84,7 +87,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
 import ChartTooltip from './ChartTooltip.vue';
-import { resolveColor, compact, arcPath, useHeld } from './useChart';
+import { resolveColor, compact, arcPath, useHeld, useChartPointer } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'donut',
@@ -201,6 +204,7 @@ function onMove(e: PointerEvent) {
     });
 }
 function onLeave() { if (raf) { cancelAnimationFrame(raf); raf = 0; } hoverIndex.value = -1; }
+const pointer = useChartPointer({ el: plotEl, move: onMove, leave: onLeave });
 onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf); });
 
 function fmtVal(v: number): string { return props.valueFormat ? props.valueFormat(v, 0) : compact(v); }

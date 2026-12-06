@@ -1,10 +1,13 @@
 <template>
     <div
         ref="wrapEl"
-        class="modo-chart relative block w-full"
+        class="modo-chart relative block w-full touch-pan-y"
         :style="{ height: `${height}px` }"
-        @pointermove="onMove"
-        @pointerleave="onLeave"
+        @pointerdown="pointer.down"
+        @pointermove="pointer.move"
+        @pointerup="pointer.up"
+        @pointercancel="pointer.cancel"
+        @pointerleave="pointer.leave"
     >
         <svg
             v-if="w > 1 && points.length > 1"
@@ -56,7 +59,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import type { Chart } from '../../../interfaces/data-display/Chart.interface';
 import ChartTooltip from './ChartTooltip.vue';
-import { resolveColor, useHeld } from './useChart';
+import { resolveColor, useHeld, useChartPointer } from './useChart';
 
 const props = withDefaults(defineProps<Chart>(), {
     type: 'sparkline',
@@ -173,6 +176,7 @@ function onMove(e: PointerEvent) {
     });
 }
 function onLeave() { if (raf) { cancelAnimationFrame(raf); raf = 0; } hoverIndex.value = -1; }
+const pointer = useChartPointer({ el: wrapEl, move: onMove, leave: onLeave });
 onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf); });
 
 const resolvedAriaLabel = computed(() => props.ariaLabel ?? 'Trend chart');
