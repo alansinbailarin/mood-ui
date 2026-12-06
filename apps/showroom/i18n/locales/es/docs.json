@@ -184,7 +184,7 @@
               "Corregido: la librería ya no escribe mensajes de depuración en la consola al elegir en un MultiSelect ni al generar avatares.",
               "Corregido: en pantallas táctiles, los tooltips de las gráficas aparecen al tocar o al arrastrar el dedo, se quedan un momento al levantarlo y se cierran con un toque fuera o al hacer scroll. Un Tooltip abierto con un toque ya no se queda en pantalla: se cierra solo a los 2.5 segundos.",
               "Corregido: un Topbar dentro del header de AppShell ya no dibuja su propia línea inferior encima de la del shell. El borde de abajo del header mide ahora lo mismo que el del sidebar, 1 px en vez de 2. Un Topbar fuera del header, o dentro de un AppShell con divider en false, conserva su línea.",
-              "Cambio: el Banner abre y cierra más rápido, con los tokens de duración y curva de la librería. Abre en unos 220 ms (antes unos 350), cierra en unos 150 ms (antes unos 330) y el shrink en unos 240 ms (antes unos 600), y el espacio que ocupaba se cierra a la vez en vez de desaparecer de golpe al final. Con prefers-reduced-motion aparece y se va al instante, y dismiss se emite igual."
+              "Corregido: el Banner ya no hace saltar la página. Al abrir movía el contenido de abajo 40 px en el primer cuadro y otros 24 px en el último, y con shrink lo movía 104 px de golpe al terminar; ahora ningún cuadro mueve más de una quinta parte del recorrido. También es más rápido: abre en unos 220 ms (antes unos 350), cierra en unos 150 ms (antes unos 330) y el shrink en unos 230 ms (antes unos 600), con las duraciones de la librería. Con prefers-reduced-motion aparece y se va al instante, y dismiss se emite igual."
             ]
           },
           "v0.15.0": {

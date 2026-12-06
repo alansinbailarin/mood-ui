@@ -184,7 +184,7 @@
               "Fixed: the library no longer writes debug messages to the console when picking in a MultiSelect or generating avatars.",
               "Fixed: on touch screens, chart tooltips show on a tap or while a finger drags, stay a moment after it lifts, and close on a touch elsewhere or on scroll. A Tooltip opened by a tap no longer stays on screen: it closes by itself after 2.5 seconds.",
               "Fixed: a Topbar inside the AppShell header no longer draws its own bottom line on top of the shell's. The header's bottom border now matches the sidebar's, 1 px instead of 2. A Topbar outside the header, or inside an AppShell with divider false, keeps its line.",
-              "Changed: the Banner opens and closes faster, with the library's duration and easing tokens. It opens in about 220 ms (was about 350), closes in about 150 ms (was about 330) and the shrink takes about 240 ms (was about 600), and the space it held closes with it instead of vanishing in one frame at the end. With prefers-reduced-motion it appears and goes at once, and dismiss is still emitted."
+              "Fixed: the Banner no longer makes the page jump. Opening moved the content below by 40 px in the first frame and another 24 px in the last, and the shrink moved it 104 px in one frame at the end; now no frame moves more than a fifth of the way. It is also faster: it opens in about 220 ms (was about 350), closes in about 150 ms (was about 330) and the shrink takes about 230 ms (was about 600), with the library's durations. With prefers-reduced-motion it appears and goes at once, and dismiss is still emitted."
             ]
           },
           "v0.15.0": {

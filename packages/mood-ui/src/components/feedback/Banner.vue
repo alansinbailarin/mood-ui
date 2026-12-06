@@ -51,7 +51,7 @@
 import { ref, computed, onMounted } from 'vue'; 
 import type { Banner } from '../../interfaces/feedback/Banner.interface'; 
 import { useResolvedRadius, useModoLocale } from '../../composables/useModoConfig'; 
-import { motionDuration, motionEase, prefersReducedMotion } from '../../utils/morph/morphEngine'; 
+import { motionDuration, prefersReducedMotion } from '../../utils/morph/morphEngine'; 
 import Button from '../forms/Button.vue'; 
 import { XMarkIcon } from '@heroicons/vue/24/outline'; 
  
@@ -111,6 +111,13 @@ function resting(el: HTMLElement) {
     };
 }
 
+/**
+ * CSS `ease-out`. The duration comes from the library's tokens but the curve does not: this animation pushes the page below it, and the
+ * token curves (decelerate, standard) carry 28 to 50% of the move in one frame, which is felt as a jump. This one keeps each frame to
+ * about a tenth at the base duration and a fifth at the fast one, and starts moving at once.
+ */
+const EASE = 'cubic-bezier(0, 0, 0.58, 1)';
+
 /** Motion needs the browser's animations and a person who has not asked for less of it. */
 const canMove = () => typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' && !prefersReducedMotion();
 
@@ -126,7 +133,7 @@ onMounted(() => {
             { ...SHUT, opacity: 0, transform: 'translateY(-4px)' },
             { ...resting(el), opacity: 1, transform: 'translateY(0)' },
         ],
-        { duration: motionDuration(el, 'base', 220), easing: motionEase(el, 'decelerate', 'cubic-bezier(0, 0, 0, 1)') },
+        { duration: motionDuration(el, 'base', 220), easing: EASE },
     );
 });
 
@@ -156,7 +163,7 @@ const dismiss = () => {
     // Out is quicker than in, and starts fast: the person has already decided. The space closes with it, in the same time.
     const options: KeyframeAnimationOptions = {
         duration: motionDuration(el, 'fast', 140),
-        easing: motionEase(el, 'standard', 'cubic-bezier(0.2, 0, 0, 1)'),
+        easing: EASE,
         fill: 'forwards',
     };
     const from = { ...resting(el), opacity: 1, transform: 'scale(1)' };
