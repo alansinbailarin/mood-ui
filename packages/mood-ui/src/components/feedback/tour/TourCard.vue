@@ -2,7 +2,8 @@
   <div class="flex flex-col gap-3 p-4">
     <div class="flex items-center justify-between gap-3">
       <Typography :id="titleId" as="h2" variant="title" size="small" weight="semibold">{{ title }}</Typography>
-      <Tooltip :content="labels.skip" placement="top-end">
+      <!-- A folding card takes no more pointer events, so its tooltip would hang there until it lands. -->
+      <Tooltip :content="labels.skip" placement="top-end" :open="quiet ? false : undefined">
         <Button
           variant="text"
           size="small"
@@ -50,7 +51,7 @@ import Tooltip from "../Tooltip.vue";
  * The default card of a Tour: the title (which names the dialog), the body, "2 of 5", and two actions, Back (from the second step) and
  * Next ("Done" on the last), as a dialog has at most; skipping is the close icon.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   titleId: string;
   title: string;
   body: string;
@@ -58,7 +59,9 @@ const props = defineProps<{
   total: number;
   last: boolean;
   labels: TourLabels;
-}>();
+  /** The card is on its way out. */
+  quiet?: boolean;
+}>(), { quiet: false });
 const emit = defineEmits<{ back: []; next: []; skip: [] }>();
 const progress = computed(() => interpolate(props.labels.progress, { current: props.current, total: props.total }));
 </script>

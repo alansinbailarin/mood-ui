@@ -1,7 +1,8 @@
 /* Tour: the shade with the target cut out, the ring and the announcer. The card is a PopoverPanel, so it brings its own surface. */
 :root {
   --modo-tour-z: 1250;
-  --modo-tour-duration: 280ms;
+  --modo-tour-duration: 420ms;
+  --modo-tour-leave: 260ms;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -25,7 +26,7 @@
   background: var(--modo-dialog-scrim);
   -webkit-backdrop-filter: var(--modo-dialog-scrim-backdrop);
   backdrop-filter: var(--modo-dialog-scrim-backdrop);
-  transition: clip-path var(--modo-tour-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: clip-path var(--modo-tour-duration) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* A stroke, not a shadow, along the cut's own outline; it glides with the cut. */
@@ -37,20 +38,117 @@
   overflow: visible;
   pointer-events: none;
 }
+/* Between a step with a target and one without, the ring leaves first and arrives last, as the cut reaches its place. */
+.modo-tour-ring-enter-active {
+  transition: opacity calc(var(--modo-tour-duration) / 2) ease calc(var(--modo-tour-duration) / 2);
+}
+.modo-tour-ring-leave-active {
+  transition: opacity calc(var(--modo-tour-duration) / 2) ease;
+}
+.modo-tour-ring-enter-from,
+.modo-tour-ring-leave-to {
+  opacity: 0;
+}
 .modo-tour__ring {
   stroke: var(--modo-tour-ring, var(--primary));
   stroke-width: 2px;
-  transition: d var(--modo-tour-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: d var(--modo-tour-duration) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The scrim and the ring come in with the card, so the card is never seen over a screen that is not yet dimmed. */
-.modo-tour-fade-enter-active,
+/*
+ * The scrim and the ring come in with the card, so the card is never seen over a screen that is not yet dimmed. Each fades by
+ * itself: an ancestor below full opacity cuts the scrim off from the page, and its blur would vanish on the first frame. The
+ * root only times the transition.
+ */
+.modo-tour-fade-enter-active {
+  transition: visibility var(--duration-base);
+}
 .modo-tour-fade-leave-active {
+  transition: visibility var(--modo-tour-leave);
+}
+.modo-tour-fade-leave-to {
+  visibility: hidden;
+}
+.modo-tour-fade-enter-active > .modo-tour__shade {
+  transition: opacity var(--duration-base) var(--ease-standard), clip-path var(--modo-tour-duration) cubic-bezier(0.65, 0, 0.35, 1);
+}
+.modo-tour-fade-enter-active > .modo-tour__ring-svg {
   transition: opacity var(--duration-base) var(--ease-standard);
 }
-.modo-tour-fade-enter-from,
-.modo-tour-fade-leave-to {
+.modo-tour-fade-leave-active > * {
+  transition: opacity var(--modo-tour-leave) cubic-bezier(0.33, 1, 0.68, 1);
+}
+.modo-tour-fade-enter-from > *,
+.modo-tour-fade-leave-to > * {
   opacity: 0;
+}
+
+/* The card's own way in and out, in step with the scrim (a popover's is far quicker). No scale on the way in: it is measured then. */
+.modo-popover.modo-tour__panel {
+  transform-origin: center;
+}
+.modo-popover.modo-tour__panel.modo-popover-enter {
+  animation: modo-tour-card-in var(--duration-base) var(--ease-standard);
+}
+.modo-popover.modo-tour__panel.modo-popover-leave {
+  animation: modo-tour-card-out var(--modo-tour-leave) cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes modo-tour-card-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes modo-tour-card-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.96;
+  }
+}
+@keyframes modo-tour-card-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * Born from the control that started the tour and folded back into it (the engine moves the panel): the popover's own way in and out
+ * steps aside, and the words show only once the card has its shape.
+ */
+.modo-popover.modo-tour__panel--waiting {
+  opacity: 0;
+}
+.modo-popover.modo-tour__panel--waiting.modo-popover-enter,
+.modo-popover.modo-tour__panel--opening.modo-popover-enter,
+.modo-popover.modo-tour__panel--closing.modo-popover-enter,
+.modo-popover.modo-tour__panel--closing.modo-popover-leave {
+  animation: none;
+}
+.modo-tour__panel--opening .modo-tour__card {
+  animation: modo-tour-words-in 260ms ease-out 240ms both;
+}
+.modo-tour__panel--closing {
+  pointer-events: none;
+}
+.modo-tour__panel--closing .modo-tour__card {
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity var(--duration-fast) var(--ease-accelerate), filter var(--duration-fast) var(--ease-accelerate);
+}
+@keyframes modo-tour-words-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modo-popover.modo-tour__panel.modo-popover-enter {
+    animation: none;
+  }
+  .modo-popover.modo-tour__panel.modo-popover-leave {
+    animation-name: modo-tour-card-fade;
+  }
 }
 
 .modo-tour__card {

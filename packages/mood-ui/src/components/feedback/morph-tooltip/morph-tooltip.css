@@ -85,31 +85,31 @@
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(30px) scale(0.2, 0.09);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.648);
   }
   14% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(24px) scale(0.3, 0.13);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.308, 0.667, 0.7);
   }
   42% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(10px) scale(0.46, 0.19);
     filter: blur(4.5px);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.318, 0.667, 0.945);
   }
   68% {
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translateY(0) scale(0.9, 0.74);
     filter: blur(1.6px);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.402, 0.667, 0.969);
   }
   84% {
     transform: translateY(0) scale(1.04, 0.98);
     filter: blur(0.4px);
-    animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.194, 0.667, 1);
   }
   100% {
     opacity: 1;
@@ -125,20 +125,20 @@
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translateY(0) scale(1, 1);
     filter: blur(0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.626);
   }
   32% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(4px) scale(0.6, 0.46);
     filter: blur(2.5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.221, 0.667, 0.632);
   }
   64% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(14px) scale(0.42, 0.16);
     filter: blur(4px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.279, 0.667, 1);
   }
   100% {
     opacity: 0;
@@ -154,31 +154,31 @@
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(-30px) scale(0.2, 0.09);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.648);
   }
   14% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(-24px) scale(0.3, 0.13);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.308, 0.667, 0.7);
   }
   42% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(-10px) scale(0.46, 0.19);
     filter: blur(4.5px);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.318, 0.667, 0.945);
   }
   68% {
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(0.9, 0.74);
     filter: blur(1.6px);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.402, 0.667, 0.969);
   }
   84% {
     transform: translate(0, 0) scale(1.04, 0.98);
     filter: blur(0.4px);
-    animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.194, 0.667, 1);
   }
   100% {
     opacity: 1;
@@ -194,20 +194,20 @@
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(1, 1);
     filter: blur(0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.626);
   }
   32% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(-4px) scale(0.6, 0.46);
     filter: blur(2.5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.221, 0.667, 0.632);
   }
   64% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateY(-14px) scale(0.42, 0.16);
     filter: blur(4px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.279, 0.667, 1);
   }
   100% {
     opacity: 0;
@@ -223,31 +223,31 @@
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(30px) scale(0.2, 0.09);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.648);
   }
   14% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(24px) scale(0.3, 0.13);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.308, 0.667, 0.7);
   }
   42% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(10px) scale(0.46, 0.19);
     filter: blur(4.5px);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.318, 0.667, 0.945);
   }
   68% {
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(0.9, 0.74);
     filter: blur(1.6px);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.402, 0.667, 0.969);
   }
   84% {
     transform: translate(0, 0) scale(1.04, 0.98);
     filter: blur(0.4px);
-    animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.194, 0.667, 1);
   }
   100% {
     opacity: 1;
@@ -263,20 +263,20 @@
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(1, 1);
     filter: blur(0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.626);
   }
   32% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(4px) scale(0.6, 0.46);
     filter: blur(2.5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.221, 0.667, 0.632);
   }
   64% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(14px) scale(0.42, 0.16);
     filter: blur(4px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.279, 0.667, 1);
   }
   100% {
     opacity: 0;
@@ -292,31 +292,31 @@
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(-30px) scale(0.2, 0.09);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.648);
   }
   14% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(-24px) scale(0.3, 0.13);
     filter: blur(5px);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.308, 0.667, 0.7);
   }
   42% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(-10px) scale(0.46, 0.19);
     filter: blur(4.5px);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.318, 0.667, 0.945);
   }
   68% {
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(0.9, 0.74);
     filter: blur(1.6px);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.402, 0.667, 0.969);
   }
   84% {
     transform: translate(0, 0) scale(1.04, 0.98);
     filter: blur(0.4px);
-    animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.194, 0.667, 1);
   }
   100% {
     opacity: 1;
@@ -332,20 +332,20 @@
     border-radius: var(--modo-morph-tooltip-radius);
     transform: translate(0, 0) scale(1, 1);
     filter: blur(0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.626);
   }
   32% {
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(-4px) scale(0.6, 0.46);
     filter: blur(2.5px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.221, 0.667, 0.632);
   }
   64% {
     opacity: 1;
     border-radius: var(--modo-morph-tooltip-seed-radius, 9999px);
     transform: translateX(-14px) scale(0.42, 0.16);
     filter: blur(4px);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.279, 0.667, 1);
   }
   100% {
     opacity: 0;

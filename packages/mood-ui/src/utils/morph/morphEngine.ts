@@ -88,11 +88,6 @@ export function motionEase(
   return getComputedStyle(element).getPropertyValue(`--ease-${token}`).trim() || fallback;
 }
 
-export function tr(travel: MorphTravel | undefined, f: number): string {
-  if (!travel || (travel.x === 0 && travel.y === 0) || f === 0) return "";
-  return `translate(${round(travel.x * f)}px,${round(travel.y * f)}px) `;
-}
-
 export function axis(b: number, f: number): number {
   if (f === 0) return 1;
   if (f === 1) return b;
@@ -247,6 +242,56 @@ export function compositeBackground(
 }
 
 /* ==========================================================
+ * One curve through the stops
+ * ========================================================== */
+/** How many even samples a flight is written with, besides its own stops. */
+const SAMPLES = 60;
+
+/**
+ * A smooth curve through every stop (monotone cubic, Fritsch–Carlson): it keeps the poses, never goes past them, and comes to rest
+ * only at the ends and where the movement turns back. Easing each stretch on its own halts the piece at every stop.
+ */
+function curveThrough(at: readonly number[], values: readonly number[]): (offset: number) => number {
+  const last = at.length - 1;
+  const rise = at.slice(1).map((next, i) => (values[i + 1]! - values[i]!) / (next - at[i]!));
+  const slope = at.map((_, i) => {
+    const before = rise[i - 1];
+    const after = rise[i];
+    if (before === undefined || after === undefined || before * after <= 0) return 0;
+    const w1 = 2 * (at[i + 1]! - at[i]!) + (at[i]! - at[i - 1]!);
+    const w2 = at[i + 1]! - at[i]! + 2 * (at[i]! - at[i - 1]!);
+    return (w1 + w2) / (w1 / before + w2 / after);
+  });
+  return (offset) => {
+    let i = 0;
+    while (i < last - 1 && offset > at[i + 1]!) i++;
+    const width = at[i + 1]! - at[i]!;
+    const t = (offset - at[i]!) / width;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (
+      (2 * t3 - 3 * t2 + 1) * values[i]! +
+      (t3 - 2 * t2 + t) * width * slope[i]! +
+      (3 * t2 - 2 * t3) * values[i + 1]! +
+      (t3 - t2) * width * slope[i + 1]!
+    );
+  };
+}
+
+/** The offsets a flight is written at: its stops and, between them, even samples. */
+function timeline(stops: readonly number[]): number[] {
+  const even = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
+  return [...new Set([...stops, ...even].map(round))].sort((a, b) => a - b);
+}
+
+/** The same function list in every frame, so the browser never falls back to blending matrices. */
+function pose(travel: MorphTravel | undefined, f: number, sx: number, sy: number): string {
+  const moving = travel && (travel.x !== 0 || travel.y !== 0);
+  const move = moving ? `translate(${round(travel.x * f)}px,${round(travel.y * f)}px) ` : "";
+  return `${move}scale(${round(sx)},${round(sy)})`;
+}
+
+/* ==========================================================
  * Close & Open Keyframe Tables (v10 single-bell curve)
  * ========================================================== */
 interface CloseStop {
@@ -324,6 +369,21 @@ export interface CloseKeyframeOptions {
   glass?: string;
 }
 
+/** The close table read as smooth channels over time. */
+function closeChannels(streak: number) {
+  const at = CLOSE_STOPS.map((stop) => stop.offset);
+  const through = (read: (stop: CloseStop) => number) => curveThrough(at, CLOSE_STOPS.map(read));
+  return {
+    offsets: timeline(at),
+    fx: through((stop) => closeFx(stop, streak)),
+    fy: through((stop) => stop.fy),
+    blur: through((stop) => stop.blur),
+    vx: through((stop) => stop.vx),
+    vy: through((stop) => stop.vy),
+    op: through((stop) => stop.op),
+  };
+}
+
 export function buildCloseKeyframes({
   bx,
   by,
@@ -335,33 +395,30 @@ export function buildCloseKeyframes({
   travel,
   glass,
 }: CloseKeyframeOptions): Keyframe[] {
-  return CLOSE_STOPS.map((stop) => {
-    const fx = closeFx(stop, streak);
-    const home = (fx + stop.fy) / 2;
-    const color =
-      stop.offset === 0
+  const { offsets, fx, fy, blur } = closeChannels(streak);
+  const stops = new Set(CLOSE_STOPS.map((stop) => stop.offset));
+  return offsets.map((offset) => {
+    // Corners, color and glass change at the table's own stops; the movement is written at every sample.
+    const stop = stops.has(offset);
+    const x = fx(offset);
+    const y = fy(offset);
+    const color = !stop
+      ? undefined
+      : offset === 0
         ? colors?.panel
-        : stop.offset === TRAVEL_TONE_AT
+        : offset === TRAVEL_TONE_AT
           ? colors?.travel
-          : stop.offset === TRIGGER_TONE_AT || stop.offset === 1
+          : offset === TRIGGER_TONE_AT || offset === 1
             ? colors?.trigger
             : undefined;
     return {
-      offset: stop.offset,
-      transform: `${tr(travel, home)}scale(${axis(bx, fx)},${axis(by, stop.fy)})`,
-      filter: `blur(${round(BLUR * stop.blur)}px)`,
-      opacity: stop.offset === 1 ? 0 : 1,
-      ...(stop.offset <= CLOSE_HOLD
-        ? { borderRadius: rect }
-        : stop.offset >= CORNERS_HOME_AT
-          ? { borderRadius: land }
-          : {}),
+      offset,
+      transform: pose(travel, (x + y) / 2, axis(bx, x), axis(by, y)),
+      filter: `blur(${round(BLUR * blur(offset))}px)`,
+      opacity: offset === 1 ? 0 : 1,
+      ...(stop && (offset <= CLOSE_HOLD ? { borderRadius: rect } : offset >= CORNERS_HOME_AT ? { borderRadius: land } : {})),
       ...(color && { backgroundColor: color }),
-      ...(stop.offset === 0
-        ? glassAt(glass, true)
-        : stop.offset === TRAVEL_TONE_AT
-          ? glassAt(glass, false)
-          : {}),
+      ...(stop && (offset === 0 ? glassAt(glass, true) : offset === TRAVEL_TONE_AT ? glassAt(glass, false) : {})),
     };
   });
 }
@@ -371,20 +428,19 @@ export function buildGhostReturnKeyframes(
   by: number,
   preset: MorphPreset = MENU_PRESET,
 ): Keyframe[] {
-  return CLOSE_STOPS.map((stop) => ({
-    offset: stop.offset,
-    transform: `scale(${(stop.vx / axis(bx, closeFx(stop, preset.streak))).toFixed(4)},${(
-      stop.vy / axis(by, stop.fy)
-    ).toFixed(4)})`,
-    opacity: stop.op,
+  // Read from the same curves at the same instants as the panel, which it undoes.
+  const { offsets, fx, fy, vx, vy, op } = closeChannels(preset.streak);
+  return offsets.map((offset) => ({
+    offset,
+    transform: `scale(${(vx(offset) / axis(bx, fx(offset))).toFixed(4)},${(vy(offset) / axis(by, fy(offset))).toFixed(4)})`,
+    opacity: round(op(offset)),
   }));
 }
 
 const ANTICIPATION = 0.2;
 const OVERSHOOT = 0.16;
-const EASE_IN = "cubic-bezier(.45,0,.55,1)";
-const EASE_MID = "cubic-bezier(.35,0,.25,1)";
-const EASE_OUT = "cubic-bezier(.2,.75,.3,1)";
+/** The open flight's stops: still, gathering, mid streak, past its size, settling, landed. */
+const OPEN_AT = [0, 0.12, 0.34, 0.62, 0.82, 1] as const;
 
 export interface MorphKeyframeOptions {
   settleRadius?: string;
@@ -393,6 +449,10 @@ export interface MorphKeyframeOptions {
   travel?: MorphTravel;
   glass?: string;
   landRadius?: string;
+  /** The panel's box at rest. With `corner`, the corners are worked out at every sample. */
+  size?: { width: number; height: number };
+  /** The radius in pixels the control has and the one the panel lands with. */
+  corner?: { trigger: number; panel: number };
 }
 
 export function buildMorphKeyframes(
@@ -429,55 +489,46 @@ export function buildMorphKeyframes(
   const over = 1 + overshoot;
   const bodyColor = colors?.travel ?? colors?.panel;
 
-  return [
-    {
-      offset: 0,
-      transform: `${tr(travel, 1)}scale(${bx},${by})`,
-      borderRadius: LAND,
-      filter: "blur(0px)",
-      ...(colors && { backgroundColor: colors.trigger }),
-      ...glassAt(glass, false),
-      easing: EASE_IN,
-    },
-    {
-      offset: 0.12,
-      transform: `${tr(travel, 1)}scale(${ax},${ay})`,
-      borderRadius: LAND,
-      filter: `blur(${BLUR * 0.25}px)`,
-      easing: EASE_MID,
-    },
-    {
-      offset: 0.34,
-      transform: `${tr(travel, 0.55)}scale(${streakX},${streakY})`,
-      borderRadius: ROUND,
-      filter: `blur(${BLUR}px)`,
-      easing: EASE_MID,
-    },
-    {
-      offset: 0.62,
-      transform: `${tr(travel, 0)}scale(${over},${over})`,
-      borderRadius: RECT,
-      filter: `blur(${BLUR * 0.35}px)`,
-      ...(bodyColor && { backgroundColor: bodyColor }),
-      easing: EASE_OUT,
-    },
-    {
-      offset: 0.82,
-      transform: `${tr(travel, 0)}scale(${1 + overshoot / 2},${1 + overshoot / 2})`,
-      borderRadius: RECT,
-      filter: `blur(${BLUR * 0.1}px)`,
-      ...glassAt(glass, false),
-      easing: EASE_OUT,
-    },
-    {
-      offset: 1,
-      transform: "scale(1,1)",
-      borderRadius: RECT,
-      filter: "blur(0px)",
-      ...(colors && { backgroundColor: colors.panel }),
-      ...glassAt(glass, true),
-    },
-  ];
+  const f = curveThrough(OPEN_AT, [1, 1, 0.55, 0, 0, 0]);
+  const sx = curveThrough(OPEN_AT, [bx, ax, streakX, over, 1 + overshoot / 2, 1]);
+  const sy = curveThrough(OPEN_AT, [by, ay, streakY, over, 1 + overshoot / 2, 1]);
+  const blur = curveThrough(OPEN_AT, [0, 0.25, 1, 0.35, 0.1, 0]);
+
+  /*
+   * A capsule's radius is half the shorter side as it is seen. Asking for 999px and easing to the panel's radius looks round until
+   * the last instant and then snaps square, so the corners are given as a share of that capsule at every sample.
+   */
+  const { size, corner } = options;
+  let corners: ((offset: number) => string) | undefined;
+  if (size && corner && size.width > 0 && size.height > 0) {
+    const capsule = (offset: number) => Math.min(size.width * sx(offset), size.height * sy(offset)) / 2;
+    const first = Math.min(1, corner.trigger / capsule(0));
+    const rest = Math.min(1, corner.panel / capsule(1));
+    const share = curveThrough(OPEN_AT, [first, first + (1 - first) * 0.3, 1, rest + (1 - rest) * 0.45, rest + (1 - rest) * 0.14, rest]);
+    corners = (offset) => {
+      if (offset === 1) return RECT;
+      const seen = share(offset) * capsule(offset);
+      return `${round(seen / sx(offset))}px / ${round(seen / sy(offset))}px`;
+    };
+  }
+
+  // Color and glass change at the stops; the movement is written at every sample, and so are the corners when they are known.
+  const dressing = new Map<number, Keyframe>([
+    [0, { borderRadius: LAND, ...(colors && { backgroundColor: colors.trigger }), ...glassAt(glass, false) }],
+    [0.12, { borderRadius: LAND }],
+    [0.34, { borderRadius: ROUND }],
+    [0.62, { borderRadius: RECT, ...(bodyColor && { backgroundColor: bodyColor }) }],
+    [0.82, { borderRadius: RECT, ...glassAt(glass, false) }],
+    [1, { borderRadius: RECT, ...(colors && { backgroundColor: colors.panel }), ...glassAt(glass, true) }],
+  ]);
+
+  return timeline(OPEN_AT).map((offset) => ({
+    offset,
+    transform: pose(travel, f(offset), sx(offset), sy(offset)),
+    filter: `blur(${round(BLUR * blur(offset))}px)`,
+    ...dressing.get(offset),
+    ...(corners && { borderRadius: corners(offset) }),
+  }));
 }
 
 export interface MorphPlan {
@@ -567,11 +618,69 @@ export function planMorph(
       travel,
       glass,
       landRadius,
+      size: { width: panelRect.width, height: panelRect.height },
+      corner: { trigger: effectiveR, panel: Number.parseFloat(settleRadius ?? "") || Number.parseFloat(DEFAULT_RECT) },
     }),
     duration: direction === "open" ? tuned.openMs : tuned.closeMs,
     bx,
     by,
   };
+}
+
+/** Fills the return-ghost with a clone of the trigger's content. */
+export function populateGhost(ghost: HTMLElement, trigger: HTMLElement): void {
+  const content =
+    trigger.querySelector(
+      ".modo-morph-trigger__content, .modo-press-button__content",
+    ) ?? trigger;
+  if (!content) return;
+
+  ghost.replaceChildren(content.cloneNode(true));
+  const triggerText = getComputedStyle(trigger);
+  ghost.style.color = triggerText.color;
+  ghost.style.font = triggerText.font;
+  ghost.style.letterSpacing = triggerText.letterSpacing;
+}
+
+/** When the control's face is gone, in the opening. */
+const FACE_GONE = 0.34;
+
+/**
+ * The control's face over the panel as it leaves, the way the return ghost brings it back: without it the label vanishes with the
+ * first frame. Made here so every morph has it, and dropped when the flight ends.
+ */
+function seedFace(panel: HTMLElement, trigger: HTMLElement): HTMLElement | null {
+  if (trigger.hasAttribute("data-modo-context-anchor")) return null;
+  if (!trigger.textContent?.trim() && !trigger.querySelector("svg, img")) return null;
+  const ghost = document.createElement("div");
+  ghost.className = "modo-morph-ghost";
+  ghost.setAttribute("data-modo-morph-seed", "");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.setAttribute("inert", "");
+  ghost.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none";
+  const inner = document.createElement("span");
+  inner.className = "modo-morph-ghost__inner";
+  inner.style.display = "inline-flex";
+  populateGhost(inner, trigger);
+  for (const copy of inner.querySelectorAll("*")) {
+    copy.removeAttribute("id");
+    copy.removeAttribute("data-modo-morph-origin");
+  }
+  ghost.append(inner);
+  panel.append(ghost);
+  return ghost;
+}
+
+/** Undoes the panel's scale at every sample, so the face keeps its shape while it dissolves. */
+function faceKeyframes(flight: Keyframe[]): Keyframe[] {
+  return flight.map((frame) => {
+    const [, sx, sy] = /scale\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(String(frame.transform)) ?? [];
+    return {
+      offset: frame.offset,
+      transform: `scale(${(1 / (Number(sx) || 1)).toFixed(4)},${(1 / (Number(sy) || 1)).toFixed(4)})`,
+      opacity: round(Math.max(0, 1 - (frame.offset ?? 0) / FACE_GONE)),
+    };
+  });
 }
 
 export interface RunMorphOptions {
@@ -624,11 +733,20 @@ export function runMorph({
     for (const animation of panel.getAnimations()) animation.cancel();
   }
 
+  panel.querySelector(":scope > [data-modo-morph-seed]")?.remove();
   const plan = planMorph(panel, trigger, direction, preset);
   const animation = panel.animate(plan.keyframes, {
     duration: plan.duration,
     fill: "forwards",
   });
+
+  const seed = direction === "open" ? seedFace(panel, trigger) : null;
+  const dropSeed = () => seed?.remove();
+  if (seed) {
+    const face = seed.firstElementChild as HTMLElement;
+    face.animate(faceKeyframes(plan.keyframes), { duration: plan.duration, fill: "forwards" });
+    animation.oncancel = dropSeed;
+  }
 
   if (direction === "close" && ghost) {
     if (typeof ghost.getAnimations === "function") {
@@ -641,6 +759,7 @@ export function runMorph({
   }
 
   animation.onfinish = () => {
+    dropSeed();
     if (direction === "open") {
       animation.cancel();
     }

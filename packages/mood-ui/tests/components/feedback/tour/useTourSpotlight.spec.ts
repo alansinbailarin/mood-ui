@@ -22,7 +22,9 @@ describe("useTourSpotlight", () => {
       }),
     );
     const screen = `M0 0H${window.innerWidth}V${window.innerHeight}H0Z`;
-    expect(spotlight.path.value).toBe(screen);
+    // With no target the cut is shut to a point in the middle.
+    expect(spotlight.path.value.startsWith(`${screen}M`)).toBe(true);
+    expect(spotlight.ring.value).toBeNull();
 
     // A box 100 by 20 at (100, 100), padded by 8, at the medium corners (6) while the provider sets no radius.
     const element = box(100, 100);
@@ -36,7 +38,7 @@ describe("useTourSpotlight", () => {
 
     target.value = null;
     await nextTick();
-    expect(spotlight.path.value).toBe(screen);
+    expect(spotlight.ring.value).toBeNull();
     wrapper.unmount();
   });
 });

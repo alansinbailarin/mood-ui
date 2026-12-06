@@ -241,3 +241,19 @@
 .modo-morph-select__field:has([aria-invalid="true"]) { border-color: var(--destructive); }
 .modo-morph-select__button { justify-content: space-between; }
 
+
+/* Out of the control, the content comes in behind the control's face as that dissolves: the return in reverse. */
+[data-modo-morph-select-panel][data-modo-phase="opening"] > :not(.modo-morph-ghost):not(.modo-morph-select-ghost) {
+  animation: modo-morph-select-content-in 0.3s var(--ease-standard) 0.14s backwards;
+}
+@keyframes modo-morph-select-content-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-modo-morph-select-panel][data-modo-phase="opening"] > :not(.modo-morph-ghost):not(.modo-morph-select-ghost) {
+    animation: none;
+  }
+}

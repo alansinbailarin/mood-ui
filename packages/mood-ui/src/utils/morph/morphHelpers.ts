@@ -7,6 +7,7 @@ import {
   type MorphAlign,
   type MorphPreset,
   type MorphSide,
+  populateGhost,
 } from "./morphEngine";
 
 export interface PlacementRect {
@@ -112,20 +113,7 @@ export function resolveDialogPosition(
   };
 }
 
-/** Fills the return-ghost with a clone of the trigger's content. */
-export function populateGhost(ghost: HTMLElement, trigger: HTMLElement): void {
-  const content =
-    trigger.querySelector(
-      ".modo-morph-trigger__content, .modo-press-button__content",
-    ) ?? trigger;
-  if (!content) return;
-
-  ghost.replaceChildren(content.cloneNode(true));
-  const triggerText = getComputedStyle(trigger);
-  ghost.style.color = triggerText.color;
-  ghost.style.font = triggerText.font;
-  ghost.style.letterSpacing = triggerText.letterSpacing;
-}
+export { populateGhost };
 
 /**
  * surface="trigger": the panel adopts the trigger's resting colors so the

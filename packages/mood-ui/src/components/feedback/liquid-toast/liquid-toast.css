@@ -483,20 +483,20 @@
 @keyframes modo-liquid-toast-panel-in {
   0% {
     opacity: 0;
-    border-radius: var(--modo-liquid-toast-seed-radius, 9999px);
+    border-radius: var(--modo-liquid-toast-seed-radius, 2rem);
     transform: translateY(-30px) scale(0.5, 0.34);
-    animation-timing-function: cubic-bezier(0.4, 0.2, 0.4, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.588);
   }
   12% {
     opacity: 1;
-    border-radius: var(--modo-liquid-toast-seed-radius, 9999px);
+    border-radius: var(--modo-liquid-toast-seed-radius, 2rem);
     transform: translateY(-26px) scale(0.54, 0.4);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0.213, 0.667, 1);
   }
   58% {
     border-radius: var(--modo-liquid-toast-radius);
     transform: translateY(2px) scale(1.01, 1.05);
-    animation-timing-function: cubic-bezier(0.25, 0.85, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 1);
   }
   100% {
     opacity: 1;
@@ -510,15 +510,17 @@
     opacity: 1;
     border-radius: var(--modo-liquid-toast-radius);
     transform: none;
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.785);
   }
   62% {
     opacity: 1;
-    border-radius: var(--modo-liquid-toast-seed-radius, 9999px);
+    border-radius: var(--modo-liquid-toast-seed-radius, 2rem);
     transform: translateY(-18px) scale(0.62, 0.5);
+    animation-timing-function: cubic-bezier(0.333, 0.429, 0.667, 1);
   }
   100% {
     opacity: 0;
-    border-radius: var(--modo-liquid-toast-seed-radius, 9999px);
+    border-radius: var(--modo-liquid-toast-seed-radius, 2rem);
     transform: translateY(-24px) scale(0.55, 0.42);
   }
 }

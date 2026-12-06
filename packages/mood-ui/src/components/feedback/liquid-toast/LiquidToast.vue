@@ -35,6 +35,8 @@ const PANEL_RADIUS: Record<ModoRadius, string> = {
   full: '1rem',
 }
 const PILL_RADIUS: Record<ModoRadius, string> = { none: '0px', small: 'var(--radius-sm, calc(var(--radius) - 4px))', medium: '9999px', large: '9999px', full: '9999px' }
+// What the panel grows out of: about half its height. 9999px would look round while it eases to the panel's radius, then snap.
+const SEED_RADIUS: Record<ModoRadius, string> = { ...PILL_RADIUS, medium: '2rem', large: '2rem', full: '2rem' }
 const CONTROL_RADIUS: Record<ModoRadius, string> = {
   none: '0px',
   small: 'var(--radius-sm, calc(var(--radius) - 4px))',
@@ -45,7 +47,7 @@ const CONTROL_RADIUS: Record<ModoRadius, string> = {
 const style = computed(() => ({
   '--modo-liquid-toast-radius': variant.value === 'liquid' && resolvedRadius.value === 'medium' ? '1.25rem' : PANEL_RADIUS[resolvedRadius.value],
   '--modo-liquid-toast-pill-radius': PILL_RADIUS[resolvedRadius.value],
-  '--modo-liquid-toast-seed-radius': PILL_RADIUS[resolvedRadius.value],
+  '--modo-liquid-toast-seed-radius': SEED_RADIUS[resolvedRadius.value],
   '--modo-liquid-toast-control-radius': CONTROL_RADIUS[resolvedRadius.value],
   '--modo-liquid-toast-duration': `${duration.value}ms`,
 }))

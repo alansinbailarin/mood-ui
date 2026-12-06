@@ -171,7 +171,10 @@
               "Fixed: MorphSelect closes on a press outside it when it is inside a dialog, and Escape closes it before the dialog.",
               "Fixed: scrolling up in a nested list no longer pulls a Dialog or Sheet closed.",
               "Fixed: a press on a toast or on the Tour card no longer dismisses the overlay under it, and DropdownMenu gives the focus back to its button after Escape.",
-              "Changed: if your own code calls preventDefault on Escape, the overlay now stays open, and so does one where Escape only clears a SearchInput. If you added a workaround that stops pointer events on these panels, you can remove it."
+              "Changed: if your own code calls preventDefault on Escape, the overlay now stays open, and so does one where Escape only clears a SearchInput. If you added a workaround that stops pointer events on these panels, you can remove it.",
+              "Fixed: the Tour card no longer jumps between steps or on closing, and the backdrop keeps its blur while it leaves.",
+              "New: the Tour card is born from the button that opened it, stretches between steps and folds back into it. The move between steps goes from 280 to 420 ms.",
+              "Changed: the morph animations of Dialog, Popover, Menu, MorphSelect, MorphTooltip and LiquidToast no longer halt mid flight. Opening, the corners change gradually, the button's face leaves with the piece and the content comes in behind it."
             ]
           },
           "v0.15.0": {
