@@ -4,7 +4,7 @@
         :class="[ 
             'w-full bg-card text-foreground',
             stickyClasses, 
-            divider ? 'border-b border-border' : '', 
+            ownDivider ? 'border-b border-border' : '', 
         ]" 
     > 
         <div 
@@ -95,6 +95,7 @@ import { computed, defineComponent, h, useSlots } from 'vue';
 import type { Topbar } from '../../interfaces/layout/Topbar.interface'; 
 import Button from '../forms/Button.vue'; 
 import { useResolvedSize } from '../../composables/useModoConfig'; 
+import { useHeaderDivides } from './appShellContext';
  
 const props = withDefaults(defineProps<Topbar>(), { 
     divider: true, 
@@ -105,6 +106,9 @@ const props = withDefaults(defineProps<Topbar>(), {
 }); 
  
 const resolvedSize = useResolvedSize(() => props.size); 
+// In an AppShell's header the shell draws the line under it; a second one here would stack into a line twice as thick.
+const headerDivides = useHeaderDivides();
+const ownDivider = computed(() => props.divider && !headerDivides?.value);
  
 const emit = defineEmits<{ 'menu-toggle': [] }>(); 
 const slots = useSlots(); 

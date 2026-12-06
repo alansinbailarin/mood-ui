@@ -182,7 +182,8 @@
               "New: MorphTooltipContent takes an anchor to point at a place on screen.",
               "Fixed: the arrow of Tooltip and MorphTooltip no longer shows its corners on small tooltips. A MorphTooltip with an arrow is now solid like the native one, and with radius full a multi-line one caps its corners.",
               "Fixed: the library no longer writes debug messages to the console when picking in a MultiSelect or generating avatars.",
-              "Fixed: on touch screens, chart tooltips show on a tap or while a finger drags, stay a moment after it lifts, and close on a touch elsewhere or on scroll. A Tooltip opened by a tap no longer stays on screen: it closes by itself after 2.5 seconds."
+              "Fixed: on touch screens, chart tooltips show on a tap or while a finger drags, stay a moment after it lifts, and close on a touch elsewhere or on scroll. A Tooltip opened by a tap no longer stays on screen: it closes by itself after 2.5 seconds.",
+              "Fixed: a Topbar inside the AppShell header no longer draws its own bottom line on top of the shell's. The header's bottom border now matches the sidebar's, 1 px instead of 2. A Topbar outside the header, or inside an AppShell with divider false, keeps its line."
             ]
           },
           "v0.15.0": {

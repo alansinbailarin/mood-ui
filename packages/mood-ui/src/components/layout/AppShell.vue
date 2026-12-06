@@ -28,15 +28,17 @@
                             : '',
                     ]"
                 >
-                    <slot
-                        name="topbar"
-                        :collapsed="collapsedModel"
-                        :mobile-open="mobileOpenModel"
-                        :toggle-sidebar="toggleSidebar"
-                        :toggle-collapsed="toggleCollapsed"
-                        :open-mobile="openMobile"
-                        :close-mobile="closeMobile"
-                    />
+                    <AppShellTopbarScope :divided="divider">
+                        <slot
+                            name="topbar"
+                            :collapsed="collapsedModel"
+                            :mobile-open="mobileOpenModel"
+                            :toggle-sidebar="toggleSidebar"
+                            :toggle-collapsed="toggleCollapsed"
+                            :open-mobile="openMobile"
+                            :close-mobile="closeMobile"
+                        />
+                    </AppShellTopbarScope>
                 </header>
 
                 <!-- BODY: rail + sidebar + main -->
@@ -271,15 +273,17 @@
                                     : '',
                             ]"
                         >
-                            <slot
-                                name="topbar"
-                                :collapsed="collapsedModel"
-                                :mobile-open="mobileOpenModel"
-                                :toggle-sidebar="toggleSidebar"
-                                :toggle-collapsed="toggleCollapsed"
-                                :open-mobile="openMobile"
-                                :close-mobile="closeMobile"
-                            />
+                            <AppShellTopbarScope :divided="divider">
+                                <slot
+                                    name="topbar"
+                                    :collapsed="collapsedModel"
+                                    :mobile-open="mobileOpenModel"
+                                    :toggle-sidebar="toggleSidebar"
+                                    :toggle-collapsed="toggleCollapsed"
+                                    :open-mobile="openMobile"
+                                    :close-mobile="closeMobile"
+                                />
+                            </AppShellTopbarScope>
                         </header>
 
                         <!-- SECONDARY PANEL (variant: dual, content span) -->
@@ -446,6 +450,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'; 
 import type { AppShell } from '../../interfaces/layout/AppShell.interface'; 
 import { isEscapeFor, useOverlayLayer } from '../../utils/overlayLayers'; 
+import { AppShellTopbarScope } from './appShellContext';
  
 const props = withDefaults(defineProps<AppShell>(), { 
     as: 'div', 

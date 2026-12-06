@@ -3,6 +3,7 @@ import { defineComponent, nextTick, ref } from 'vue';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import Modal from '../../../src/components/feedback/Modal.vue';
 import AppShell from '../../../src/components/layout/AppShell.vue';
+import Topbar from '../../../src/components/layout/Topbar.vue';
 
 function makeShell(topbarSpan?: 'full' | 'content') {
   return mount(AppShell, {
@@ -179,3 +180,65 @@ describe('AppShell mobile drawer Escape', () => {
   });
 });
 
+
+describe('AppShell with a Topbar in its header', () => {
+  // The shell draws a 1px line under its header and the Topbar drew one of its own inside it: the two stacked into a line twice as thick
+  // as the sidebar's.
+  const bottomLines = (root: Element) => {
+    const header = root.querySelector('header')!;
+    const topbar = header.firstElementChild as HTMLElement;
+    return {
+      shell: header.classList.contains('border-b'),
+      topbar: topbar.classList.contains('border-b'),
+    };
+  };
+  const mountShell = (props: Record<string, unknown> = {}, topbar = '<Topbar />') =>
+    mount(
+      defineComponent({
+        components: { AppShell, Topbar },
+        template: `<AppShell v-bind="props"><template #topbar>${topbar}</template><template #sidebar><p>Menu</p></template><p>Main</p></AppShell>`,
+        setup: () => ({ props }),
+      }),
+      { attachTo: document.body },
+    );
+
+  it('draws the line once, with the shell', () => {
+    const wrapper = mountShell();
+    expect(bottomLines(wrapper.element)).toEqual({ shell: true, topbar: false });
+    wrapper.unmount();
+  });
+
+  it('does the same with the topbar spanning only the content', () => {
+    const wrapper = mountShell({ topbarSpan: 'content' });
+    expect(bottomLines(wrapper.element)).toEqual({ shell: true, topbar: false });
+    wrapper.unmount();
+  });
+
+  it('keeps the Topbar line when the shell draws none', () => {
+    const wrapper = mountShell({ divider: false });
+    expect(bottomLines(wrapper.element)).toEqual({ shell: false, topbar: true });
+    wrapper.unmount();
+  });
+
+  it('keeps no Topbar line when the app turns it off itself', () => {
+    const wrapper = mountShell({ divider: false }, '<Topbar :divider="false" />');
+    expect(bottomLines(wrapper.element)).toEqual({ shell: false, topbar: false });
+    wrapper.unmount();
+  });
+
+  it('leaves a Topbar anywhere else in the page its own line', () => {
+    const inMain = mount(
+      defineComponent({
+        components: { AppShell, Topbar },
+        template: '<AppShell><template #topbar><div>Brand</div></template><template #sidebar><p>Menu</p></template><Topbar data-inner /></AppShell>',
+      }),
+      { attachTo: document.body },
+    );
+    expect(inMain.element.querySelector('[data-inner]')!.classList.contains('border-b')).toBe(true);
+    inMain.unmount();
+
+    const alone = mount(Topbar, { attachTo: document.body });
+    expect(alone.element.classList.contains('border-b')).toBe(true);
+    alone.unmount();
+  });
+});

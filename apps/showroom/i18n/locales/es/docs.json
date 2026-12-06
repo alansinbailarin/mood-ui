@@ -182,7 +182,8 @@
               "Nuevo: MorphTooltipContent acepta anchor para apuntar a un punto de la pantalla.",
               "Corregido: la flecha de Tooltip y MorphTooltip ya no enseña sus esquinas en tooltips pequeños. Un MorphTooltip con flecha ahora es sólido como el nativo, y con radius full uno de varias líneas limita sus esquinas.",
               "Corregido: la librería ya no escribe mensajes de depuración en la consola al elegir en un MultiSelect ni al generar avatares.",
-              "Corregido: en pantallas táctiles, los tooltips de las gráficas aparecen al tocar o al arrastrar el dedo, se quedan un momento al levantarlo y se cierran con un toque fuera o al hacer scroll. Un Tooltip abierto con un toque ya no se queda en pantalla: se cierra solo a los 2.5 segundos."
+              "Corregido: en pantallas táctiles, los tooltips de las gráficas aparecen al tocar o al arrastrar el dedo, se quedan un momento al levantarlo y se cierran con un toque fuera o al hacer scroll. Un Tooltip abierto con un toque ya no se queda en pantalla: se cierra solo a los 2.5 segundos.",
+              "Corregido: un Topbar dentro del header de AppShell ya no dibuja su propia línea inferior encima de la del shell. El borde de abajo del header mide ahora lo mismo que el del sidebar, 1 px en vez de 2. Un Topbar fuera del header, o dentro de un AppShell con divider en false, conserva su línea."
             ]
           },
           "v0.15.0": {
