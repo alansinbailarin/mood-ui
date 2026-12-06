@@ -48,10 +48,10 @@
 </template> 
  
 <script setup lang="ts"> 
-import { ref, computed, onMounted, nextTick } from 'vue'; 
-import gsap from 'gsap'; 
+import { ref, computed, onMounted } from 'vue'; 
 import type { Banner } from '../../interfaces/feedback/Banner.interface'; 
 import { useResolvedRadius, useModoLocale } from '../../composables/useModoConfig'; 
+import { motionDuration, motionEase, prefersReducedMotion } from '../../utils/morph/morphEngine'; 
 import Button from '../forms/Button.vue'; 
 import { XMarkIcon } from '@heroicons/vue/24/outline'; 
  
@@ -84,37 +84,52 @@ const visible = ref(true);
 const bannerRef = ref<HTMLElement | null>(null); 
 const dismissBtnRef = ref<{ $el: HTMLElement } | null>(null); 
  
-/** 
- * Intro animation: collapsed height + fade-in + small translate-y. 
- * Mirrors the reverse of the default `collapse` dismiss so entry and exit 
- * feel symmetrical. Skipped under `prefers-reduced-motion`. 
- */ 
-onMounted(async () => { 
-    await nextTick(); 
-    if (!bannerRef.value) return; 
-    const mql = typeof window !== 'undefined' && window.matchMedia 
-        ? window.matchMedia('(prefers-reduced-motion: reduce)') 
-        : null; 
-    if (mql?.matches) return; 
- 
-    const el = bannerRef.value; 
-    gsap.fromTo( 
-        el, 
-        { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, marginBottom: 0, y: -4 }, 
-        { 
-            opacity: 1, 
-            height: 'auto', 
-            paddingTop: '', 
-            paddingBottom: '', 
-            marginBottom: '', 
-            y: 0, 
-            duration: 0.32, 
-            ease: 'power2.out', 
-            clearProps: 'height,paddingTop,paddingBottom,marginBottom,transform', 
-        }, 
-    ); 
-}); 
- 
+/**
+ * What the banner is when it is closed up: no height, no padding, border or margin, so the space it held goes with it.
+ */
+const SHUT = {
+    height: '0px',
+    paddingTop: '0px',
+    paddingBottom: '0px',
+    borderTopWidth: '0px',
+    borderBottomWidth: '0px',
+    marginTop: '0px',
+    marginBottom: '0px',
+};
+
+/** The banner as it rests, in pixels: animating to `auto` would measure it on every frame. */
+function resting(el: HTMLElement) {
+    const style = getComputedStyle(el);
+    return {
+        height: `${el.offsetHeight}px`,
+        paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom,
+        borderTopWidth: style.borderTopWidth,
+        borderBottomWidth: style.borderBottomWidth,
+        marginTop: style.marginTop,
+        marginBottom: style.marginBottom,
+    };
+}
+
+/** Motion needs the browser's animations and a person who has not asked for less of it. */
+const canMove = () => typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' && !prefersReducedMotion();
+
+/**
+ * Intro: the banner opens out to its size, easing out, in the base duration. It is the reverse of `collapse`, and quicker
+ * than a modal because it only moves the page below it. Skipped under `prefers-reduced-motion`.
+ */
+onMounted(() => {
+    const el = bannerRef.value;
+    if (!el || !canMove()) return;
+    el.animate(
+        [
+            { ...SHUT, opacity: 0, transform: 'translateY(-4px)' },
+            { ...resting(el), opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: motionDuration(el, 'base', 220), easing: motionEase(el, 'decelerate', 'cubic-bezier(0, 0, 0, 1)') },
+    );
+});
+
 /** 
  * Accessibility: 
  * - `danger`/`warning` → `role="alert"` + `aria-live="assertive"` (interrupts). 
@@ -125,47 +140,41 @@ onMounted(async () => {
 const liveRole = computed(() => (props.color === 'danger' || props.color === 'warning' ? 'alert' : 'status')); 
 const liveness = computed<'assertive' | 'polite'>(() => (props.color === 'danger' || props.color === 'warning' ? 'assertive' : 'polite')); 
  
-const dismiss = () => { 
-    if (!bannerRef.value) return; 
- 
-    if (props.dismissAnimation === 'shrink' && dismissBtnRef.value?.$el) { 
-        const bannerRect = bannerRef.value.getBoundingClientRect(); 
-        const btnRect = dismissBtnRef.value.$el.getBoundingClientRect(); 
- 
-        const originX = btnRect.left + btnRect.width / 2 - bannerRect.left; 
-        const originY = btnRect.top + btnRect.height / 2 - bannerRect.top; 
-        bannerRef.value.style.transformOrigin = `${originX}px ${originY}px`; 
- 
-        const tl = gsap.timeline({ 
-            onComplete: () => { 
-                visible.value = false; 
-                emit('dismiss'); 
-            }, 
-        }); 
- 
-        tl.to(bannerRef.value, { 
-            scale: 0, 
-            opacity: 0, 
-            duration: 0.6, 
-            ease: 'power1.in', 
-        }); 
-    } else { 
-        gsap.to(bannerRef.value, { 
-            opacity: 0, 
-            height: 0, 
-            paddingTop: 0, 
-            paddingBottom: 0, 
-            marginBottom: 0, 
-            duration: 0.3, 
-            ease: 'power2.inOut', 
-            onComplete: () => { 
-                visible.value = false; 
-                emit('dismiss'); 
-            }, 
-        }); 
-    } 
-}; 
- 
+let dismissing = false;
+
+function close() {
+    visible.value = false;
+    emit('dismiss');
+}
+
+const dismiss = () => {
+    const el = bannerRef.value;
+    if (!el || dismissing) return;
+    dismissing = true;
+    if (!canMove()) return close();
+
+    // Out is quicker than in, and starts fast: the person has already decided. The space closes with it, in the same time.
+    const options: KeyframeAnimationOptions = {
+        duration: motionDuration(el, 'fast', 140),
+        easing: motionEase(el, 'standard', 'cubic-bezier(0.2, 0, 0, 1)'),
+        fill: 'forwards',
+    };
+    const from = { ...resting(el), opacity: 1, transform: 'scale(1)' };
+
+    // The button's root is an element once built; in development a comment can stand in front of it.
+    const button = dismissBtnRef.value?.$el instanceof Element ? dismissBtnRef.value.$el : el.querySelector('button');
+    if (props.dismissAnimation === 'shrink' && button) {
+        // Into the button that was pressed.
+        const bannerRect = el.getBoundingClientRect();
+        const btnRect = button.getBoundingClientRect();
+        el.style.transformOrigin = `${btnRect.left + btnRect.width / 2 - bannerRect.left}px ${btnRect.top + btnRect.height / 2 - bannerRect.top}px`;
+        options.duration = motionDuration(el, 'base', 220);
+        el.animate([from, { ...SHUT, opacity: 0, transform: 'scale(0)' }], options).onfinish = close;
+    } else {
+        el.animate([from, { ...SHUT, opacity: 0, transform: 'scale(1)' }], options).onfinish = close;
+    }
+};
+
 const baseClasses = 'flex items-start gap-3 px-4 py-3 text-sm'; 
  
 const positionClasses = computed(() => { 
