@@ -172,12 +172,16 @@
               "Fixed: scrolling up in a nested list no longer pulls a Dialog or Sheet closed.",
               "Fixed: a press on a toast or on the Tour card no longer dismisses the overlay under it, and DropdownMenu gives the focus back to its button after Escape.",
               "Changed: if your own code calls preventDefault on Escape, the overlay now stays open, and so does one where Escape only clears a SearchInput. If you added a workaround that stops pointer events on these panels, you can remove it.",
+              "Fixed: Escape closes the top Modal, Drawer or AppShell mobile menu even after the focus left the panel, as happens after picking in a Combobox.",
+              "Fixed: Tab no longer escapes a Modal or Drawer once the focus left the panel.",
+              "Changed: Escape or Tab from something outside the panel, such as another library's widget, now reaches the top overlay. Call preventDefault if you do not want that.",
               "Fixed: the Tour card no longer jumps between steps or on closing, and the backdrop keeps its blur while it leaves.",
               "New: the Tour card is born from the button that opened it, stretches between steps and folds back into it. The move between steps goes from 280 to 420 ms.",
               "Changed: the morph animations of Dialog, Popover, Menu, MorphSelect, MorphTooltip and LiquidToast no longer halt mid flight. Opening, the corners change gradually, the button's face leaves with the piece and the content comes in behind it.",
               "Changed: chart tooltips are now morph tooltips, with no arrow and more room, and they follow the point without being born again.",
               "New: MorphTooltipContent takes an anchor to point at a place on screen.",
-              "Fixed: the arrow of Tooltip and MorphTooltip no longer shows its corners on small tooltips. A MorphTooltip with an arrow is now solid like the native one, and with radius full a multi-line one caps its corners."
+              "Fixed: the arrow of Tooltip and MorphTooltip no longer shows its corners on small tooltips. A MorphTooltip with an arrow is now solid like the native one, and with radius full a multi-line one caps its corners.",
+              "Fixed: the library no longer writes debug messages to the console when picking in a MultiSelect or generating avatars."
             ]
           },
           "v0.15.0": {
