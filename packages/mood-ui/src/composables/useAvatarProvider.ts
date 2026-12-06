@@ -34,11 +34,9 @@ export function useAvatarProvider(localProvider: () => AvatarProvider | undefine
             if (!val) return null;
             // Evict stale remote URLs (e.g. expired Azure Blob signed URLs from OpenAI)
             if (val.startsWith('http://') || val.startsWith('https://')) {
-                console.log('[mood-ui AvatarProvider] evicting stale remote URL from cache:', key);
                 sessionStorage.removeItem(key);
                 return null;
             }
-            console.log('[mood-ui AvatarProvider] cache hit:', key);
             return val;
         } catch {
             return null;
@@ -68,10 +66,8 @@ export function useAvatarProvider(localProvider: () => AvatarProvider | undefine
         // Check cache only for text-to-image (no source image)
         if (!options.image) {
             const key = cacheKey(options.prompt, options.variant);
-            console.log('[mood-ui AvatarProvider] checking cache key:', key);
             const cached = getCached(key);
             if (cached) {
-                console.log('[mood-ui AvatarProvider] returning cached result, skipping API call');
                 return cached;
             }
         }
@@ -80,9 +76,7 @@ export function useAvatarProvider(localProvider: () => AvatarProvider | undefine
         generateError.value = null;
 
         try {
-            console.log('[mood-ui AvatarProvider] calling provider with:', { prompt: options.prompt, variant: options.variant, hasImage: !!options.image });
             const result = await provider(options, abortController.signal);
-            console.log('[mood-ui AvatarProvider] provider returned:', result?.slice(0, 80));
 
             // Only cache blob: / data: URLs — remote URLs from AI APIs are
             // typically signed and expire quickly, so caching them causes

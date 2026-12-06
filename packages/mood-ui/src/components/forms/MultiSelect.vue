@@ -607,7 +607,6 @@ function onTriggerClick() {
 } 
  
 function toggleOption(opt: SelectOption) { 
-    console.log('toggleOption', opt);
     if (isOptionDisabled(opt)) return; 
     const current = [...(props.modelValue ?? [])]; 
     const idx = current.indexOf(opt.value); 
