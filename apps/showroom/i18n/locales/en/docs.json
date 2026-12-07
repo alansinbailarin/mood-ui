@@ -163,7 +163,7 @@
         "description": "Every release of mood-ui listed newest first. SemVer-tracked, with highlights of new components, bug fixes and breaking changes.",
         "intro": "Every release listed newest first. We follow SemVer.",
         "releases": {
-          "v0.15.1": {
+          "v0.16.0": {
             "title": "Lists stay open inside dialogs, smoother morphs, chart tooltips and shell borders",
             "items": [
               "Fixed: picking in a MorphSelect, Select, MultiSelect, Combobox, date field, Menu or DropdownMenu no longer closes the Dialog, Sheet, Popover, Modal or Drawer it is in.",

@@ -93,7 +93,7 @@ interface Release {
 }
 
 const releases: Release[] = [
-  { version: "v0.15.1", date: "2026-12-04", tag: "patch" },
+  { version: "v0.16.0", date: "2026-12-06", tag: "minor" },
   { version: "v0.15.0", date: "2026-11-30", tag: "minor" },
   { version: "v0.14.1", date: "2026-11-12", tag: "patch" },
   { version: "v0.14.0", date: "2026-11-12", tag: "minor" },
